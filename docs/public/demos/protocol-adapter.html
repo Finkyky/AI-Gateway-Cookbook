@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>同一句话，三种协议</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #3c6ef0;
+      --brand-soft: #eef3ff;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    button { font: inherit; cursor: pointer; }
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .eyebrow { margin: 0 0 2px; color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .seg button.active { background: var(--brand); color: #fff; }
+    .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 4px 14px rgb(15 23 42 / 4%);
+    }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+      resize: vertical;
+    }
+    textarea { min-height: 92px; line-height: 1.55; }
+    input:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+    .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .endpoint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--brand-soft);
+      color: #1d4ed8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .method { font-weight: 800; flex: none; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 11px;
+      background: #0f172a;
+      color: #e2e8f0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    pre .k { color: #93c5fd; }
+    pre .s { color: #86efac; }
+    pre .n { color: #fca5a5; }
+    pre .b { color: #fcd34d; }
+    .section-title { margin: 14px 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .notes { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+    .notes li { margin: 4px 0; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 2 章</p>
+      <h1 data-i18n="title">同一句话，三种协议</h1>
+    </div>
+    <div class="seg" id="langSeg">
+      <button class="active" data-setlang="zh">中文</button>
+      <button data-setlang="en">EN</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="field">
+        <label for="system" data-i18n="systemLabel">系统提示词</label>
+        <input id="system" value="你是一个简洁的助手。" />
+      </div>
+      <div class="field">
+        <label for="prompt" data-i18n="promptLabel">用户问题</label>
+        <textarea id="prompt">用一句话解释什么是 AI 网关。</textarea>
+        <p class="hint" data-i18n="hint">修改上面的内容，右侧请求体会实时变化。</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-protocol="openai-chat">OpenAI Chat</button>
+        <button class="tab" data-protocol="openai-responses">OpenAI Responses</button>
+        <button class="tab" data-protocol="anthropic">Anthropic Messages</button>
+        <button class="tab" data-protocol="gemini">Google Gemini</button>
+      </div>
+      <div class="endpoint"><span class="method">POST</span><span id="endpoint"></span></div>
+      <pre><code id="requestCode"></code></pre>
+      <div class="section-title" data-i18n="streamTitle">流式响应（SSE）片段</div>
+      <pre><code id="streamCode"></code></pre>
+      <ul class="notes" id="notes"></ul>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULTS = {
+      zh: {
+        system: '你是一个简洁的助手。',
+        prompt: '用一句话解释什么是 AI 网关。',
+      },
+      en: {
+        system: 'You are a concise assistant.',
+        prompt: 'Explain what an AI gateway is in one sentence.',
+      },
+    };
+
+    const UI = {
+      zh: {
+        eyebrow: '互动演示 · 第 2 章',
+        title: '同一句话，三种协议',
+        systemLabel: '系统提示词',
+        promptLabel: '用户问题',
+        hint: '修改上面的内容，右侧请求体会实时变化。',
+        streamTitle: '流式响应（SSE）片段',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 2',
+        title: 'One prompt, different protocols',
+        systemLabel: 'System prompt',
+        promptLabel: 'User question',
+        hint: 'Edit the inputs on the left; the request body updates live.',
+        streamTitle: 'Streaming response (SSE) snippet',
+      },
+    };
+
+    const PROTOCOLS = {
+      'openai-chat': {
+        endpoint: '/v1/chat/completions',
+        build(system, prompt) {
+          return {
+            model: 'your-model',
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: prompt },
+            ],
+            stream: true,
+          };
+        },
+        stream: 'data: {"choices":[{"delta":{"content":"An "}}]}\ndata: {"choices":[{"delta":{"content":"AI gateway"}}]}\ndata: [DONE]',
+        notes: {
+          zh: [
+            'system 作为一条消息放在 messages 数组里。',
+            'stream: true 开启 SSE 流式返回。',
+            '最大输出长度字段是 max_tokens（新版接口也支持 max_completion_tokens）。',
+          ],
+          en: [
+            'The system prompt is one message inside the messages array.',
+            'stream: true enables SSE streaming.',
+            'The output limit field is max_tokens (newer APIs also support max_completion_tokens).',
+          ],
+        },
+      },
+      'openai-responses': {
+        endpoint: '/v1/responses',
+        build(system, prompt) {
+          return {
+            model: 'your-model',
+            instructions: system,
+            input: prompt,
+            stream: true,
+          };
+        },
+        stream: 'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"An "}\n\nevent: response.completed\ndata: {"type":"response.completed"}',
+        notes: {
+          zh: [
+            '系统指令放在顶层 instructions 字段。',
+            '对话内容用 input，可以是字符串，也可以是消息数组。',
+            '流式事件通常带 event 名称，按类型区分文本增量和结束事件。',
+          ],
+          en: [
+            'System instructions live in the top-level instructions field.',
+            'Conversation content goes into input, either a string or a message array.',
+            'Streaming events usually include an event name to distinguish text deltas from completion.',
+          ],
+        },
+      },
+      anthropic: {
+        endpoint: '/v1/messages',
+        build(system, prompt) {
+          return {
+            model: 'your-model',
+            max_tokens: 1024,
+            system: system,
+            messages: [{ role: 'user', content: prompt }],
+            stream: true,
+          };
+        },
+        stream: 'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"An "}}\n\nevent: message_stop\ndata: {"type":"message_stop"}',
+        notes: {
+          zh: [
+            'system 是顶层字段，不要放进 messages 数组。',
+            'max_tokens 是必填参数。',
+            '鉴权放在 x-api-key 请求头，并带上 anthropic-version。',
+            '流式事件类型很多：message_start、content_block_delta、message_stop 等。',
+          ],
+          en: [
+            'system is a top-level field; do not put it in the messages array.',
+            'max_tokens is required.',
+            'Auth uses the x-api-key header together with anthropic-version.',
+            'Streaming has many event types: message_start, content_block_delta, message_stop, and so on.',
+          ],
+        },
+      },
+      gemini: {
+        endpoint: '/v1beta/models/your-model:streamGenerateContent?alt=sse',
+        build(system, prompt) {
+          return {
+            systemInstruction: {
+              parts: [{ text: system }],
+            },
+            contents: [
+              { role: 'user', parts: [{ text: prompt }] },
+            ],
+            generationConfig: {
+              maxOutputTokens: 1024,
+            },
+          };
+        },
+        stream: 'data: {"candidates":[{"content":{"parts":[{"text":"An "}]}}]}\ndata: {"candidates":[{"content":{"parts":[{"text":"AI gateway"}]}}]}',
+        notes: {
+          zh: [
+            '系统提示词放在 systemInstruction 里。',
+            '流式由 URL 的 :streamGenerateContent 决定，SSE 需要 alt=sse。',
+            '生成参数放在 generationConfig 中，字段名是 camelCase。',
+          ],
+          en: [
+            'The system prompt lives in systemInstruction.',
+            'Streaming is chosen by :streamGenerateContent in the URL; add alt=sse for SSE.',
+            'Generation parameters live in generationConfig and use camelCase field names.',
+          ],
+        },
+      },
+    };
+
+    let lang = 'zh';
+    let protocol = 'openai-chat';
+
+    const systemEl = document.getElementById('system');
+    const promptEl = document.getElementById('prompt');
+    const endpointEl = document.getElementById('endpoint');
+    const requestCodeEl = document.getElementById('requestCode');
+    const streamCodeEl = document.getElementById('streamCode');
+    const notesEl = document.getElementById('notes');
+    const tabsEl = document.getElementById('tabs');
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    }
+
+    function highlightJson(value) {
+      const text = escapeHtml(JSON.stringify(value, null, 2));
+      return text
+        .replace(/("(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")(\s*:)/g, '<span class="k">$1</span>$2')
+        .replace(/:\s*("(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\"])*")/g, ': <span class="s">$1</span>')
+        .replace(/\b(true|false)\b/g, '<span class="b">$1</span>')
+        .replace(/(:\s*)(-?\d+(?:\.\d+)?)/g, '$1<span class="n">$2</span>');
+    }
+
+    function render() {
+      const config = PROTOCOLS[protocol];
+      const system = systemEl.value;
+      const prompt = promptEl.value;
+      endpointEl.textContent = config.endpoint;
+      requestCodeEl.innerHTML = highlightJson(config.build(system, prompt));
+      streamCodeEl.textContent = config.stream;
+      notesEl.innerHTML = config.notes[lang].map((note) => `<li>${escapeHtml(note)}</li>`).join('');
+    }
+
+    function applyLang(nextLang) {
+      const prevDefaults = DEFAULTS[lang];
+      if (systemEl.value === prevDefaults.system) systemEl.value = DEFAULTS[nextLang].system;
+      if (promptEl.value === prevDefaults.prompt) promptEl.value = DEFAULTS[nextLang].prompt;
+
+      lang = nextLang;
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = UI[lang].title;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (UI[lang][key]) el.textContent = UI[lang][key];
+      });
+      document.querySelectorAll('#langSeg button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.setlang === lang);
+      });
+      render();
+    }
+
+    tabsEl.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-protocol]');
+      if (!btn) return;
+      protocol = btn.dataset.protocol;
+      document.querySelectorAll('#tabs button').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      render();
+    });
+
+    document.getElementById('langSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-setlang]');
+      if (!btn) return;
+      applyLang(btn.dataset.setlang);
+    });
+
+    systemEl.addEventListener('input', render);
+    promptEl.addEventListener('input', render);
+
+    applyLang('zh');
+  </script>
+</body>
+</html>

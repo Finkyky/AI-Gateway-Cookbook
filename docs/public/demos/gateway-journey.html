@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 网关请求之旅</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #3c6ef0;
+      --brand-soft: #eef3ff;
+      --green: #16a34a;
+      --green-soft: #ecfdf3;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .eyebrow { margin: 0 0 2px; color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .seg button.active { background: var(--brand); color: #fff; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 4px 14px rgb(15 23 42 / 4%);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+    }
+    .controls .label { color: var(--muted); font-weight: 600; font-size: 13px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+    }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .pipeline { margin-bottom: 12px; padding: 14px; }
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stage {
+      position: relative;
+      min-height: 92px;
+      padding: 10px 8px 8px;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      background: #fbfcfe;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color .2s, background .2s, transform .2s;
+    }
+    .stage-num {
+      width: 20px; height: 20px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      background: #e9eef8;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .stage-name { font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+    .stage-mark { position: absolute; top: 9px; right: 9px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .stage.active { border-color: var(--brand); background: var(--brand-soft); transform: translateY(-2px); }
+    .stage.active .stage-num { background: var(--brand); color: #fff; }
+    .stage.active .stage-mark { color: var(--brand); }
+    .stage.done { border-color: #86efac; background: var(--green-soft); }
+    .stage.done .stage-num { background: var(--green); color: #fff; }
+    .stage.done .stage-mark { color: var(--green); }
+    .stage.error { border-color: #fca5a5; background: var(--red-soft); }
+    .stage.error .stage-num { background: var(--red); color: #fff; }
+    .stage.error .stage-mark { color: var(--red); }
+    .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 12px; }
+    h2 { margin: 0 0 10px; font-size: 14px; color: var(--text); }
+    .log {
+      height: 264px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0f172a;
+      color: #dbeafe;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .log-line { display: flex; gap: 8px; padding: 2px 0; }
+    .log-time { color: #64748b; flex: none; }
+    .log-line.warn { color: #fcd34d; }
+    .log-line.error { color: #fca5a5; }
+    .log-line.ok { color: #86efac; }
+    .state { display: flex; flex-direction: column; gap: 10px; }
+    .kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      margin: 0;
+    }
+    .kv div { min-width: 0; }
+    .kv dt { color: var(--muted); font-size: 11.5px; }
+    .kv dd { margin: 0; font-weight: 600; font-size: 12.5px; overflow-wrap: anywhere; }
+    .key-group {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fbfcfe;
+    }
+    .key-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge.healthy { background: var(--green-soft); color: var(--green); }
+    .badge.degraded { background: var(--red-soft); color: var(--red); }
+    .key-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .key-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 7px; border: 1px solid var(--line);
+      background: #fff; font-size: 11.5px; font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .key-chip i { font-style: normal; font-weight: 500; font-size: 10.5px; opacity: .75; }
+    .key-chip.active { border-color: #86efac; background: var(--green-soft); color: #166534; }
+    .key-chip.cooling { border-color: #fcd34d; background: var(--amber-soft); color: #92400e; }
+    .key-chip.disabled { border-color: #fca5a5; background: var(--red-soft); color: #991b1b; }
+    .response-box { border-top: 1px solid var(--line); padding-top: 10px; }
+    .response-label { color: var(--muted); font-size: 11.5px; margin-bottom: 4px; }
+    .response { min-height: 66px; font-size: 13px; line-height: 1.65; }
+    .response.streaming::after { content: "▍"; color: var(--brand); animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (max-width: 820px) {
+      .pipeline-track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .grid { grid-template-columns: 1fr; }
+      .log { height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 1 章</p>
+      <h1 data-i18n="title">一个请求的网关之旅</h1>
+    </div>
+    <div class="seg" id="langSeg">
+      <button class="active" data-setlang="zh">中文</button>
+      <button data-setlang="en">EN</button>
+    </div>
+  </header>
+
+  <section class="panel controls">
+    <span class="label" data-i18n="scenarioLabel">场景</span>
+    <div class="seg" id="scenarioSeg">
+      <button class="active" data-scenario="normal" data-i18n="scN">正常请求</button>
+      <button data-scenario="rate" data-i18n="scR">碰到 429 限流</button>
+      <button data-scenario="badauth" data-i18n="scA">Key 失效</button>
+      <button data-scenario="upstream" data-i18n="scU">上游 5xx</button>
+    </div>
+    <button id="sendBtn" class="btn primary" data-i18n="send">发送请求</button>
+    <button id="resetBtn" class="btn" data-i18n="reset">重置</button>
+  </section>
+
+  <section class="panel pipeline">
+    <div class="pipeline-track" id="pipeline"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2 data-i18n="logTitle">实时日志</h2>
+      <div class="log" id="log"></div>
+    </section>
+    <section class="panel">
+      <h2 data-i18n="stateTitle">网关状态</h2>
+      <div class="state" id="state"></div>
+      <div class="response-box">
+        <div class="response-label" data-i18n="responseLabel">模型回复</div>
+        <div class="response" id="response"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STR = {
+      zh: {
+        eyebrow: '互动演示 · 第 1 章',
+        title: '一个请求的网关之旅',
+        scenarioLabel: '场景',
+        scN: '正常请求',
+        scR: '碰到 429 限流',
+        scA: 'Key 失效',
+        scU: '上游 5xx',
+        send: '发送请求',
+        sendBusy: '处理中…',
+        reset: '重置',
+        logTitle: '实时日志',
+        stateTitle: '网关状态',
+        responseLabel: '模型回复',
+        responsePlaceholder: '点击“发送请求”，看看网关怎么一步步处理。',
+        responseText: 'AI 网关是应用和模型供应商之间的统一控制层：它负责鉴权、限流、选择渠道与 Key、转换协议，再把请求安全地送到模型，并记录用量和费用。',
+        user: '用户',
+        model: '模型',
+        channel: '当前渠道',
+        key: '当前 Key',
+        tokens: 'Token 用量',
+        cost: '费用',
+        keysTitle: '号池中的 Key',
+        empty: '—',
+        stages: {
+          client: '客户端', auth: '令牌鉴权', limit: '限流配额', route: '选择渠道',
+          key: '号池选 Key', convert: '协议转换', upstream: '上游模型', billing: '计费与日志'
+        },
+        stageMark: { idle: '·', active: '…', done: '✓', error: '!' },
+        keyStatus: { active: '可用', cooling: '冷却中', disabled: '已禁用' },
+        channelStatus: { healthy: '正常', degraded: '已降级' },
+        channels: { chA: '主力渠道 A', chB: '备用渠道 B' },
+        logs: {
+          logStart: '收到请求：POST /v1/chat/completions，model = {model}',
+          logAuth: '令牌校验通过：用户 alice，额度充足',
+          logLimit: '限流检查通过：RPM、TPM 均未超限',
+          logRoute: '选择渠道：{channel}',
+          logKey: '号池选中 Key：{key}',
+          logConvert: '协议转换完成：统一请求 → 上游格式',
+          logUpstream: '调用上游模型 {model}…',
+          log429: '{key} 返回 429（限流），标记为冷却，准备重试',
+          log401: '{key} 返回 401/403（凭据失效），已禁用，准备换 Key',
+          log503: '{channel} 上游返回 5xx，渠道降级，切换到备用渠道',
+          logRetry: '开始第 {n} 次尝试：重新选择可用渠道与 Key',
+          logSuccess: '上游调用成功，开始流式返回',
+          logBilling: '计费结算：输入 {in} tokens + 输出 {out} tokens ≈ {cost}',
+          logDone: '请求完成，日志与指标已记录',
+          logNoKey: '号池中没有可用 Key，返回 503',
+          logAllExhausted: '可用渠道都不可用，请求失败'
+        }
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 1',
+        title: "A request's journey through the gateway",
+        scenarioLabel: 'Scenario',
+        scN: 'Normal',
+        scR: 'Hit 429 rate limit',
+        scA: 'Invalid key',
+        scU: 'Upstream 5xx',
+        send: 'Send request',
+        sendBusy: 'Running…',
+        reset: 'Reset',
+        logTitle: 'Live log',
+        stateTitle: 'Gateway state',
+        responseLabel: 'Model response',
+        responsePlaceholder: 'Click “Send request” and watch the gateway handle it step by step.',
+        responseText: 'An AI gateway is the unified control layer between applications and model providers: it authenticates, rate-limits, picks channels and keys, adapts protocols, safely forwards requests to models, and records usage and cost.',
+        user: 'User',
+        model: 'Model',
+        channel: 'Channel',
+        key: 'Key',
+        tokens: 'Tokens',
+        cost: 'Cost',
+        keysTitle: 'Keys in the pool',
+        empty: '—',
+        stages: {
+          client: 'Client', auth: 'Token auth', limit: 'Rate limit', route: 'Pick channel',
+          key: 'Pick key', convert: 'Adapt protocol', upstream: 'Upstream', billing: 'Billing & logs'
+        },
+        stageMark: { idle: '·', active: '…', done: '✓', error: '!' },
+        keyStatus: { active: 'active', cooling: 'cooling', disabled: 'disabled' },
+        channelStatus: { healthy: 'healthy', degraded: 'degraded' },
+        channels: { chA: 'Primary channel A', chB: 'Backup channel B' },
+        logs: {
+          logStart: 'Request received: POST /v1/chat/completions, model = {model}',
+          logAuth: 'Token verified: user alice, quota sufficient',
+          logLimit: 'Rate limit check passed: RPM and TPM are both within limits',
+          logRoute: 'Selected channel: {channel}',
+          logKey: 'Key pool picked key: {key}',
+          logConvert: 'Protocol adaptation done: unified request → upstream format',
+          logUpstream: 'Calling upstream model {model}…',
+          log429: '{key} returned 429 (rate limit); marked cooling, preparing retry',
+          log401: '{key} returned 401/403 (invalid credentials); disabled, trying another key',
+          log503: '{channel} upstream returned 5xx; channel degraded, switching to backup',
+          logRetry: 'Starting attempt #{n}: picking an available channel and key again',
+          logSuccess: 'Upstream call succeeded, streaming response',
+          logBilling: 'Billing settled: {in} input tokens + {out} output tokens ≈ {cost}',
+          logDone: 'Request complete; logs and metrics recorded',
+          logNoKey: 'No active key left in the pool, returning 503',
+          logAllExhausted: 'No channel available, request failed'
+        }
+      }
+    };
+
+    const STAGES = ['client', 'auth', 'limit', 'route', 'key', 'convert', 'upstream', 'billing'];
+    const CHANNELS = [
+      { id: 'chA', keys: ['key-a1', 'key-a2', 'key-a3'] },
+      { id: 'chB', keys: ['key-b1'] },
+    ];
+    const TOKEN_PRICE_IN = 2 / 1e6;
+    const TOKEN_PRICE_OUT = 6 / 1e6;
+
+    let lang = 'zh';
+    let scenario = 'normal';
+
+    const pipelineEl = document.getElementById('pipeline');
+    const logEl = document.getElementById('log');
+    const stateEl = document.getElementById('state');
+    const responseEl = document.getElementById('response');
+    const sendBtn = document.getElementById('sendBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function t(key, params) {
+      let value = STR[lang][key];
+      if (value == null) value = STR.zh[key] || key;
+      if (typeof value === 'object') return value;
+      if (params) {
+        value = value.replace(/\{(\w+)\}/g, (_, name) => (params[name] ?? ''));
+      }
+      return value;
+    }
+
+    function logText(entry) {
+      const dict = STR[lang].logs || {};
+      let template = dict[entry.key] || STR.zh.logs[entry.key] || entry.key;
+      if (entry.params) {
+        template = template.replace(/\{(\w+)\}/g, (_, name) => (entry.params[name] ?? ''));
+      }
+      return template;
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    }
+
+    function freshState() {
+      const keyStates = {};
+      CHANNELS.forEach((ch) => ch.keys.forEach((key) => {
+        keyStates[key] = { status: 'active' };
+      }));
+      return {
+        keyStates,
+        channelState: { chA: 'healthy', chB: 'healthy' },
+        stages: {},
+        logs: [],
+        route: null,
+        key: null,
+        tokens: null,
+        cost: null,
+        responseShown: false,
+        running: false,
+      };
+    }
+
+    let S = freshState();
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function channelLabel(id) {
+      return t('channels')[id] || id;
+    }
+
+    function renderPipeline() {
+      pipelineEl.innerHTML = STAGES.map((id, index) => {
+        const status = S.stages[id] || 'idle';
+        return `
+          <div class="stage ${status}" data-stage="${id}">
+            <span class="stage-num">${index + 1}</span>
+            <span class="stage-mark">${t('stageMark')[status]}</span>
+            <span class="stage-name">${escapeHtml(t('stages')[id])}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLogs() {
+      logEl.innerHTML = S.logs.map((entry, index) => {
+        const tone = entry.tone ? ` ${entry.tone}` : '';
+        return `<div class="log-line${tone}"><span class="log-time">${String(index + 1).padStart(2, '0')}</span><span>${escapeHtml(logText(entry))}</span></div>`;
+      }).join('');
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function renderState() {
+      const tokensText = S.tokens
+        ? `${S.tokens.in} in / ${S.tokens.out} out`
+        : t('empty');
+      const costText = S.cost != null ? `$${S.cost.toFixed(6)}` : t('empty');
+      const keyStatus = t('keyStatus');
+      const channelStatus = t('channelStatus');
+
+      const groups = CHANNELS.map((ch) => {
+        const cStatus = S.channelState[ch.id];
+        const chips = ch.keys.map((key) => {
+          const status = S.keyStates[key].status;
+          return `<span class="key-chip ${status}">${key}<i>${escapeHtml(keyStatus[status])}</i></span>`;
+        }).join('');
+        return `
+          <div class="key-group">
+            <div class="key-group-head">
+              <span>${escapeHtml(channelLabel(ch.id))}</span>
+              <span class="badge ${cStatus}">${escapeHtml(channelStatus[cStatus])}</span>
+            </div>
+            <div class="key-list">${chips}</div>
+          </div>`;
+      }).join('');
+
+      stateEl.innerHTML = `
+        <dl class="kv">
+          <div><dt>${escapeHtml(t('user'))}</dt><dd>alice</dd></div>
+          <div><dt>${escapeHtml(t('model'))}</dt><dd>your-model</dd></div>
+          <div><dt>${escapeHtml(t('channel'))}</dt><dd>${S.route ? escapeHtml(channelLabel(S.route.id)) : escapeHtml(t('empty'))}</dd></div>
+          <div><dt>${escapeHtml(t('key'))}</dt><dd>${S.key ? escapeHtml(S.key) : escapeHtml(t('empty'))}</dd></div>
+          <div><dt>${escapeHtml(t('tokens'))}</dt><dd>${escapeHtml(tokensText)}</dd></div>
+          <div><dt>${escapeHtml(t('cost'))}</dt><dd>${escapeHtml(costText)}</dd></div>
+        </dl>
+        <div>${groups}</div>`;
+    }
+
+    function renderResponse() {
+      if (S.responseShown) {
+        responseEl.textContent = STR[lang].responseText;
+      } else if (!S.running) {
+        responseEl.textContent = STR[lang].responsePlaceholder;
+      }
+    }
+
+    function renderAll() {
+      renderPipeline();
+      renderLogs();
+      renderState();
+      renderResponse();
+    }
+
+    function applyStaticText() {
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = STR[lang].title;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (STR[lang][key] != null && typeof STR[lang][key] === 'string') {
+          el.textContent = STR[lang][key];
+        }
+      });
+    }
+
+    function applyLang(nextLang) {
+      lang = nextLang;
+      document.querySelectorAll('#langSeg button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.setlang === lang);
+      });
+      applyStaticText();
+      if (S.running) {
+        sendBtn.textContent = STR[lang].sendBusy;
+      }
+      renderAll();
+    }
+
+    function setBusy(busy) {
+      S.running = busy;
+      sendBtn.disabled = busy;
+      resetBtn.disabled = busy;
+      document.querySelectorAll('#scenarioSeg button').forEach((btn) => {
+        btn.disabled = busy;
+      });
+      sendBtn.textContent = busy ? STR[lang].sendBusy : STR[lang].send;
+    }
+
+    function resetAll() {
+      S = freshState();
+      responseEl.classList.remove('streaming');
+      sendBtn.textContent = STR[lang].send;
+      if (!S.running) renderAll();
+      S.responseShown = false;
+      renderResponse();
+    }
+
+    function addLog(key, params = {}, tone = '') {
+      S.logs.push({ key, params, tone });
+      renderLogs();
+    }
+
+    async function step(stageId, ms, before) {
+      S.stages[stageId] = 'active';
+      renderPipeline();
+      if (typeof before === 'function') before();
+      await sleep(ms);
+      if (S.stages[stageId] !== 'error') {
+        S.stages[stageId] = 'done';
+        renderPipeline();
+      }
+    }
+
+    function pickKey(channel) {
+      return channel.keys.find((key) => S.keyStates[key].status === 'active');
+    }
+
+    function computeCost(inTokens, outTokens) {
+      return inTokens * TOKEN_PRICE_IN + outTokens * TOKEN_PRICE_OUT;
+    }
+
+    async function streamResponse() {
+      S.responseShown = true;
+      const text = STR[lang].responseText;
+      responseEl.textContent = '';
+      responseEl.classList.add('streaming');
+      for (let i = 0; i < text.length; i++) {
+        responseEl.textContent = text.slice(0, i + 1);
+        await sleep(14);
+      }
+      responseEl.classList.remove('streaming');
+      responseEl.textContent = text;
+    }
+
+    async function run() {
+      if (S.running) return;
+      S.stages = {};
+      S.logs = [];
+      S.route = null;
+      S.key = null;
+      S.tokens = null;
+      S.cost = null;
+      S.responseShown = false;
+      responseEl.textContent = '';
+      responseEl.classList.remove('streaming');
+      setBusy(true);
+      renderAll();
+
+      addLog('logStart', { model: 'your-model' });
+      await step('client', 280);
+
+      await step('auth', 420, () => addLog('logAuth'));
+      await step('limit', 380, () => addLog('logLimit'));
+
+      let attempt = 0;
+      let succeeded = false;
+
+      while (attempt < 4 && !succeeded) {
+        attempt++;
+
+        await step('route', 320, () => {});
+        let channel = CHANNELS.find((ch) => S.channelState[ch.id] === 'healthy') || CHANNELS[0];
+
+        // If a healthy channel has no active key, fall back to another channel.
+        if (!pickKey(channel)) {
+          const alt = CHANNELS.find((ch) => ch.id !== channel.id && S.channelState[ch.id] === 'healthy' && pickKey(ch));
+          if (alt) channel = alt;
+        }
+        S.route = channel;
+        addLog('logRoute', { channel: channelLabel(channel.id) });
+
+        await step('key', 300, () => {});
+        const keyId = pickKey(channel);
+        if (!keyId) {
+          S.stages.key = 'error';
+          renderPipeline();
+          addLog('logNoKey', {}, 'error');
+          addLog('logAllExhausted', {}, 'error');
+          break;
+        }
+        S.key = keyId;
+        addLog('logKey', { key: keyId });
+
+        await step('convert', 300, () => addLog('logConvert'));
+        await step('upstream', 360, () => addLog('logUpstream', { model: 'your-model' }));
+
+        // Scenario failures are tied to the first key / primary channel so repeated sends stay deterministic.
+        let fail = null;
+        if (scenario === 'rate' && keyId === 'key-a1' && S.keyStates[keyId].status === 'active') {
+          fail = 'rate';
+        } else if (scenario === 'badauth' && keyId === 'key-a1' && S.keyStates[keyId].status === 'active') {
+          fail = 'auth';
+        } else if (scenario === 'upstream' && channel.id === 'chA' && S.channelState.chA === 'healthy') {
+          fail = 'upstream';
+        }
+
+        if (fail === 'rate') {
+          S.keyStates[keyId].status = 'cooling';
+          S.stages.upstream = 'error';
+          renderPipeline();
+          addLog('log429', { key: keyId }, 'warn');
+          renderState();
+          await sleep(520);
+          addLog('logRetry', { n: attempt + 1 }, 'warn');
+          continue;
+        }
+
+        if (fail === 'auth') {
+          S.keyStates[keyId].status = 'disabled';
+          S.stages.upstream = 'error';
+          renderPipeline();
+          addLog('log401', { key: keyId }, 'error');
+          renderState();
+          await sleep(520);
+          addLog('logRetry', { n: attempt + 1 }, 'warn');
+          continue;
+        }
+
+        if (fail === 'upstream') {
+          S.channelState.chA = 'degraded';
+          S.stages.upstream = 'error';
+          renderPipeline();
+          addLog('log503', { channel: channelLabel(channel.id) }, 'error');
+          renderState();
+          await sleep(520);
+          addLog('logRetry', { n: attempt + 1 }, 'warn');
+          continue;
+        }
+
+        // Success path
+        succeeded = true;
+        addLog('logSuccess', {}, 'ok');
+        await streamResponse();
+
+        const inTokens = 42;
+        const outTokens = 96;
+        S.tokens = { in: inTokens, out: outTokens };
+        S.cost = computeCost(inTokens, outTokens);
+        renderState();
+
+        await step('billing', 380, () => {
+          const costText = `$${S.cost.toFixed(6)}`;
+          addLog('logBilling', { in: inTokens, out: outTokens, cost: costText });
+        });
+        addLog('logDone', {}, 'ok');
+      }
+
+      if (!succeeded) {
+        S.stages.upstream = S.stages.upstream === 'error' ? 'error' : S.stages.upstream;
+        renderPipeline();
+      }
+
+      setBusy(false);
+      renderAll();
+    }
+
+    document.getElementById('scenarioSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-scenario]');
+      if (!btn || S.running) return;
+      scenario = btn.dataset.scenario;
+      document.querySelectorAll('#scenarioSeg button').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      resetAll();
+    });
+
+    document.getElementById('langSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-setlang]');
+      if (!btn) return;
+      applyLang(btn.dataset.setlang);
+    });
+
+    sendBtn.addEventListener('click', run);
+    resetBtn.addEventListener('click', () => {
+      if (!S.running) resetAll();
+    });
+
+    applyLang('zh');
+    resetAll();
+  </script>
+</body>
+</html>

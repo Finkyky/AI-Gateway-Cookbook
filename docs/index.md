@@ -1,0 +1,39 @@
+---
+layout: home
+hero:
+  name: AI 网关 Cookbook
+  text: 从统一接口到号池调度
+  tagline: 一本写给工程师的 AI 网关实战 Cookbook。小白能看懂，老手能查到源码级细节。
+  actions:
+    - theme: brand
+      text: 开始阅读
+      link: /chapters/chapter-01
+    - theme: alt
+      text: 互动演示
+      link: /demos
+    - theme: alt
+      text: 下载 PDF
+      link: /download
+    - theme: alt
+      text: English
+      link: /en/
+features:
+  - title: 由总到分
+    details: 先建立全局架构图，再逐个拆开路由、限流、号池、计费、观测等模块。
+  - title: 小白能看懂
+    details: 先打比方、再上术语，每个核心概念都配可运行的配置或代码。
+  - title: 老手有收获
+    details: 包含真实项目的源码导读、性能边界、计费一致性和故障演练。
+  - title: 互动演示
+    details: 用纯 HTML/CSS/JS 做可视化流程，参数和场景可以现场切换。
+  - title: 中英双语
+    details: 简体中文和 English 两个版本同步维护，方便开源协作和海外读者。
+  - title: 面向 GitHub 写作
+    details: 每章都是 Markdown，VitePress 构建为静态网站，可直接托管到 GitHub Pages。
+---
+
+## 本书目前在做什么
+
+这本 Cookbook 围绕一个核心问题展开：**当一个团队手里有一堆模型供应商、一堆 API Key、一堆调用需求时，网关该怎么设计、怎么落地、怎么算清账。**
+
+如果你刚开始接触，建议先读第 1 章，再打开互动演示；如果你已经是后端工程师，可以直接从第 2 章和后续的号池、计费章节切入。

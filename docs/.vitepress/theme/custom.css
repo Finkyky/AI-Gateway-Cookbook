@@ -1,0 +1,108 @@
+:root {
+  --vp-c-brand-1: #3c6ef0;
+  --vp-c-brand-2: #2f5bd8;
+  --vp-c-brand-3: #2449b5;
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(135deg, #3c6ef0 15%, #7c5cff 85%);
+}
+
+.demo-frame {
+  margin: 28px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--vp-c-bg-soft);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 8%);
+}
+
+.demo-frame__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  font-size: 13px;
+}
+
+.demo-frame__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.demo-frame__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vp-c-divider);
+}
+
+.demo-frame__title {
+  flex: 1;
+  color: var(--vp-c-text-1);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-frame__open {
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.demo-frame__open:hover {
+  text-decoration: underline;
+}
+
+.demo-frame iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+.demo-frame__caption {
+  padding: 10px 14px;
+  border-top: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.vp-doc .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.vp-doc .feature-card {
+  display: block;
+  padding: 18px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.vp-doc .feature-card:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+}
+
+.vp-doc .feature-card strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .feature-card span {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.6;
+}

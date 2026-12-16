@@ -1,0 +1,18 @@
+---
+title: 下载 PDF
+description: 下载《AI 网关 Cookbook》中文版和英文版 PDF，离线阅读或打印。
+---
+
+# 下载 PDF
+
+把整本 Cookbook 打成一个文件，方便离线阅读、打印或者发给同事。
+
+## 简体中文版
+
+[下载 AI 网关 Cookbook（中文版 PDF）](/downloads/ai-gateway-cookbook-zh.pdf)
+
+## English Edition
+
+[Download AI Gateway Cookbook (English PDF)](/downloads/ai-gateway-cookbook-en.pdf)
+
+> 如果浏览器直接打开了 PDF，用浏览器自带的下载/保存按钮另存即可。PDF 里提到的互动演示链接指向本站的在线演示页。

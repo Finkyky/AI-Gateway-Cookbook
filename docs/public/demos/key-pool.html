@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>号池调度器</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #3c6ef0;
+      --brand-soft: #eef3ff;
+      --green: #16a34a;
+      --green-soft: #ecfdf3;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --slate-soft: #f1f5f9;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    button { font: inherit; cursor: pointer; }
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .eyebrow { margin: 0 0 2px; color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .seg button.active { background: var(--brand); color: #fff; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 4px 14px rgb(15 23 42 / 4%);
+    }
+    .controls { margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .control-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .control-line .label { color: var(--muted); font-weight: 700; font-size: 12.5px; min-width: 42px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .explain {
+      margin: 0 0 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      color: #1e40af;
+      font-size: 12.5px;
+    }
+    .layout { display: grid; grid-template-columns: 1.12fr .88fr; gap: 12px; }
+    .keys-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .key-card {
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 11px;
+      background: #fbfcfe;
+      transition: border-color .2s, background .2s, transform .2s;
+    }
+    .key-card.picked { border-color: var(--brand); background: var(--brand-soft); transform: translateY(-2px); }
+    .key-card.cooling { border-color: #fcd34d; background: var(--amber-soft); }
+    .key-card.disabled { border-color: #fca5a5; background: var(--red-soft); }
+    .key-card.exhausted { border-color: #cbd5e1; background: var(--slate-soft); }
+    .key-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .key-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: 12.5px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    }
+    .badge.active { background: var(--green-soft); color: var(--green); }
+    .badge.cooling { background: var(--amber-soft); color: var(--amber); }
+    .badge.disabled { background: var(--red-soft); color: var(--red); }
+    .badge.exhausted { background: var(--slate-soft); color: var(--muted); }
+    .key-meta { color: var(--muted); font-size: 11.5px; margin-bottom: 8px; }
+    .bar { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-bottom: 7px; }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width .25s; }
+    .key-card.cooling .bar i { background: var(--amber); }
+    .key-card.disabled .bar i { background: var(--red); }
+    .key-card.exhausted .bar i { background: #94a3b8; }
+    .key-foot { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 11.5px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      background: #fbfcfe;
+    }
+    .stat b { display: block; font-size: 18px; line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: 11.5px; }
+    .message {
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--brand-soft);
+      color: #1e40af;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .message.ok { background: var(--green-soft); color: #166534; }
+    .message.warn { background: var(--amber-soft); color: #92400e; }
+    .message.error { background: var(--red-soft); color: #991b1b; }
+    .history-title { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 156px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .chip.ok { border-color: #86efac; background: var(--green-soft); color: #166534; }
+    .chip.rate { border-color: #fcd34d; background: var(--amber-soft); color: #92400e; }
+    .chip.auth { border-color: #fca5a5; background: var(--red-soft); color: #991b1b; }
+    .chip.failed { border-color: #cbd5e1; background: var(--slate-soft); color: #475569; }
+    .history-empty { color: var(--muted); font-size: 12px; }
+    h2 { margin: 0 0 10px; font-size: 14px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .keys-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 9 章预告</p>
+      <h1 data-i18n="title">号池调度器</h1>
+    </div>
+    <div class="seg" id="langSeg">
+      <button class="active" data-setlang="zh">中文</button>
+      <button data-setlang="en">EN</button>
+    </div>
+  </header>
+
+  <section class="panel controls">
+    <div class="control-line">
+      <span class="label" data-i18n="strategyLabel">策略</span>
+      <div class="seg" id="strategySeg">
+        <button class="active" data-strategy="round-robin" data-i18n="stRR">轮询</button>
+        <button data-strategy="weighted" data-i18n="stW">加权随机</button>
+        <button data-strategy="least-used" data-i18n="stLU">最少使用</button>
+      </div>
+      <span class="label" data-i18n="scenarioLabel">故障</span>
+      <div class="seg" id="scenarioSeg">
+        <button class="active" data-scenario="normal" data-i18n="scN">正常</button>
+        <button data-scenario="rate" data-i18n="scR">首个 Key 返回 429</button>
+        <button data-scenario="auth" data-i18n="scA">首个 Key 返回 401</button>
+      </div>
+    </div>
+    <div class="control-line">
+      <button class="btn primary" id="sendOne" data-i18n="sendOne">发送 1 个请求</button>
+      <button class="btn" id="sendEight" data-i18n="sendEight">连续发 8 个</button>
+      <button class="btn" id="resetBtn" data-i18n="reset">重置</button>
+    </div>
+  </section>
+
+  <p class="explain" id="explain"></p>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="keys-grid" id="keysGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="stats" id="stats"></div>
+      <div class="message" id="message"></div>
+      <h2 class="history-title" data-i18n="historyTitle">调度记录</h2>
+      <div class="history" id="history"></div>
+    </section>
+  </div>
+
+  <script>
+    const UI = {
+      zh: {
+        eyebrow: '互动演示 · 第 9 章预告',
+        title: '号池调度器',
+        strategyLabel: '策略',
+        stRR: '轮询',
+        stW: '加权随机',
+        stLU: '最少使用',
+        scenarioLabel: '故障',
+        scN: '正常',
+        scR: '首个 Key 返回 429',
+        scA: '首个 Key 返回 401',
+        sendOne: '发送 1 个请求',
+        sendEight: '连续发 8 个',
+        reset: '重置',
+        historyTitle: '调度记录',
+        total: '请求数',
+        successes: '成功',
+        failures: '失败',
+        retries: '重试',
+        used: '已用',
+        successesShort: '成功',
+        failuresShort: '失败',
+        weight: '权重',
+        idleHint: '点击“发送 1 个请求”或“连续发 8 个”，观察网关如何挑选 Key。',
+        status: { active: '可用', cooling: '冷却中', disabled: '已禁用', exhausted: '额度用尽' },
+        strategies: {
+          'round-robin': '轮询：按顺序依次选择可用 Key，用完一圈再回到开头。',
+          'weighted': '加权随机：按权重抽签，权重高的 Key 被选中的概率更大。',
+          'least-used': '最少使用：优先选当前已用次数最少的 Key，让负载更均匀。',
+        },
+        results: {
+          ok: '成功',
+          rate: '429 · 冷却',
+          auth: '401 · 禁用',
+          'no-key': '无可用 Key',
+          failed: '重试耗尽',
+        },
+        messages: {
+          ok: '请求成功：{key} 完成调用（已用 {used}/{limit}）',
+          rate: '{key} 返回 429，被标记为冷却，自动改用下一个 Key 重试',
+          auth: '{key} 返回 401，已禁用，自动改用下一个 Key 重试',
+          noKey: '号池中没有可用 Key，返回 503',
+          failed: '连续重试仍然失败，返回 503',
+        },
+        channels: { chA: '渠道 A', chB: '渠道 B' },
+        historyEmpty: '还没有调度记录。',
+      },
+      en: {
+        eyebrow: 'Interactive demo · preview for Chapter 9',
+        title: 'Key-pool scheduler',
+        strategyLabel: 'Strategy',
+        stRR: 'Round robin',
+        stW: 'Weighted random',
+        stLU: 'Least used',
+        scenarioLabel: 'Fault',
+        scN: 'Normal',
+        scR: 'First key returns 429',
+        scA: 'First key returns 401',
+        sendOne: 'Send 1 request',
+        sendEight: 'Send 8 requests',
+        reset: 'Reset',
+        historyTitle: 'Scheduling history',
+        total: 'Requests',
+        successes: 'Succeeded',
+        failures: 'Failed',
+        retries: 'Retries',
+        used: 'used',
+        successesShort: 'ok',
+        failuresShort: 'err',
+        weight: 'weight',
+        idleHint: 'Click “Send 1 request” or “Send 8 requests” and watch how the gateway picks a key.',
+        status: { active: 'active', cooling: 'cooling', disabled: 'disabled', exhausted: 'exhausted' },
+        strategies: {
+          'round-robin': 'Round robin: pick the next available key in order, then wrap around.',
+          'weighted': 'Weighted random: draw by weight; higher-weight keys are picked more often.',
+          'least-used': 'Least used: prefer the key with the fewest requests so load stays balanced.',
+        },
+        results: {
+          ok: 'ok',
+          rate: '429 · cooled',
+          auth: '401 · disabled',
+          'no-key': 'no key',
+          failed: 'retries exhausted',
+        },
+        messages: {
+          ok: 'Request succeeded via {key} ({used}/{limit} used)',
+          rate: '{key} returned 429, marked cooling, retrying with the next key',
+          auth: '{key} returned 401, disabled, retrying with the next key',
+          noKey: 'No active key in the pool, returning 503',
+          failed: 'Retries exhausted, returning 503',
+        },
+        channels: { chA: 'Channel A', chB: 'Channel B' },
+        historyEmpty: 'No scheduling history yet.',
+      },
+    };
+
+    const KEY_META = [
+      { id: 'key-a1', channel: 'chA', limit: 4, weight: 3 },
+      { id: 'key-a2', channel: 'chA', limit: 4, weight: 1 },
+      { id: 'key-b1', channel: 'chB', limit: 3, weight: 2 },
+    ];
+
+    let lang = 'zh';
+    let strategy = 'round-robin';
+    let scenario = 'normal';
+    let S = freshState();
+
+    const keysGridEl = document.getElementById('keysGrid');
+    const statsEl = document.getElementById('stats');
+    const messageEl = document.getElementById('message');
+    const historyEl = document.getElementById('history');
+    const explainEl = document.getElementById('explain');
+    const sendOneBtn = document.getElementById('sendOne');
+    const sendEightBtn = document.getElementById('sendEight');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function freshState() {
+      return {
+        keys: KEY_META.map((meta) => ({
+          ...meta,
+          used: 0,
+          status: 'active',
+          successes: 0,
+          failures: 0,
+        })),
+        rrIndex: 0,
+        history: [],
+        total: 0,
+        successes: 0,
+        failedRequests: 0,
+        retries: 0,
+        failArmed: scenario === 'normal' ? null : scenario,
+        pickedId: null,
+        message: null,
+        busy: false,
+      };
+    }
+
+    function channelLabel(id) {
+      return UI[lang].channels[id] || id;
+    }
+
+    function displayStatus(key) {
+      if (key.status !== 'active') return key.status;
+      if (key.used >= key.limit) return 'exhausted';
+      return 'active';
+    }
+
+    function isAvailable(key) {
+      return key.status === 'active' && key.used < key.limit;
+    }
+
+    function formatMessage(template, params = {}) {
+      return template.replace(/\{(\w+)\}/g, (_, name) => (params[name] ?? ''));
+    }
+
+    function renderExplain() {
+      explainEl.textContent = UI[lang].strategies[strategy];
+    }
+
+    function renderKeys() {
+      const statusDict = UI[lang].status;
+      keysGridEl.innerHTML = S.keys.map((key) => {
+        const status = displayStatus(key);
+        const pct = Math.min(100, Math.round((key.used / key.limit) * 100));
+        const picked = S.pickedId === key.id ? ' picked' : '';
+        return `
+          <div class="key-card ${status}${picked}">
+            <div class="key-head">
+              <span class="key-id">${key.id}</span>
+              <span class="badge ${status}">${statusDict[status]}</span>
+            </div>
+            <div class="key-meta">${channelLabel(key.channel)} · ${UI[lang].weight} ${key.weight}</div>
+            <div class="bar"><i style="width:${pct}%"></i></div>
+            <div class="key-foot">
+              <span>${UI[lang].used} ${key.used}/${key.limit}</span>
+              <span>✓ ${key.successes} · ✕ ${key.failures}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderStats() {
+      const dict = UI[lang];
+      statsEl.innerHTML = `
+        <div class="stat"><b>${S.total}</b><span>${dict.total}</span></div>
+        <div class="stat"><b>${S.successes}</b><span>${dict.successes}</span></div>
+        <div class="stat"><b>${S.failedRequests}</b><span>${dict.failures}</span></div>
+        <div class="stat"><b>${S.retries}</b><span>${dict.retries}</span></div>`;
+    }
+
+    function renderMessage() {
+      const dict = UI[lang];
+      messageEl.className = 'message';
+      if (!S.message) {
+        messageEl.textContent = dict.idleHint;
+        return;
+      }
+      const template = dict.messages[S.message.key] || '';
+      messageEl.textContent = formatMessage(template, S.message.params);
+      if (S.message.tone) messageEl.classList.add(S.message.tone);
+    }
+
+    function renderHistory() {
+      const dict = UI[lang];
+      if (!S.history.length) {
+        historyEl.innerHTML = `<span class="history-empty">${dict.historyEmpty}</span>`;
+        return;
+      }
+      historyEl.innerHTML = S.history.map((entry) => {
+        const label = dict.results[entry.result] || entry.result;
+        const keyText = entry.key ? `${entry.key} · ` : '';
+        return `<span class="chip ${entry.result}">${keyText}${label}</span>`;
+      }).join('');
+      historyEl.scrollTop = historyEl.scrollHeight;
+    }
+
+    function renderControls() {
+      sendOneBtn.disabled = S.busy;
+      sendEightBtn.disabled = S.busy;
+      resetBtn.disabled = S.busy;
+    }
+
+    function renderAll() {
+      renderExplain();
+      renderKeys();
+      renderStats();
+      renderMessage();
+      renderHistory();
+      renderControls();
+    }
+
+    function applyStaticText() {
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = UI[lang].title;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (UI[lang][key]) el.textContent = UI[lang][key];
+      });
+    }
+
+    function applyLang(nextLang) {
+      lang = nextLang;
+      document.querySelectorAll('#langSeg button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.setlang === lang);
+      });
+      applyStaticText();
+      renderAll();
+    }
+
+    function pickKey() {
+      const available = S.keys.filter(isAvailable);
+      if (!available.length) return null;
+
+      if (strategy === 'round-robin') {
+        for (let offset = 0; offset < S.keys.length; offset++) {
+          const idx = (S.rrIndex + offset) % S.keys.length;
+          const key = S.keys[idx];
+          if (isAvailable(key)) {
+            S.rrIndex = (idx + 1) % S.keys.length;
+            return key;
+          }
+        }
+        return null;
+      }
+
+      if (strategy === 'weighted') {
+        const totalWeight = available.reduce((sum, key) => sum + key.weight, 0);
+        let roll = Math.random() * totalWeight;
+        for (const key of available) {
+          roll -= key.weight;
+          if (roll <= 0) return key;
+        }
+        return available[available.length - 1];
+      }
+
+      // least-used
+      return available.slice().sort((a, b) => {
+        if (a.used !== b.used) return a.used - b.used;
+        return b.weight - a.weight;
+      })[0];
+    }
+
+    function pushHistory(keyId, result) {
+      S.history.push({ key: keyId, result });
+      if (S.history.length > 80) S.history = S.history.slice(-80);
+    }
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function sendOneRequest() {
+      S.total++;
+      let attempts = 0;
+      let delivered = false;
+
+      while (attempts < 3 && !delivered) {
+        attempts++;
+        if (attempts > 1) S.retries++;
+
+        const key = pickKey();
+        S.pickedId = null;
+
+        if (!key) {
+          S.failedRequests++;
+          pushHistory(null, 'no-key');
+          S.message = { key: 'noKey', tone: 'error' };
+          renderAll();
+          await sleep(120);
+          return;
+        }
+
+        S.pickedId = key.id;
+        key.used++;
+
+        if (S.failArmed) {
+          const failure = S.failArmed;
+          S.failArmed = null;
+          key.failures++;
+          if (failure === 'rate') {
+            key.status = 'cooling';
+            S.message = { key: 'rate', params: { key: key.id }, tone: 'warn' };
+            pushHistory(key.id, 'rate');
+          } else {
+            key.status = 'disabled';
+            S.message = { key: 'auth', params: { key: key.id }, tone: 'error' };
+            pushHistory(key.id, 'auth');
+          }
+          renderAll();
+          await sleep(220);
+          continue;
+        }
+
+        key.successes++;
+        S.successes++;
+        delivered = true;
+        S.message = {
+          key: 'ok',
+          params: { key: key.id, used: key.used, limit: key.limit },
+          tone: 'ok',
+        };
+        pushHistory(key.id, 'ok');
+        renderAll();
+        await sleep(120);
+      }
+
+      if (!delivered) {
+        S.failedRequests++;
+        pushHistory(null, 'failed');
+        S.message = { key: 'failed', tone: 'error' };
+        renderAll();
+      }
+    }
+
+    async function runRequests(count) {
+      if (S.busy) return;
+      S.busy = true;
+      renderControls();
+      try {
+        for (let i = 0; i < count; i++) {
+          await sendOneRequest();
+        }
+      } finally {
+        S.busy = false;
+        S.pickedId = null;
+        renderAll();
+      }
+    }
+
+    function resetAll() {
+      if (S.busy) return;
+      S = freshState();
+      renderAll();
+    }
+
+    document.getElementById('strategySeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-strategy]');
+      if (!btn || S.busy) return;
+      strategy = btn.dataset.strategy;
+      document.querySelectorAll('#strategySeg button').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderAll();
+    });
+
+    document.getElementById('scenarioSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-scenario]');
+      if (!btn || S.busy) return;
+      scenario = btn.dataset.scenario;
+      document.querySelectorAll('#scenarioSeg button').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      S = freshState();
+      renderAll();
+    });
+
+    document.getElementById('langSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-setlang]');
+      if (!btn) return;
+      applyLang(btn.dataset.setlang);
+    });
+
+    sendOneBtn.addEventListener('click', () => runRequests(1));
+    sendEightBtn.addEventListener('click', () => runRequests(8));
+    resetBtn.addEventListener('click', resetAll);
+
+    applyLang('zh');
+    renderAll();
+  </script>
+</body>
+</html>
