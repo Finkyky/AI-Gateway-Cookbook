@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://finkyky.github.io/AI-Gateway-Cookbook/sitemap.xml
