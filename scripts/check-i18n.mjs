@@ -18,20 +18,40 @@ function diff(a, b) {
   return a.filter((item) => !setB.has(item))
 }
 
+const LOCALES = [
+  { dir: 'en', label: 'English' },
+  { dir: 'zh-TW', label: '繁體中文' },
+  { dir: 'ja', label: '日本語' },
+  { dir: 'ko', label: '한국어' },
+]
+
 async function main() {
   const errors = []
 
   const zhChapters = await sortedFiles(path.join(DOCS, 'chapters'), (name) => /^chapter-\d+\.md$/.test(name))
-  const enChapters = await sortedFiles(path.join(DOCS, 'en', 'chapters'), (name) => /^chapter-\d+\.md$/.test(name))
+  if (zhChapters.length !== 27) errors.push(`Simplified Chinese chapter count is ${zhChapters.length}, expected 27`)
 
-  if (zhChapters.length !== 27) errors.push(`Chinese chapter count is ${zhChapters.length}, expected 27`)
-  if (enChapters.length !== 27) errors.push(`English chapter count is ${enChapters.length}, expected 27`)
-  const missingInEn = diff(zhChapters, enChapters)
-  const missingInZh = diff(enChapters, zhChapters)
-  if (missingInEn.length) errors.push(`Missing English chapters: ${missingInEn.join(', ')}`)
-  if (missingInZh.length) errors.push(`Missing Chinese chapters: ${missingInZh.join(', ')}`)
+  for (const locale of LOCALES) {
+    const chapters = await sortedFiles(path.join(DOCS, locale.dir, 'chapters'), (name) => /^chapter-\d+\.md$/.test(name))
+    if (chapters.length !== 27) errors.push(`${locale.label} chapter count is ${chapters.length}, expected 27`)
+    const missing = diff(zhChapters, chapters)
+    const extra = diff(chapters, zhChapters)
+    if (missing.length) errors.push(`${locale.label} missing chapters: ${missing.join(', ')}`)
+    if (extra.length) errors.push(`${locale.label} extra chapters: ${extra.join(', ')}`)
+    try {
+      await fs.access(path.join(DOCS, locale.dir, 'appendix', 'index.md'))
+    } catch {
+      errors.push(`Missing ${locale.label} appendix: docs/${locale.dir}/appendix/index.md`)
+    }
+    const pdf = `docs/public/downloads/ai-gateway-cookbook-${locale.dir}.pdf`
+    try {
+      await fs.access(path.join(ROOT, pdf))
+    } catch {
+      errors.push(`Missing PDF: ${pdf}`)
+    }
+  }
 
-  for (const file of ['docs/appendix/index.md', 'docs/en/appendix/index.md', 'docs/public/downloads/ai-gateway-cookbook-zh.pdf', 'docs/public/downloads/ai-gateway-cookbook-en.pdf']) {
+  for (const file of ['docs/appendix/index.md', 'docs/public/downloads/ai-gateway-cookbook-zh.pdf']) {
     try {
       await fs.access(path.join(ROOT, file))
     } catch {
@@ -53,7 +73,7 @@ async function main() {
     process.exit(1)
   }
 
-  console.log(`i18n check passed: ${zhChapters.length} Chinese chapters, ${enChapters.length} English chapters, both appendices, PDFs, and 3 demos found.`)
+  console.log(`i18n check passed: ${zhChapters.length} Simplified Chinese chapters and ${LOCALES.length} translated editions (${LOCALES.map((l) => l.label).join(', ')}), appendices, PDFs, and 3 demos found.`)
 }
 
 main().catch((err) => {

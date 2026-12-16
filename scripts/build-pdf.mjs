@@ -44,6 +44,51 @@ const LANGS = [
     outFile: 'ai-gateway-cookbook-en.pdf',
     extraCss: '.cover h1 { font-family: Georgia, "Times New Roman", serif; }',
   },
+  {
+    code: 'zh-TW',
+    langAttr: 'zh-TW',
+    title: 'AI 閘道器 Cookbook',
+    subtitle: '從統一介面到號池排程',
+    coverText: '一份寫給工程師的 AI 閘道器實戰手冊：從統一介面、協定轉換、限流路由，到號池排程、計費對帳與合規邊界。',
+    coverMeta: '線上版',
+    tocTitle: '目錄',
+    demoLabel: '線上互動示範',
+    chaptersDir: 'zh-TW/chapters',
+    appendix: 'zh-TW/appendix/index.md',
+    appendixLabel: '附錄 A–I',
+    outFile: 'ai-gateway-cookbook-zh-TW.pdf',
+    extraCss: '',
+  },
+  {
+    code: 'ja',
+    langAttr: 'ja',
+    title: 'AI ゲートウェイ Cookbook',
+    subtitle: '統一アクセスからキープールまで',
+    coverText: 'エンジニアのための AI ゲートウェイ実践ハンドブック：統一アクセス、プロトコル変換、レート制限、ルーティング、キープール、課金、照合、コンプライアンスまで。',
+    coverMeta: 'オンライン版',
+    tocTitle: '目次',
+    demoLabel: 'オンラインインタラクティブデモ',
+    chaptersDir: 'ja/chapters',
+    appendix: 'ja/appendix/index.md',
+    appendixLabel: '付録 A–I',
+    outFile: 'ai-gateway-cookbook-ja.pdf',
+    extraCss: '',
+  },
+  {
+    code: 'ko',
+    langAttr: 'ko',
+    title: 'AI 게이트웨이 Cookbook',
+    subtitle: '통합 액세스부터 키 풀까지',
+    coverText: '엔지니어를 위한 AI 게이트웨이 실전 핸드북: 통합 액세스, 프로토콜 변환, 속도 제한, 라우팅, 키 풀, 과금, 대사, 컴플라이언스까지.',
+    coverMeta: '온라인판',
+    tocTitle: '목차',
+    demoLabel: '온라인 인터랙티브 데모',
+    chaptersDir: 'ko/chapters',
+    appendix: 'ko/appendix/index.md',
+    appendixLabel: '부록 A–I',
+    outFile: 'ai-gateway-cookbook-ko.pdf',
+    extraCss: '',
+  },
 ]
 
 const md = new MarkdownIt({ html: true, linkify: true, breaks: false })
@@ -173,7 +218,7 @@ html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body {
   margin: 0;
   color: #1f2937;
-  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang TC", "Microsoft JhengHei", "Yu Gothic", "Meiryo", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans CJK KR", Arial, sans-serif;
   font-size: 10.5pt;
   line-height: 1.6;
 }

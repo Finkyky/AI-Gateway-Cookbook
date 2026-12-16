@@ -1,0 +1,42 @@
+---
+layout: home
+hero:
+  name: AI ゲートウェイ Cookbook
+  text: 統一アクセスからキープールまで
+  tagline: エンジニアのための AI ゲートウェイ実践 Cookbook。入門者にも分かりやすく、上級者はソースレベルまで。
+  actions:
+    - theme: brand
+      text: 読み始める
+      link: /ja/chapters/chapter-01
+    - theme: alt
+      text: インタラクティブデモ
+      link: /ja/demos
+    - theme: alt
+      text: PDF ダウンロード
+      link: /ja/download
+    - theme: alt
+      text: English
+      link: /en/
+    - theme: alt
+      text: 簡体中文
+      link: /
+features:
+  - title: 全体から詳細へ
+    details: まず全体アーキテクチャを描き、ルーティング、レート制限、キープール、課金、可観測性を一つずつ分解。
+  - title: 初心者にも分かりやすい
+    details: まず例え話と具体的な場面、その後に用語。コア概念には実行可能な設定やコードを添える。
+  - title: 上級者にも収穫
+    details: 実際のプロジェクトのソース読解、性能境界、課金の整合性、障害訓練まで。
+  - title: インタラクティブデモ
+    details: 純粋な HTML/CSS/JS の可視化。条件を切り替えながら流れを確認できる。
+  - title: マルチリンガル
+    details: 簡体中文、English、繁體中文、日本語、한국어を同期メンテナンス。
+  - title: GitHub 向け
+    details: 全章 Markdown。VitePress で静的サイトにし、GitHub Pages で公開できる。
+---
+
+## この本が扱うこと
+
+この Cookbook は一つの問いを中心に展開する。**チームに複数のモデルプロバイダー、たくさんの API キー、実際のトラフィックがあるとき、AI ゲートウェイをどう設計し、どう運用し、どう帳簿を合わせるか。**
+
+初めてなら第 1 章から読み、デモを開いてみよう。バックエンドエンジニアなら第 2 章とキープール・課金の章から入ってもいい。

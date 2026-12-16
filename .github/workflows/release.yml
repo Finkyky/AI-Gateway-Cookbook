@@ -41,3 +41,6 @@ jobs:
           files: |
             docs/public/downloads/ai-gateway-cookbook-zh.pdf
             docs/public/downloads/ai-gateway-cookbook-en.pdf
+            docs/public/downloads/ai-gateway-cookbook-zh-TW.pdf
+            docs/public/downloads/ai-gateway-cookbook-ja.pdf
+            docs/public/downloads/ai-gateway-cookbook-ko.pdf
