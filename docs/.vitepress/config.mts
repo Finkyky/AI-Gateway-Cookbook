@@ -4,7 +4,57 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 const base = process.env.VITEPRESS_BASE || '/'
+const SITE_ORIGIN = 'https://finkyky.github.io'
+const SITE_BASE = '/AI-Gateway-Cookbook/'
+const SITE_URL = `${SITE_ORIGIN}${SITE_BASE}`
 const DOCS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const HREFLANG_LOCALES = [
+  { code: 'zh-CN', dir: '', ogLocale: 'zh_CN' },
+  { code: 'en', dir: 'en', ogLocale: 'en_US' },
+  { code: 'zh-TW', dir: 'zh-TW', ogLocale: 'zh_TW' },
+  { code: 'ja', dir: 'ja', ogLocale: 'ja_JP' },
+  { code: 'ko', dir: 'ko', ogLocale: 'ko_KR' },
+  { code: 'es', dir: 'es', ogLocale: 'es_ES' },
+  { code: 'pt-BR', dir: 'pt-BR', ogLocale: 'pt_BR' },
+]
+const SITE_DESCRIPTION = 'AI Gateway Cookbook：27 章开源 AI 网关 / LLM Gateway 实战书籍，覆盖协议转换、认证鉴权、限流、路由与号池（Key Pool）、缓存、计费对账、可观测性、安全合规、源码导读与实战案例；支持 7 种语言、25 个互动演示和 PDF 下载。'
+
+function pagePathFor(relPath: string) {
+  const clean = relPath.replace(/\\/g, '/')
+  if (clean === 'index.md') return ''
+  if (clean.endsWith('/index.md')) return clean.slice(0, -'index.md'.length)
+  return clean.replace(/\.md$/, '')
+}
+
+function transformSeoHead({ pageData }: { pageData: any }) {
+  const relPath = String(pageData.relativePath || 'index.md').replace(/\\/g, '/')
+  const localeMatch = relPath.match(/^(en|zh-TW|ja|ko|es|pt-BR)\//)
+  const localeDir = localeMatch ? localeMatch[1] : ''
+  const cleanRel = localeDir ? relPath.slice(localeDir.length + 1) : relPath
+  const current = HREFLANG_LOCALES.find((item) => item.dir === localeDir) || HREFLANG_LOCALES[0]
+  const url = SITE_URL + pagePathFor(relPath)
+  const title = pageData.title || 'AI Gateway Cookbook'
+  const description = pageData.frontmatter?.description || pageData.description || SITE_DESCRIPTION
+  const tags: [string, Record<string, string>][] = [
+    ['link', { rel: 'canonical', href: url }],
+    ['meta', { property: 'og:url', content: url }],
+    ['meta', { property: 'og:title', content: title }],
+    ['meta', { property: 'og:description', content: description }],
+    ['meta', { property: 'og:locale', content: current.ogLocale }],
+    ['meta', { name: 'twitter:title', content: title }],
+    ['meta', { name: 'twitter:description', content: description }],
+  ]
+  let defaultHref = ''
+  for (const locale of HREFLANG_LOCALES) {
+    const candidate = (locale.dir ? `${locale.dir}/` : '') + cleanRel
+    if (!fs.existsSync(path.join(DOCS_ROOT, candidate))) continue
+    const href = SITE_URL + pagePathFor(candidate)
+    tags.push(['link', { rel: 'alternate', hreflang: locale.code, href }])
+    if (!locale.dir) defaultHref = href
+  }
+  if (defaultHref) tags.push(['link', { rel: 'alternate', hreflang: 'x-default', href: defaultHref }])
+  return tags
+}
 
 const CHAPTER_PARTS = [
   { from: 1, to: 4 },
@@ -48,8 +98,23 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   ignoreDeadLinks: true,
+  sitemap: {
+    hostname: SITE_URL,
+  },
+  transformHead: transformSeoHead,
   head: [
     ['meta', { name: 'theme-color', content: '#3c6ef0' }],
+    ['meta', { name: 'keywords', content: 'AI 网关, LLM 网关, AI Gateway, LLM Gateway, Key Pool, 号池, 多模型路由, API 网关, OpenAI 兼容, Anthropic, Gemini, New API, Sub2API, LiteLLM, AI Gateway Cookbook' }],
+    ['meta', { name: 'author', content: 'Finkyky' }],
+    ['meta', { name: 'robots', content: 'index,follow' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'AI Gateway Cookbook' }],
+    ['meta', { property: 'og:image', content: `${SITE_URL}og.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { property: 'og:image:alt', content: 'AI Gateway Cookbook' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: `${SITE_URL}og.png` }],
   ],
   themeConfig: {
     search: {
