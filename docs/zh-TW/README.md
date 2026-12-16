@@ -1,6 +1,10 @@
 # AI Gateway Cookbook（繁體中文）
 
+![AI Gateway Cookbook](../public/og.png)
+
 社群翻譯 · [简体中文](../../README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md)
+
+**關鍵字**：AI 閘道器 · LLM 閘道器 · AI Gateway · LLM Gateway · Key Pool · 號池 · 多模型路由 · OpenAI 相容 · Anthropic · Gemini · New API · Sub2API · LiteLLM · 限流 · 計費對帳 · 可觀測性
 
 > **AI 閘道器 = 統一存取 + 路由與號池 + 計費與可觀測性**。27 章加附錄，從協定轉換、認證、限流、路由與號池、快取、計費、可觀測性、安全合規，到原始碼導讀與實戰案例。
 
