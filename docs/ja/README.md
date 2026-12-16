@@ -1,6 +1,10 @@
 # AI Gateway Cookbook（日本語）
 
+![AI Gateway Cookbook](../public/og.png)
+
 コミュニティ翻訳 · [简体中文](../../README.md) · [English](../en/README.md) · [繁體中文](../zh-TW/README.md) · [한국어](../ko/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md)
+
+**キーワード**：AI ゲートウェイ · LLM ゲートウェイ · AI Gateway · LLM Gateway · Key Pool · マルチモデルルーティング · OpenAI 互換 · Anthropic · Gemini · New API · Sub2API · LiteLLM · レート制限 · 課金 · 可観測性
 
 > **AI ゲートウェイ = 統一アクセス + ルーティングとキープール + 課金と可観測性**。27 章＋付録で、プロトコル変換、認証、レート制限、ルーティングとキープール、キャッシュ、課金、可観測性、セキュリティとコンプライアンス、ソース読解、実践ケースまでを扱う。
 

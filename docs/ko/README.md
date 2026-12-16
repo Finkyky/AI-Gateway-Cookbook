@@ -1,6 +1,10 @@
 # AI Gateway Cookbook (한국어)
 
+![AI Gateway Cookbook](../public/og.png)
+
 커뮤니티 번역 · [简体中文](../../README.md) · [English](../en/README.md) · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md)
+
+**키워드**: AI 게이트웨이 · LLM 게이트웨이 · AI Gateway · LLM Gateway · Key Pool · 멀티모델 라우팅 · OpenAI 호환 · Anthropic · Gemini · New API · Sub2API · LiteLLM · 속도 제한 · 과금 · 관측성
 
 > **AI 게이트웨이 = 통합 액세스 + 라우팅과 키 풀 + 과금과 관측성**. 27장과 부록으로 프로토콜 변환, 인증, 속도 제한, 라우팅과 키 풀, 캐시, 과금, 관측성, 보안과 컴플라이언스, 소스 읽기, 실전 사례까지 다룬다.
 

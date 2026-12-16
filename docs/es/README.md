@@ -1,6 +1,10 @@
 # AI Gateway Cookbook (Español)
 
+![AI Gateway Cookbook](../public/og.png)
+
 Traducción de la comunidad · [简体中文](../../README.md) · [English](../en/README.md) · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [Português (Brasil)](../pt-BR/README.md)
+
+**Palabras clave**: AI Gateway · LLM Gateway · gateway de IA · pool de claves · enrutamiento multimodelo · compatible con OpenAI · Anthropic · Gemini · New API · Sub2API · LiteLLM · límites de tasa · cobro · observabilidad
 
 > **Gateway de IA = acceso unificado + routing y pool de claves + cobro y observabilidad.** 27 capítulos y apéndices sobre traducción de protocolos, auth, límites, routing, pools, caché, cobro, observabilidad, seguridad, lectura de código y casos reales.
 
