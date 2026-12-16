@@ -9,10 +9,10 @@ description: 下载《AI 网关 Cookbook》中文版和英文版 PDF，离线阅
 
 ## 简体中文版
 
-[下载 AI 网关 Cookbook（中文版 PDF）](/downloads/ai-gateway-cookbook-zh.pdf)
+[下载 AI 网关 Cookbook（中文版 PDF）](/downloads/ai-gateway-cookbook-zh.pdf) · [GitHub Release 固定版本](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh.pdf)
 
 ## English Edition
 
-[Download AI Gateway Cookbook (English PDF)](/downloads/ai-gateway-cookbook-en.pdf)
+[Download AI Gateway Cookbook (English PDF)](/downloads/ai-gateway-cookbook-en.pdf) · [GitHub Release fixed version](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-en.pdf)
 
-> 如果浏览器直接打开了 PDF，用浏览器自带的下载/保存按钮另存即可。PDF 里提到的互动演示链接指向本站的在线演示页。
+> 如果浏览器直接打开了 PDF，用浏览器自带的下载/保存按钮另存即可。PDF 里提到的互动演示链接指向本站的在线演示页。当前版本见 [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) 和 [CHANGELOG.md](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/CHANGELOG.md)。

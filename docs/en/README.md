@@ -1,0 +1,159 @@
+# AI Gateway Cookbook
+
+[![PDF](https://img.shields.io/badge/PDF-Chinese%20%7C%20English-success)](#-ebook) [![Read online](https://img.shields.io/badge/%F0%9F%8C%90_Read%20online-finkyky.github.io-blue)](https://finkyky.github.io/AI-Gateway-Cookbook/en/) [![GitHub stars](https://img.shields.io/github/stars/Finkyky/AI-Gateway-Cookbook?style=social)](https://github.com/Finkyky/AI-Gateway-Cookbook) [![Release](https://img.shields.io/github/v/release/Finkyky/AI-Gateway-Cookbook)](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](../../LICENSE) [![Languages](https://img.shields.io/badge/languages-2%20%28zh%20%2F%20en%29-informational)](#-languages)
+
+[简体中文](../../README.md) · **English** ← current · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/) · [在线阅读中文](https://finkyky.github.io/AI-Gateway-Cookbook/)
+
+> 📥 **[Download PDF](#-ebook)** (recommended) — Chinese and English editions are packaged as PDFs for offline reading or printing; or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** (bilingual switch, chapter sidebar, local search, and 3 interactive demos).
+>
+> **AI gateway = unified access + routing and key pools + billing and observability.** Around that core, this book uses 27 chapters plus appendices to take you from concepts to production: protocol translation, auth and multi-tenancy, rate limits and quotas, routing and key pools, caching, billing and reconciliation, observability, security and compliance, source-code guides, and real-world case studies. Written for engineers, approachable for newcomers, deep enough for senior readers to dig into source-level details.
+>
+> All chapters, appendices, 3 interactive demos, and the PDF build script are open source. Run the demos and the minimal gateway yourself.
+
+| 📚 **27 chapters** + Appendices A–I | 🎮 **3 interactive demos** | 🌐 **2 languages**: Chinese / English | 📄 **2 PDF editions** |
+|---|---|---|
+
+## 📖 Ebook
+
+> 📥 **Offline downloads** (recommended, full text, free and open source). These links always point to the latest Release; see [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) for fixed versions:
+
+- **English**: [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-en.pdf) · [Download page](https://finkyky.github.io/AI-Gateway-Cookbook/en/download)
+- **Chinese (original)**: [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh.pdf) · [Download page](https://finkyky.github.io/AI-Gateway-Cookbook/download)
+
+> 🌐 Or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** ([中文](https://finkyky.github.io/AI-Gateway-Cookbook/)) — language switch, dark mode, local search, chapter navigation, and interactive demos; rebuilt automatically on every push to `main`.
+>
+> Current version: [v1.0.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.0.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
+
+English chapter sources live in [`chapters/`](chapters), appendices in [`appendix/`](appendix), interactive demos in [`../public/demos/`](../public/demos). The Chinese original is in [`../chapters/`](../chapters).
+
+## 📑 Contents at a glance (Chapters 1–27 + Appendices)
+
+The book has four parts: the big picture first, then each core module in depth, then building from zero to production, and finally scenarios, operations, troubleshooting, compliance, and trends.
+
+| Ch | Topic | One-line core | Read | Demo |
+|---|---|---|---|---|
+| 1 | 🚀 **What Is an AI Gateway?** | Start from a real mess: why gateways exist, what they manage, when not to bother | [Read](chapters/chapter-01.md) | [Request journey](https://finkyky.github.io/AI-Gateway-Cookbook/demos/gateway-journey.html) |
+| 2 | 🧱 **Model API Basics** | What happens behind one curl: HTTP, SSE, tokens, and four provider protocols | [Read](chapters/chapter-02.md) | [Protocol adapter](https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html) |
+| 3 | 🏗️ **Inside an AI Gateway — Architecture** | Control plane edits config, data plane runs the pipeline; one request's path | [Read](chapters/chapter-03.md) | — |
+| 4 | 🗺️ **Glossary and the Ecosystem Map** | Translate the jargon and map the open-source, relay, and key-pool camps | [Read](chapters/chapter-04.md) | — |
+| 5 | 🔄 **Unified Access and Protocol Translation** | Adapters, streaming translation, normalized errors, and lossy-conversion limits | [Read](chapters/chapter-05.md) | [Protocol adapter](https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html) |
+| 6 | 🔐 **Authentication, Authorization, and Multi-Tenancy** | Separate client tokens from upstream keys; RBAC, enterprise login, isolation traps | [Read](chapters/chapter-06.md) | — |
+| 7 | 🚦 **Rate Limits, Quotas, and Budgets** | Three different things; RPM/TPM/concurrency and atomic Redis scripts | [Read](chapters/chapter-07.md) | — |
+| 8 | 🧭 **Routing and Load Balancing** | Priority tiers, weighted random, sticky affinity, smart routing, and fallback | [Read](chapters/chapter-08.md) | — |
+| 9 | 🔑 **Inside Key Pools** | Key state machines, scheduling, cooldown/disable, three implementations, and compliance lines | [Read](chapters/chapter-09.md) | [Key-pool scheduler](https://finkyky.github.io/AI-Gateway-Cookbook/demos/key-pool.html) |
+| 10 | 💾 **Caching — Stop Paying Twice** | Exact cache, semantic cache, upstream prompt cache, and privacy floors | [Read](chapters/chapter-10.md) | — |
+| 11 | 🧾 **Billing and Accounting** | Integer quota, pre-consume/settle/refund, streaming billing, idempotency, reconciliation | [Read](chapters/chapter-11.md) | — |
+| 12 | 📊 **Observability and Operations** | Logs, metrics, traces, ClickHouse, and cost attribution | [Read](chapters/chapter-12.md) | — |
+| 13 | 🛡️ **Security, Risk Control, and Compliance** | Threat model, key security, SSRF, moderation, and abuse prevention | [Read](chapters/chapter-13.md) | — |
+| 14 | 🤖 **MCP and Agent Gateways** | Once models have hands: tool-level permissions, agent identity, approvals, audit | [Read](chapters/chapter-14.md) | — |
+| 15 | ⚡ **High Availability, Performance, and Scaling** | Latency budgets, streaming backpressure, timeouts, multi-node consistency, drills | [Read](chapters/chapter-15.md) | — |
+| 16 | 🧪 **Build a Minimal Gateway in 60 Minutes** | A hundred lines of Node.js for auth + streaming; touch the skeleton first | [Read](chapters/chapter-16.md) | — |
+| 17 | 🏭 **From Toy to Product — Production Hardening** | Users, key pools, billing, console hot reload, plugins, multi-node roadmap | [Read](chapters/chapter-17.md) | — |
+| 18 | 🚢 **Deployment, Operations, and Upgrades** | Docker/K8s, Nginx streaming config, backups, secrets, upgrade order | [Read](chapters/chapter-18.md) | — |
+| 19 | ✅ **Testing, Load Testing, and Acceptance** | Protocol matrix, billing golden tests, chaos, security tests, launch checklist | [Read](chapters/chapter-19.md) | — |
+| 20 | 📖 **Source-Code Reading Guide** | Trace call paths in One API, New API, Sub2API, Rainway, LiteLLM, and more | [Read](chapters/chapter-20.md) | — |
+| 21 | ⚖️ **Choosing a Gateway — Build, Buy, or Extend** | TCO, licenses, acceptance scripts, and extending existing API gateways | [Read](chapters/chapter-21.md) | — |
+| 22 | 🧩 **Real-World Case Studies** | Internal entry, multi-provider failover, API relay, subscription pools, SaaS | [Read](chapters/chapter-22.md) | — |
+| 23 | 🛍️ **Operations Console and User Systems** | Signup/login, self-service tokens, plans and payments, tickets, analytics | [Read](chapters/chapter-23.md) | — |
+| 24 | 💰 **Financial Reconciliation and Cost Optimization** | Unit economics, reconciliation, attribution, budget caps, savings levers | [Read](chapters/chapter-24.md) | — |
+| 25 | 🧯 **Troubleshooting Handbook** | 401/403, 429, timeouts and broken streams, upstream 5xx, billing, pools | [Read](chapters/chapter-25.md) | — |
+| 26 | ⚖️ **Compliance, Law, and Ethics** | Lawful credentials, provider ToS, privacy, content safety, key-pool red lines | [Read](chapters/chapter-26.md) | — |
+| 27 | 🔮 **Future Trends** | Proxy to control plane, semantic routing, Agent/MCP gateways, consolidation | [Read](chapters/chapter-27.md) | — |
+| Apps | 📎 **Appendices A–I** | Glossary, protocol/error cheat sheets, config templates, project list, teaching guide | [Read](appendix/index.md) | — |
+
+## 🌐 Languages
+
+| Language | Sources | Read online | PDF |
+|---|---|---|---|
+| English | [`chapters/`](chapters) · [`appendix/`](appendix) | [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/) | [Download PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-en.pdf) |
+| 简体中文 | [`../chapters/`](../chapters) · [`../appendix/`](../appendix) | [在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/) | [下载 PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh.pdf) |
+
+Both editions are complete and aligned chapter by chapter. Want to contribute another language? Add a directory following the structure of `docs/en/`, register it in the VitePress config and README, and open an Issue first if you want to coordinate. `npm run check:i18n` checks that Chinese and English chapter files match.
+
+## 💻 Run locally
+
+```bash
+git clone https://github.com/Finkyky/AI-Gateway-Cookbook.git
+cd AI-Gateway-Cookbook
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Requires Node.js 20+.
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the local VitePress site |
+| `npm run build` | Build the static production site (`docs/.vitepress/dist`) |
+| `npm run preview` | Preview the production build |
+| `npm run pdf` | Regenerate Chinese and English PDFs into `docs/public/downloads/` (requires Chrome/Edge locally; `CHROME_PATH` overrides) |
+| `npm run check:i18n` | Verify Chinese and English folders, chapters, and appendices match |
+
+```text
+docs/
+  chapters/              # Chinese chapters (27)
+  en/chapters/           # English chapters (27)
+  appendix/              # Chinese appendices A–I
+  en/appendix/           # English appendices A–I
+  public/demos/          # 3 pure HTML/CSS/JS interactive demos
+  public/downloads/      # Chinese and English PDFs
+  .vitepress/            # VitePress config and theme
+scripts/
+  build-pdf.mjs          # PDF generator
+  check-i18n.mjs         # Bilingual consistency check
+```
+
+## 🚀 Publishing and deployment
+
+- **Online site**: on every push to `main`, `.github/workflows/deploy.yml` builds and deploys to GitHub Pages: <https://finkyky.github.io/AI-Gateway-Cookbook/en/>
+- **PDFs**: currently committed under `docs/public/downloads/` and attached to [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases). Pushing a version tag such as `git tag v1.1.0 && git push origin v1.1.0` triggers the `Release PDFs` workflow to rebuild PDFs and attach them to the GitHub Release.
+- **Demo links inside PDFs** point to `https://finkyky.github.io/AI-Gateway-Cookbook` by default; regenerate with a different `SITE_URL` if you change domains or usernames.
+
+## 🔑 How to read the book
+
+- **New to AI gateways**: Chapters 1–4 → open the interactive demos → Chapter 16 (build a minimal gateway) → Chapter 25 (troubleshooting).
+- **Backend engineers**: Chapters 2–15 core modules → Chapters 16–20 hands-on and source-code reading.
+- **Architecture / ops**: Chapter 3 → Chapters 8–15 → Chapters 18, 21, 24, 26.
+- **Selecting or evaluating**: Chapters 4, 21, 26 + Appendix E project list.
+
+## ❓ FAQ
+
+**Q: Is there a PDF? Do I need to build it myself?**
+No. The Ebook section links to Chinese and English PDFs on the latest Release, and there is a [download page](https://finkyky.github.io/AI-Gateway-Cookbook/en/download). Only run `npm run pdf` if you edit the content and want to re-typeset. EPUB is not provided yet; contributions welcome.
+
+**Q: What background is needed?**
+Most chapters assume you can read JSON, HTTP, and backend code. Chapter 2 covers tokens, SSE, and provider protocols from scratch. The source-code and key-pool chapters go into Go/Python project internals, but every concept is introduced in plain language first.
+
+**Q: Can I play with the interactive demos directly?**
+Yes. All three demos are pure HTML/CSS/JS with no backend: request journey, protocol adapter, and key-pool scheduler. They are linked from the online site and PDFs; sources live under `docs/public/demos/`.
+
+**Q: Will project, pricing, or protocol details go stale?**
+Yes. The AI gateway ecosystem moves quickly. The book reflects the 2026 landscape; verify official repos, licenses, and docs before adopting a specific project.
+
+**Q: How do I report issues or suggest improvements?**
+Open an [Issue](https://github.com/Finkyky/AI-Gateway-Cookbook/issues) or send a PR, ideally citing the chapter and sentence. New case studies, demos, and translations are welcome.
+
+**Q: Is the key-pool content teaching people to bypass provider risk controls?**
+No. Chapters 9, 13, and 26 repeatedly draw the line between lawful multi-key rotation and abusive pools. Any upstream credential must be used in compliance with provider terms and local law.
+
+## 🤝 Contributing
+
+The book and site are open source; PRs are welcome:
+
+| Type | What fits |
+|---|---|
+| 📝 **Content improvements** | Typos, clearer explanations, new examples (English source: `docs/en/chapters/`; Chinese original: `docs/chapters/`) |
+| 🌐 **New translations** | Add a language directory like `docs/en/`, register it in VitePress and README |
+| 🎮 **Interactive demos** | Add or improve HTML/CSS/JS demos under `docs/public/demos/` |
+| 🐛 **Site and scripts** | Fix build, PDF generation, mobile layout, or accessibility issues |
+| 📦 **Release automation** | Improve GitHub Actions, PDF typesetting, and release flow |
+
+The Chinese edition is the source of truth; English and other translations follow it. Mention the matching chapter in translation PRs.
+
+## 📄 License
+
+Licensed under the [Apache License 2.0](../../LICENSE). See [`LICENSE`](../../LICENSE).
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Finkyky/AI-Gateway-Cookbook&type=Date)](https://star-history.com/#Finkyky/AI-Gateway-Cookbook&Date)

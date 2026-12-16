@@ -269,7 +269,14 @@ function findBrowser() {
       '/Applications/Chromium.app/Contents/MacOS/Chromium',
     )
   } else {
-    candidates.push('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge')
+    candidates.push(
+      '/usr/bin/google-chrome',
+      '/usr/bin/google-chrome-stable',
+      '/opt/google/chrome/chrome',
+      '/usr/bin/chromium',
+      '/usr/bin/chromium-browser',
+      '/usr/bin/microsoft-edge',
+    )
   }
   return candidates.find((candidate) => existsSync(candidate))
 }

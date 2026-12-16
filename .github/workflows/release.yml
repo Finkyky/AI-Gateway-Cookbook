@@ -1,0 +1,43 @@
+name: Release PDFs
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install CJK fonts for PDF rendering
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Install dependencies
+        run: |
+          npm config set replace-registry-host always
+          npm config set registry https://registry.npmjs.org
+          npm ci --no-audit --no-fund
+
+      - name: Build PDF editions
+        env:
+          SITE_URL: https://finkyky.github.io/AI-Gateway-Cookbook
+        run: npm run pdf
+
+      - name: Publish GitHub Release with PDFs
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            docs/public/downloads/ai-gateway-cookbook-zh.pdf
+            docs/public/downloads/ai-gateway-cookbook-en.pdf

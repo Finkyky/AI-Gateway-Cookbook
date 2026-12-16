@@ -1,100 +1,159 @@
 # AI Gateway Cookbook
 
-一本面向工程师的 AI 网关 Cookbook（中文名：AI 网关 Cookbook：从统一接口到号池调度），覆盖统一接入、协议转换、认证、限流、路由、号池调度、计费、可观测性与合规。使用 VitePress 构建为静态网站，可直接部署到 GitHub Pages。
+[![PDF](https://img.shields.io/badge/PDF-%E4%B8%AD%E6%96%87%E7%89%88%20%7C%20English-success)](#-电子书) [![在线阅读](https://img.shields.io/badge/%F0%9F%8C%90_在线阅读-finkyky.github.io-blue)](https://finkyky.github.io/AI-Gateway-Cookbook/) [![GitHub stars](https://img.shields.io/github/stars/Finkyky/AI-Gateway-Cookbook?style=social)](https://github.com/Finkyky/AI-Gateway-Cookbook) [![Release](https://img.shields.io/github/v/release/Finkyky/AI-Gateway-Cookbook)](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Languages](https://img.shields.io/badge/languages-2%20%28zh%20%2F%20en%29-informational)](#-多语言)
 
-- 中文首页：`docs/index.md`
-- English home：`docs/en/index.md`
-- 完整大纲：`docs/ai-gateway-textbook-outline.md`
+**中文** ← 当前 · [English](docs/en/README.md) · [在线阅读中文](https://finkyky.github.io/AI-Gateway-Cookbook/) · [Online English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)
 
-## 本地运行
+> 📥 **[下载 PDF](#-电子书)**（推荐）— 中文版和英文版都已打包成 PDF，离线阅读或打印都方便；也可以 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（支持中英切换、章节侧边栏、全文搜索和 3 个互动演示）。
+>
+> **AI 网关 = 统一接入 + 路由与号池 + 计费与可观测**。本书围绕这个核心，用 27 章加附录把 AI 网关从原理讲到生产：协议转换、认证多租户、限流配额、路由与号池、缓存、计费对账、可观测性、安全合规、源码导读和实战案例。写给工程师，也尽量让刚入门的人读得下去；小白能看懂，老手能查到源码级细节。
+>
+> 全书正文、附录、3 个互动演示和 PDF 生成脚本全部开源，欢迎亲手把演示和最小网关跑一遍。
 
-需要 Node.js 20 或更高版本：
+| 📚 **27 章** 正文 + 附录 A–I | 🎮 **3 个** 互动演示 | 🌐 **2 种** 语言：简体中文 / English | 📄 **2 份** PDF（中 / 英） |
+|---|---|---|
+
+## 📖 电子书
+
+> 📥 **离线下载**（推荐，全书正文，开源免费）。以下链接始终指向 latest Release；固定版本见 [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases)：
+
+- **中文（原版）**：[PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh.pdf) · [站点下载页](https://finkyky.github.io/AI-Gateway-Cookbook/download)
+- **English**：[PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-en.pdf) · [Download page](https://finkyky.github.io/AI-Gateway-Cookbook/en/download)
+
+> 🌐 也可 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（[English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)）——支持中英切换、深色模式、本地搜索、章节导航和互动演示，每次 push 到 `main` 自动重新构建。
+>
+> 当前版本：[v1.0.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.0.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
+
+中文正文源码位于 [`docs/chapters/`](docs/chapters)，英文版本位于 [`docs/en/chapters/`](docs/en/chapters)，附录在 [`docs/appendix/`](docs/appendix) 和 [`docs/en/appendix/`](docs/en/appendix)，互动演示在 [`docs/public/demos/`](docs/public/demos)。
+
+## 📑 内容速览（第 1–27 章 + 附录）
+
+全书分为四篇：先从全局看 AI 网关是什么，再把核心模块逐个讲透，然后动手从零搭到生产，最后看场景、运营、排错、合规和趋势。
+
+| 章 | 主题 | 一句话核心 | 正文 | 演示 |
+|---|---|---|---|---|
+| 1 | 🚀 **AI 网关到底是什么** | 从真实烂摊子讲起：为什么需要网关、它管什么、什么时候别折腾 | [读](docs/chapters/chapter-01.md) | [请求旅程](https://finkyky.github.io/AI-Gateway-Cookbook/demos/gateway-journey.html) |
+| 2 | 🧱 **大模型调用的基础知识** | 一行 curl 背后发生了什么：HTTP、SSE、Token 与四家协议 | [读](docs/chapters/chapter-02.md) | [协议适配](https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html) |
+| 3 | 🏗️ **总体架构** | 控制面改配置，数据面跑流水线；一次请求的完整旅程 | [读](docs/chapters/chapter-03.md) | — |
+| 4 | 🗺️ **术语表与生态地图** | 把黑话翻译成人话，再看清开源、中转、号池各条赛道 | [读](docs/chapters/chapter-04.md) | — |
+| 5 | 🔄 **统一接入与协议转换** | 适配器模式、流式转换、错误归一，以及不能无损转换的边界 | [读](docs/chapters/chapter-05.md) | [协议适配](https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html) |
+| 6 | 🔐 **认证、授权与多租户** | 客户端令牌与上游 Key 隔离，RBAC、企业登录与隔离陷阱 | [读](docs/chapters/chapter-06.md) | — |
+| 7 | 🚦 **限流、配额与预算** | 限流、配额、预算是三件事；RPM/TPM/并发与 Redis 原子脚本 | [读](docs/chapters/chapter-07.md) | — |
+| 8 | 🧭 **路由与负载均衡** | 优先级分层、加权随机、粘性亲和、智能路由与失败回退 | [读](docs/chapters/chapter-08.md) | — |
+| 9 | 🔑 **号池与密钥池深入** | Key 的状态机、调度算法、冷却禁用、三种开源实现与合规边界 | [读](docs/chapters/chapter-09.md) | [号池调度](https://finkyky.github.io/AI-Gateway-Cookbook/demos/key-pool.html) |
+| 10 | 💾 **缓存：让重复的问题不再花钱** | 精确缓存、语义缓存、上游 Prompt 缓存，以及隐私底线 | [读](docs/chapters/chapter-10.md) | — |
+| 11 | 🧾 **计费与账务系统** | 整数 quota、预扣/结算/退款、流式计费、幂等与对账 | [读](docs/chapters/chapter-11.md) | — |
+| 12 | 📊 **可观测性与运维** | 日志、指标、链路追踪、ClickHouse 与成本归因 | [读](docs/chapters/chapter-12.md) | — |
+| 13 | 🛡️ **安全、风控与合规** | 威胁模型、密钥安全、SSRF、内容审核和滥用防护 | [读](docs/chapters/chapter-13.md) | — |
+| 14 | 🤖 **MCP 与 Agent 网关** | 模型长出手之后：工具级权限、Agent 身份与审批审计 | [读](docs/chapters/chapter-14.md) | — |
+| 15 | ⚡ **高可用、性能与扩展** | 延迟预算、流式背压、超时、多节点一致性、压测与故障演练 | [读](docs/chapters/chapter-15.md) | — |
+| 16 | 🧪 **60 分钟搭一个最小可用网关** | 一百行 Node.js 跑通鉴权 + 流式转发，先摸到骨架 | [读](docs/chapters/chapter-16.md) | — |
+| 17 | 🏭 **把玩具变成产品** | 用户令牌、号池、计费、后台热加载、插件与多节点路线图 | [读](docs/chapters/chapter-17.md) | — |
+| 18 | 🚢 **部署、运维与升级** | Docker/K8s、Nginx 流式配置、备份、密钥与升级顺序 | [读](docs/chapters/chapter-18.md) | — |
+| 19 | ✅ **测试、压测与验收** | 协议矩阵、计费黄金用例、故障注入、安全测试与上线清单 | [读](docs/chapters/chapter-19.md) | — |
+| 20 | 📖 **源码导读** | 从入口画调用链：One API、New API、Sub2API、Rainway、LiteLLM 等 | [读](docs/chapters/chapter-20.md) | — |
+| 21 | ⚖️ **选型指南** | 自建、买服务还是改造现有网关：TCO、许可证与验收剧本 | [读](docs/chapters/chapter-21.md) | — |
+| 22 | 🧩 **实战案例合集** | 企业入口、多供应商容灾、API 中转、订阅账号池、多租户 SaaS 等 | [读](docs/chapters/chapter-22.md) | — |
+| 23 | 🛍️ **运营后台与用户体系** | 注册登录、令牌自助、套餐支付、工单通知与运营数据 | [读](docs/chapters/chapter-23.md) | — |
+| 24 | 💰 **财务对账与成本优化** | 单位经济学、账单对账、用量归因、预算封顶与省钱三板斧 | [读](docs/chapters/chapter-24.md) | — |
+| 25 | 🧯 **故障排查手册** | 401/403、429、超时断流、上游 5xx、计费异常与号池故障 | [读](docs/chapters/chapter-25.md) | — |
+| 26 | ⚖️ **合规、法律与伦理** | 凭据合法来源、上游 ToS、数据隐私、内容安全与号池红线 | [读](docs/chapters/chapter-26.md) | — |
+| 27 | 🔮 **未来趋势** | 从代理到控制面、语义路由、Agent/MCP 网关与生态并购 | [读](docs/chapters/chapter-27.md) | — |
+| 附录 | 📎 **附录 A–I** | 术语表、协议/错误码速查、配置模板、项目清单、参考答案、教学建议 | [读](docs/appendix/index.md) | — |
+
+## 🌐 多语言
+
+| 语言 | 正文源码 | 在线阅读 | PDF |
+|---|---|---|---|
+| 简体中文 | [`docs/chapters/`](docs/chapters) · 附录 [`docs/appendix/`](docs/appendix) | [在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/) | [下载 PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh.pdf) |
+| English | [`docs/en/chapters/`](docs/en/chapters) · appendix [`docs/en/appendix/`](docs/en/appendix) | [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/) | [Download PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-en.pdf) |
+
+英文版为完整翻译，与中文版结构逐章对应。想贡献其他语言？按 `docs/en/` 的组织方式新增目录（例如 `docs/ja/chapters/`），并在 VitePress 配置和本 README 里登记即可；也欢迎先开 Issue 讨论。`npm run check:i18n` 会检查中英章节文件是否一一对应。
+
+## 💻 本地运行与构建
 
 ```bash
+git clone https://github.com/Finkyky/AI-Gateway-Cookbook.git
+cd AI-Gateway-Cookbook
 npm install
 npm run dev
 ```
 
-默认打开 `http://localhost:5173`。
+默认打开 `http://localhost:5173`。需要 Node.js 20+。
 
-构建生产版本：
+| 命令 | 作用 |
+|---|---|
+| `npm run dev` | 启动本地阅读站点 |
+| `npm run build` | 构建生产版本静态站点（`docs/.vitepress/dist`） |
+| `npm run preview` | 预览构建产物 |
+| `npm run pdf` | 重新生成中英文 PDF 到 `docs/public/downloads/`（需要本机 Chrome/Edge，可用 `CHROME_PATH` 指定） |
+| `npm run check:i18n` | 检查中英文目录、章节和附录是否一一对应 |
 
-```bash
-npm run build
-npm run preview
-```
-
-> 如果 PowerShell 提示禁止运行 `npm.ps1`，改用 `npm.cmd`：`npm.cmd install`、`npm.cmd run dev`。
-
-生成中英文 PDF（输出到 `docs/public/downloads/`，需要本机安装 Chrome 或 Edge；也可以用 `CHROME_PATH` 指定浏览器路径）：
-
-```bash
-npm run pdf
-```
-
-PDF 里的演示链接默认指向 `https://finkyky.github.io/AI-Gateway-Cookbook`；换域名或用户名时重新生成即可，例如 PowerShell：
-
-```powershell
-$env:SITE_URL = "https://your-name.github.io/AI-Gateway-Cookbook"
-npm run pdf
-```
-
-## PDF 下载
-
-- 中文版：`docs/public/downloads/ai-gateway-cookbook-zh.pdf`
-- 英文版：`docs/public/downloads/ai-gateway-cookbook-en.pdf`
-
-站点导航和首页也提供了 PDF 下载入口（`/download` 和 `/en/download`）。
-
-## 项目结构
-
-```
+```text
 docs/
-  .vitepress/           # VitePress 配置、主题与 DemoFrame 组件
-  index.md              # 中文首页
-  chapters/             # 中文章节
-  demos.md              # 中文演示索引
-  en/
-    index.md            # English home
-    chapters/           # English chapters
-    demos.md            # English demo index
-  public/demos/         # 纯 HTML/CSS/JS 互动演示（两个语言共用）
-  ai-gateway-textbook-outline.md
-.github/workflows/deploy.yml
+  chapters/              # 中文正文（27 章）
+  en/chapters/           # English chapters（27 chapters）
+  appendix/              # 中文附录 A–I
+  en/appendix/           # English appendices A–I
+  public/demos/          # 3 个纯 HTML/CSS/JS 互动演示
+  public/downloads/      # 中英文 PDF
+  .vitepress/            # VitePress 配置与主题
+scripts/
+  build-pdf.mjs          # PDF 生成脚本
+  check-i18n.mjs         # 多语言一致性检查
 ```
 
-## 写作约定
+## 🚀 发布与部署
 
-- **每章从一个具体场景或问题开头**：用故事、事故、对话或一个反常识的问题抓住读者，不用“一句话说清 / 本章目标”当固定模板。
-- **先讲人话，再上术语**：能用一段话讲清楚就不堆清单；确实需要罗列时再用表格或短列表。
-- **标题像人说话**：少用“概述、背景、核心要点、本章小结”这种套话，多写具体问题或判断。
-- **结尾自然收束**：不强制每章都是“本章要点 + 思考题”，可以叫“留几个问题”“收个尾”“再多想一步”。
-- **少一点 AI 腔**：避免“赋能、抓手、闭环、深入浅出、核心在于、总而言之”之类的空话，避免排比句和过度对仗。
-- **难度标签**：[基础] / [进阶] / [深入] 可按需保留，但不阻断主线阅读。
-- **中英同步**：新增章节时同时创建 `docs/chapters/chapter-XX.md` 和 `docs/en/chapters/chapter-XX.md`，并同时在 `docs/.vitepress/config.mts` 的侧边栏里登记。演示页两个语言共用，通过页面内的语言按钮切换。
-- **演示嵌入**：把独立 HTML 放到 `docs/public/demos/`，在 Markdown 里使用：
+- **在线阅读站**：push 到 `main` 后，`.github/workflows/deploy.yml` 自动构建并发布到 GitHub Pages：<https://finkyky.github.io/AI-Gateway-Cookbook/>
+- **PDF 下载**：当前 PDF 随仓库提交，也发布在 [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases)。打版本标签（例如 `git tag v1.1.0 && git push origin v1.1.0`）会触发 `Release PDFs` workflow，自动重新生成 PDF 并挂到对应的 GitHub Release。
+- **PDF 里的演示链接**默认指向 `https://finkyky.github.io/AI-Gateway-Cookbook`，换域名或用户名时可用 `SITE_URL` 重新生成。
 
-  ```md
-  <DemoFrame src="/demos/gateway-journey.html" title="演示名称" height="700px" />
-  ```
+## 🔑 怎么读这本书
 
-- **代码块**：请求示例用 ```json 或 ```bash，流式数据用 ```text。
-- **合规内容**：涉及号池、订阅转 API、账号共享等主题，必须同时写清法律与服务条款边界。
+- **刚接触 AI 网关**：第 1–4 章 → 打开互动演示 → 第 16 章动手搭最小网关 → 第 25 章排错手册。
+- **后端工程师**：第 2–15 章核心模块 → 第 16–20 章动手和源码导读。
+- **架构 / 运维**：第 3 章 → 第 8–15 章 → 第 18、21、24、26 章。
+- **想选型或评估**：第 4、21、26 章 + 附录 E 项目清单。
 
-## 部署到 GitHub Pages 前需要准备
+## ❓ 常见问题
 
-1. **GitHub 仓库名**：本项目可作为项目站点（`https://<user>.github.io/<repo>/`）或用户站点（`https://<user>.github.io/`）发布；`deploy.yml` 会自动计算 base 路径。如果使用自定义域名，记得在 GitHub Pages 设置里配置并添加 `CNAME`。
-2. **启用 GitHub Pages**：仓库 Settings → Pages → Source 选择 GitHub Actions。
-3. **提交 lockfile**：首次执行 `npm install` 后把 `package-lock.json` 一并提交，CI 使用 `npm ci`。
-4. **确认内容许可**：建议代码示例使用 MIT，书籍正文选择一个明确的知识共享许可（例如 CC BY-NC-SA 4.0），并在仓库里补 `LICENSE` / 版权说明。
-5. **可选增强**：后续可以接 Giscus 评论、Plausible/GA 统计、自定义域名和站点搜索（当前已开启 VitePress 本地搜索）。
-6. **README 和封面图**：准备仓库简介、封面/社交预览图（`docs/public/og.jpg`）以及每章的英文副标题。
+**Q：有 PDF 吗？需要自己编译吗？**
+不需要。上面「电子书」一节已经给出中英文 PDF 的 Release 下载链接，也可以从[下载页](https://finkyky.github.io/AI-Gateway-Cookbook/download)获取。只有想修改内容后重新排版时才需要运行 `npm run pdf`。 EPUB 暂未提供，欢迎贡献构建脚本。
 
-## 当前进度
+**Q：阅读需要什么基础？**
+大部分章节只需要能看懂 JSON、HTTP 和后端代码；第 2 章会补齐 Token、SSE 和四家协议的基础。源码导读和号池章节会深入到 Go/Python 项目的结构，但都先用大白话解释。
 
-- [x] 工程脚手架与中英双语路由
-- [x] 第 1～27 章（中/英双语）
-- [x] 附录 A–I（中/英双语）
-- [x] 互动演示：请求旅程、协议适配器、号池调度器
-- [ ] 更多互动演示（缓存、计费、可观测性等）
-- [ ] 配图、博客样式页面、可选评论系统（Giscus）
+**Q：互动演示能直接玩吗？**
+可以，3 个演示都是纯 HTML/CSS/JS，不需要后端：请求旅程、协议适配器、号池调度器。在线站点和 PDF 里都有入口，源码在 `docs/public/demos/`。
+
+**Q：内容里的项目、价格、协议信息会过时吗？**
+会。AI 网关生态变化很快，书中会标注 2026 年的生态现状；使用具体项目前请核对官方仓库、许可证和最新文档。
+
+**Q：怎么反馈问题或提改进？**
+发现勘误、坏链接或表述不清，直接开 [Issue](https://github.com/Finkyky/AI-Gateway-Cookbook/issues) 或提 PR；注明章节和原文句子最好。也欢迎补充新的实战案例、互动演示和翻译。
+
+**Q：书里的号池内容是在教人绕过上游风控吗？**
+不是。第 9、13、26 章反复强调合法多 Key 轮询与滥用式号池的边界，使用任何上游凭据都要遵守服务条款和当地法规。
+
+## 🤝 贡献
+
+本书和站点全部开源，欢迎通过 Pull Request 参与共建：
+
+| 类型 | 说明 |
+|---|---|
+| 📝 **内容改进** | 勘误、补充案例、更清晰的表述（中文正本在 `docs/chapters/`） |
+| 🌐 **新语言翻译** | 参照 `docs/en/` 的结构新增语言目录，并登记到 VitePress 配置与 README |
+| 🎮 **互动演示** | 新增或改进 `docs/public/demos/` 里的 HTML/CSS/JS 演示 |
+| 🐛 **站点与脚本** | 修复构建、PDF 生成、移动端样式或可访问性问题 |
+| 📦 **发布与自动化** | 改进 GitHub Actions、PDF 排版与 Release 流程 |
+
+中文版是正本，英文及其他语言版本跟随中文同步；提翻译 PR 时建议在说明里写清对应章节。
+
+## 📄 许可证
+
+本项目采用 [Apache License 2.0](LICENSE) 开源许可证，详见 [`LICENSE`](LICENSE)。
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Finkyky/AI-Gateway-Cookbook&type=Date)](https://star-history.com/#Finkyky/AI-Gateway-Cookbook&Date)
