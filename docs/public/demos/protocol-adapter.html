@@ -93,6 +93,17 @@
       font-weight: 600;
     }
     .tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .copy-btn {
+      margin-left: auto;
+      border: 1px dashed var(--line);
+      background: #fff;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .copy-btn:hover { border-color: var(--brand); color: var(--brand); }
     .endpoint {
       display: flex;
       align-items: center;
@@ -161,6 +172,7 @@
         <button class="tab" data-protocol="openai-responses">OpenAI Responses</button>
         <button class="tab" data-protocol="anthropic">Anthropic Messages</button>
         <button class="tab" data-protocol="gemini">Google Gemini</button>
+        <button class="copy-btn" id="copyBtn" type="button" data-i18n="copyLabel">复制 JSON</button>
       </div>
       <div class="endpoint"><span class="method">POST</span><span id="endpoint"></span></div>
       <pre><code id="requestCode"></code></pre>
@@ -170,6 +182,7 @@
     </section>
   </main>
 
+  <script src="demo-i18n.js"></script>
   <script>
     const DEFAULTS = {
       zh: {
@@ -190,6 +203,8 @@
         promptLabel: '用户问题',
         hint: '修改上面的内容，右侧请求体会实时变化。',
         streamTitle: '流式响应（SSE）片段',
+        copyLabel: '复制 JSON',
+        copiedLabel: '已复制',
       },
       en: {
         eyebrow: 'Interactive demo · Chapter 2',
@@ -198,6 +213,8 @@
         promptLabel: 'User question',
         hint: 'Edit the inputs on the left; the request body updates live.',
         streamTitle: 'Streaming response (SSE) snippet',
+        copyLabel: 'Copy JSON',
+        copiedLabel: 'Copied',
       },
     };
 
@@ -310,7 +327,16 @@
       },
     };
 
-    let lang = 'zh';
+    const demoNamespace = window.DEMO_I18N && window.DEMO_I18N.protocolAdapter;
+    if (demoNamespace) {
+      Object.assign(DEFAULTS, demoNamespace.defaults || {});
+      Object.assign(UI, demoNamespace.ui || {});
+      Object.entries(demoNamespace.notes || {}).forEach(([proto, byLang]) => {
+        if (PROTOCOLS[proto]) Object.assign(PROTOCOLS[proto].notes, byLang);
+      });
+    }
+
+    let lang = window.demoInitialLang ? window.demoInitialLang() : 'zh';
     let protocol = 'openai-chat';
 
     const systemEl = document.getElementById('system');
@@ -351,7 +377,7 @@
 
       lang = nextLang;
       document.documentElement.dataset.lang = lang;
-      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.documentElement.lang = ((window.DEMO_LANGS || []).find((item) => item.code === lang) || {}).htmlLang || 'en';
       document.title = UI[lang].title;
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.dataset.i18n;
@@ -382,7 +408,41 @@
     systemEl.addEventListener('input', render);
     promptEl.addEventListener('input', render);
 
-    applyLang('zh');
+    const copyBtn = document.getElementById('copyBtn');
+    let copyTimer = null;
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      const config = PROTOCOLS[protocol];
+      const text = JSON.stringify(config.build(systemEl.value, promptEl.value), null, 2);
+      await copyText(text);
+      copyBtn.textContent = UI[lang].copiedLabel || 'Copied';
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyBtn.textContent = UI[lang].copyLabel || 'Copy JSON';
+      }, 1200);
+    });
+
+    if (window.demoRenderLangButtons) window.demoRenderLangButtons(lang);
+    applyLang(lang);
   </script>
 </body>
 </html>

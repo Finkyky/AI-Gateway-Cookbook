@@ -30,7 +30,7 @@ features:
   - title: インタラクティブデモ
     details: 純粋な HTML/CSS/JS の可視化。条件を切り替えながら流れを確認できる。
   - title: マルチリンガル
-    details: 簡体中文、English、繁體中文、日本語、한국어を同期メンテナンス。
+    details: 簡体中文、English、繁體中文、日本語、한국어、Español、Português (Brasil) の 7 言語を同期メンテナンス。3 つのデモも 7 言語に対応。
   - title: GitHub 向け
     details: 全章 Markdown。VitePress で静的サイトにし、GitHub Pages で公開できる。
 ---

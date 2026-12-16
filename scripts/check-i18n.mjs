@@ -23,6 +23,8 @@ const LOCALES = [
   { dir: 'zh-TW', label: '繁體中文' },
   { dir: 'ja', label: '日本語' },
   { dir: 'ko', label: '한국어' },
+  { dir: 'es', label: 'Español' },
+  { dir: 'pt-BR', label: 'Português (Brasil)' },
 ]
 
 async function main() {

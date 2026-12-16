@@ -26,8 +26,8 @@ features:
     details: 包含真實專案的原始碼導讀、效能邊界、計費一致性和故障演練。
   - title: 互動演示
     details: 用純 HTML/CSS/JS 做視覺化流程，引數和場景可以現場切換。
-  - title: 中英雙語
-    details: 簡體中文和 English 兩個版本同步維護，方便開源協作和海外讀者。
+  - title: 多語言
+    details: 簡體中文、English、繁體中文、日本語、한국어、Español、Português (Brasil) 七種語言同步維護；3 個互動示範也支援七種語言切換。
   - title: 面向 GitHub 寫作
     details: 每章都是 Markdown，VitePress 構建為靜態網站，可直接託管到 GitHub Pages。
 ---

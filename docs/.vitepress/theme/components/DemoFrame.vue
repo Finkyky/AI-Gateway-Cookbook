@@ -13,11 +13,24 @@ const props = withDefaults(defineProps<{
 })
 
 const { lang } = useData()
-const frameSrc = computed(() => withBase(props.src))
+const frameSrc = computed(() => {
+  const base = withBase(props.src)
+  const sep = base.includes('?') ? '&' : '?'
+  return `${base}${sep}lang=${encodeURIComponent(lang.value)}`
+})
 const heightStyle = computed(() => ({ height: props.height }))
-const openLabel = computed(() => (
-  lang.value.startsWith('zh') ? '新窗口打开演示 ↗' : 'Open demo in new tab ↗'
-))
+const openLabels: Record<string, string> = {
+  zh: '新窗口打开演示 ↗',
+  'zh-TW': '在新視窗開啟示範 ↗',
+  ja: 'デモを新しいタブで開く ↗',
+  ko: '새 탭에서 데모 열기 ↗',
+  es: 'Abrir demo en una pestaña nueva ↗',
+  pt: 'Abrir demo em nova aba ↗',
+}
+const openLabel = computed(() => {
+  const key = lang.value === 'zh-CN' ? 'zh' : lang.value.startsWith('pt') ? 'pt' : lang.value
+  return openLabels[key] ?? 'Open demo in new tab ↗'
+})
 </script>
 
 <template>

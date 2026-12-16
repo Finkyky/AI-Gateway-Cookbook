@@ -1,16 +1,16 @@
 # AI Gateway Cookbook
 
-[![PDF](https://img.shields.io/badge/PDF-Chinese%20%7C%20English-success)](#-ebook) [![Read online](https://img.shields.io/badge/%F0%9F%8C%90_Read%20online-finkyky.github.io-blue)](https://finkyky.github.io/AI-Gateway-Cookbook/en/) [![GitHub stars](https://img.shields.io/github/stars/Finkyky/AI-Gateway-Cookbook?style=social)](https://github.com/Finkyky/AI-Gateway-Cookbook) [![Release](https://img.shields.io/github/v/release/Finkyky/AI-Gateway-Cookbook)](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](../../LICENSE) [![Languages](https://img.shields.io/badge/languages-5%20%28zh%20%2F%20en%20%2F%20zh--TW%20%2F%20ja%20%2F%20ko%29-informational)](#-languages)
+[![PDF](https://img.shields.io/badge/PDF-7%20languages-success)](#-ebook) [![Read online](https://img.shields.io/badge/%F0%9F%8C%90_Read%20online-finkyky.github.io-blue)](https://finkyky.github.io/AI-Gateway-Cookbook/en/) [![GitHub stars](https://img.shields.io/github/stars/Finkyky/AI-Gateway-Cookbook?style=social)](https://github.com/Finkyky/AI-Gateway-Cookbook) [![Release](https://img.shields.io/github/v/release/Finkyky/AI-Gateway-Cookbook)](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](../../LICENSE) [![Languages](https://img.shields.io/badge/languages-7%20%28zh%20%2F%20en%20%2F%20zh--TW%20%2F%20ja%20%2F%20ko%20%2F%20es%20%2F%20pt--BR%29-informational)](#-languages)
 
-[简体中文](../../README.md) · **English** ← current · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)
+[简体中文](../../README.md) · **English** ← current · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)
 
-> 📥 **[Download PDF](#-ebook)** (recommended) — Chinese and English editions are packaged as PDFs for offline reading or printing; or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** (bilingual switch, chapter sidebar, local search, and 3 interactive demos).
+> 📥 **[Download PDF](#-ebook)** (recommended) — every language edition is packaged as a PDF for offline reading or printing; or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** (7-language switch, chapter sidebar, local search, and 3 interactive demos with matching languages).
 >
 > **AI gateway = unified access + routing and key pools + billing and observability.** Around that core, this book uses 27 chapters plus appendices to take you from concepts to production: protocol translation, auth and multi-tenancy, rate limits and quotas, routing and key pools, caching, billing and reconciliation, observability, security and compliance, source-code guides, and real-world case studies. Written for engineers, approachable for newcomers, deep enough for senior readers to dig into source-level details.
 >
-> All chapters, appendices, 3 interactive demos, and the PDF build script are open source. Run the demos and the minimal gateway yourself.
+> All chapters, appendices, 3 multilingual interactive demos, and the PDF build script are open source. Run the demos and the minimal gateway yourself.
 
-| 📚 **27 chapters** + Appendices A–I | 🎮 **3 interactive demos** | 🌐 **5 languages**: zh / en / zh-TW / ja / ko | 📄 **5 PDF editions** |
+| 📚 **27 chapters** + Appendices A–I | 🎮 **3 multilingual interactive demos** | 🌐 **7 languages**: zh / en / zh-TW / ja / ko / es / pt-BR | 📄 **7 PDF editions** |
 |---|---|---|
 
 ## 📖 Ebook
@@ -22,10 +22,12 @@
 - **Traditional Chinese**: [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh-TW.pdf) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/zh-TW/)
 - **Japanese**: [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ja.pdf) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/ja/)
 - **Korean**: [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ko.pdf) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/ko/)
+- **Spanish**: [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-es.pdf) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/es/)
+- **Portuguese (Brazil)**: [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-pt-BR.pdf) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/pt-BR/)
 
 > 🌐 Or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** ([中文](https://finkyky.github.io/AI-Gateway-Cookbook/)) — language switch, dark mode, local search, chapter navigation, and interactive demos; rebuilt automatically on every push to `main`.
 >
-> Current version: [v1.1.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.1.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
+> Current version: [v1.2.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.2.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
 
 English chapter sources live in [`chapters/`](chapters), appendices in [`appendix/`](appendix), interactive demos in [`../public/demos/`](../public/demos). The Chinese original is in [`../chapters/`](../chapters).
 
@@ -73,8 +75,10 @@ The book has four parts: the big picture first, then each core module in depth, 
 | 繁體中文 | [../zh-TW/chapters/](../zh-TW/chapters) · [../zh-TW/appendix/](../zh-TW/appendix) | [線上閱讀](https://finkyky.github.io/AI-Gateway-Cookbook/zh-TW/) | [下載 PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh-TW.pdf) |
 | 日本語 | [../ja/chapters/](../ja/chapters) · [../ja/appendix/](../ja/appendix) | [オンライン](https://finkyky.github.io/AI-Gateway-Cookbook/ja/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ja.pdf) |
 | 한국어 | [../ko/chapters/](../ko/chapters) · [../ko/appendix/](../ko/appendix) | [온라인](https://finkyky.github.io/AI-Gateway-Cookbook/ko/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ko.pdf) |
+| Español | [../es/chapters/](../es/chapters) · [../es/appendix/](../es/appendix) | [Leer online](https://finkyky.github.io/AI-Gateway-Cookbook/es/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-es.pdf) |
+| Português (Brasil) | [../pt-BR/chapters/](../pt-BR/chapters) · [../pt-BR/appendix/](../pt-BR/appendix) | [Ler online](https://finkyky.github.io/AI-Gateway-Cookbook/pt-BR/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-pt-BR.pdf) |
 
-All five editions are aligned chapter by chapter. Want to contribute another language? Add a directory following the structure of `docs/en/`, register it in the VitePress config and README, and open an Issue first if you want to coordinate. `npm run check:i18n` checks that chapter files across all five languages match.
+All seven editions are aligned chapter by chapter. Want to contribute another language? Add a directory following the structure of `docs/en/`, register it in the VitePress config and README, and open an Issue first if you want to coordinate. `npm run check:i18n` checks that chapter files across all seven languages match.
 
 ## 💻 Run locally
 
@@ -92,8 +96,8 @@ Open `http://localhost:5173`. Requires Node.js 20+.
 | `npm run dev` | Start the local VitePress site |
 | `npm run build` | Build the static production site (`docs/.vitepress/dist`) |
 | `npm run preview` | Preview the production build |
-| `npm run pdf` | Regenerate Chinese and English PDFs into `docs/public/downloads/` (requires Chrome/Edge locally; `CHROME_PATH` overrides) |
-| `npm run check:i18n` | Verify folders, chapters, and appendices across five languages |
+| `npm run pdf` | Regenerate all seven PDF editions into `docs/public/downloads/` (requires Chrome/Edge locally; `CHROME_PATH` overrides) |
+| `npm run check:i18n` | Verify folders, chapters, and appendices across all seven languages |
 
 ```text
 docs/

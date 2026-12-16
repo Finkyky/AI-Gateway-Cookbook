@@ -17,5 +17,7 @@ Cookbook 全体を 1 つのファイルにまとめ、オフライン閲覧や�
 - [English edition](/downloads/ai-gateway-cookbook-en.pdf)
 - [繁體中文版](/downloads/ai-gateway-cookbook-zh-TW.pdf)
 - [한국어판](/downloads/ai-gateway-cookbook-ko.pdf)
+- [Español](/downloads/ai-gateway-cookbook-es.pdf)
+- [Português (Brasil)](/downloads/ai-gateway-cookbook-pt-BR.pdf)
 
 > ブラウザで PDF が直接開く場合は、ダウンロード/保存ボタンで保存できる。PDF 内のデモリンクは本サイトのオンラインデモを指す。バージョンは [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) と [CHANGELOG.md](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/CHANGELOG.md) を参照。

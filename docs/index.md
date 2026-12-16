@@ -26,8 +26,8 @@ features:
     details: 包含真实项目的源码导读、性能边界、计费一致性和故障演练。
   - title: 互动演示
     details: 用纯 HTML/CSS/JS 做可视化流程，参数和场景可以现场切换。
-  - title: 中英双语
-    details: 简体中文和 English 两个版本同步维护，方便开源协作和海外读者。
+  - title: 多语言
+    details: 简体中文、English、繁體中文、日本語、한국어、Español、Português (Brasil) 七种语言同步维护；3 个互动演示也支持七种语言切换。
   - title: 面向 GitHub 写作
     details: 每章都是 Markdown，VitePress 构建为静态网站，可直接托管到 GitHub Pages。
 ---

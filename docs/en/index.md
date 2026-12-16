@@ -26,8 +26,8 @@ features:
     details: Includes source-reading guides, performance boundaries, billing consistency, and failure drills.
   - title: Interactive demos
     details: Pure HTML/CSS/JS visualizations where readers can switch scenarios and watch the gateway work.
-  - title: Bilingual
-    details: Simplified Chinese and English are maintained in parallel for open-source contributors and global readers.
+  - title: Multilingual
+    details: All seven editions—Simplified Chinese, English, Traditional Chinese, Japanese, Korean, Spanish, and Brazilian Portuguese—are maintained in parallel; the 3 interactive demos support all seven languages too.
   - title: Built for GitHub
     details: Every chapter is Markdown; VitePress turns it into a static site ready for GitHub Pages.
 ---

@@ -1,6 +1,6 @@
 # AI Gateway Cookbook（繁體中文）
 
-社群翻譯 · [简体中文](../../README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md)
+社群翻譯 · [简体中文](../../README.md) · [English](../en/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md)
 
 > **AI 閘道器 = 統一存取 + 路由與號池 + 計費與可觀測性**。27 章加附錄，從協定轉換、認證、限流、路由與號池、快取、計費、可觀測性、安全合規，到原始碼導讀與實戰案例。
 

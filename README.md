@@ -1,16 +1,16 @@
 # AI Gateway Cookbook
 
-[![PDF](https://img.shields.io/badge/PDF-%E4%B8%AD%E6%96%87%E7%89%88%20%7C%20English-success)](#-电子书) [![在线阅读](https://img.shields.io/badge/%F0%9F%8C%90_在线阅读-finkyky.github.io-blue)](https://finkyky.github.io/AI-Gateway-Cookbook/) [![GitHub stars](https://img.shields.io/github/stars/Finkyky/AI-Gateway-Cookbook?style=social)](https://github.com/Finkyky/AI-Gateway-Cookbook) [![Release](https://img.shields.io/github/v/release/Finkyky/AI-Gateway-Cookbook)](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Languages](https://img.shields.io/badge/languages-5%20%28zh%20%2F%20en%20%2F%20zh--TW%20%2F%20ja%20%2F%20ko%29-informational)](#-多语言)
+[![PDF](https://img.shields.io/badge/PDF-7%20languages-success)](#-电子书) [![在线阅读](https://img.shields.io/badge/%F0%9F%8C%90_在线阅读-finkyky.github.io-blue)](https://finkyky.github.io/AI-Gateway-Cookbook/) [![GitHub stars](https://img.shields.io/github/stars/Finkyky/AI-Gateway-Cookbook?style=social)](https://github.com/Finkyky/AI-Gateway-Cookbook) [![Release](https://img.shields.io/github/v/release/Finkyky/AI-Gateway-Cookbook)](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Languages](https://img.shields.io/badge/languages-7%20%28zh%20%2F%20en%20%2F%20zh--TW%20%2F%20ja%20%2F%20ko%20%2F%20es%20%2F%20pt--BR%29-informational)](#-多语言)
 
-**中文** ← 当前 · [English](docs/en/README.md) · [繁體中文](docs/zh-TW/README.md) · [日本語](docs/ja/README.md) · [한국어](docs/ko/README.md) · [在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)
+**中文** ← 当前 · [English](docs/en/README.md) · [繁體中文](docs/zh-TW/README.md) · [日本語](docs/ja/README.md) · [한국어](docs/ko/README.md) · [Español](docs/es/README.md) · [Português (Brasil)](docs/pt-BR/README.md) · [在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)
 
-> 📥 **[下载 PDF](#-电子书)**（推荐）— 中文版和英文版都已打包成 PDF，离线阅读或打印都方便；也可以 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（支持中英切换、章节侧边栏、全文搜索和 3 个互动演示）。
+> 📥 **[下载 PDF](#-电子书)**（推荐）— 各语言版本都已打包成 PDF，离线阅读或打印都方便；也可以 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（支持 7 种语言切换、章节侧边栏、全文搜索和 3 个多语言互动演示）。
 >
 > **AI 网关 = 统一接入 + 路由与号池 + 计费与可观测**。本书围绕这个核心，用 27 章加附录把 AI 网关从原理讲到生产：协议转换、认证多租户、限流配额、路由与号池、缓存、计费对账、可观测性、安全合规、源码导读和实战案例。写给工程师，也尽量让刚入门的人读得下去；小白能看懂，老手能查到源码级细节。
 >
-> 全书正文、附录、3 个互动演示和 PDF 生成脚本全部开源，欢迎亲手把演示和最小网关跑一遍。
+> 全书正文、附录、3 个多语言互动演示和 PDF 生成脚本全部开源，欢迎亲手把演示和最小网关跑一遍。
 
-| 📚 **27 章** 正文 + 附录 A–I | 🎮 **3 个** 互动演示 | 🌐 **5 种** 语言：简体中文 / English / 繁體中文 / 日本語 / 한국어 | 📄 **5 份** PDF |
+| 📚 **27 章** 正文 + 附录 A–I | 🎮 **3 个** 多语言互动演示 | 🌐 **7 种** 语言：简体中文 / English / 繁體中文 / 日本語 / 한국어 / Español / Português (Brasil) | 📄 **7 份** PDF |
 |---|---|---|
 
 ## 📖 电子书
@@ -22,10 +22,12 @@
 - **繁體中文**：[PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh-TW.pdf) · [線上閱讀](https://finkyky.github.io/AI-Gateway-Cookbook/zh-TW/)
 - **日本語**：[PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ja.pdf) · [オンライン版](https://finkyky.github.io/AI-Gateway-Cookbook/ja/)
 - **한국어**：[PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ko.pdf) · [온라인판](https://finkyky.github.io/AI-Gateway-Cookbook/ko/)
+- **Español**：[PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-es.pdf) · [Leer online](https://finkyky.github.io/AI-Gateway-Cookbook/es/)
+- **Português (Brasil)**：[PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-pt-BR.pdf) · [Ler online](https://finkyky.github.io/AI-Gateway-Cookbook/pt-BR/)
 
-> 🌐 也可 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（[English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)）——支持中英切换、深色模式、本地搜索、章节导航和互动演示，每次 push 到 `main` 自动重新构建。
+> 🌐 也可 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（[English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)）——支持多语言切换、深色模式、本地搜索、章节导航和互动演示，每次 push 到 `main` 自动重新构建。
 >
-> 当前版本：[v1.1.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.1.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
+> 当前版本：[v1.2.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.2.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
 
 中文正文源码位于 [`docs/chapters/`](docs/chapters)，英文版本位于 [`docs/en/chapters/`](docs/en/chapters)，附录在 [`docs/appendix/`](docs/appendix) 和 [`docs/en/appendix/`](docs/en/appendix)，互动演示在 [`docs/public/demos/`](docs/public/demos)。
 
@@ -73,8 +75,10 @@
 | 繁體中文 | [docs/zh-TW/chapters/](docs/zh-TW/chapters) · [docs/zh-TW/appendix/](docs/zh-TW/appendix) | [線上閱讀](https://finkyky.github.io/AI-Gateway-Cookbook/zh-TW/) | [下載 PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-zh-TW.pdf) |
 | 日本語 | [docs/ja/chapters/](docs/ja/chapters) · [docs/ja/appendix/](docs/ja/appendix) | [オンライン](https://finkyky.github.io/AI-Gateway-Cookbook/ja/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ja.pdf) |
 | 한국어 | [docs/ko/chapters/](docs/ko/chapters) · [docs/ko/appendix/](docs/ko/appendix) | [온라인](https://finkyky.github.io/AI-Gateway-Cookbook/ko/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-ko.pdf) |
+| Español | [docs/es/chapters/](docs/es/chapters) · [docs/es/appendix/](docs/es/appendix) | [Leer online](https://finkyky.github.io/AI-Gateway-Cookbook/es/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-es.pdf) |
+| Português (Brasil) | [docs/pt-BR/chapters/](docs/pt-BR/chapters) · [docs/pt-BR/appendix/](docs/pt-BR/appendix) | [Ler online](https://finkyky.github.io/AI-Gateway-Cookbook/pt-BR/) | [PDF](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/latest/download/ai-gateway-cookbook-pt-BR.pdf) |
 
-五种语言版本结构逐章对应。想贡献其他语言？按 `docs/en/` 的组织方式新增目录（例如 `docs/ja/chapters/`），并在 VitePress 配置和本 README 里登记即可；也欢迎先开 Issue 讨论。`npm run check:i18n` 会检查五种语言的章节文件是否一一对应。
+七种语言版本结构逐章对应。想贡献其他语言？按 `docs/en/` 的组织方式新增目录（例如 `docs/ru/chapters/`），并在 VitePress 配置和本 README 里登记即可；也欢迎先开 Issue 讨论。`npm run check:i18n` 会检查七种语言的章节文件是否一一对应。
 
 ## 💻 本地运行与构建
 
@@ -92,8 +96,8 @@ npm run dev
 | `npm run dev` | 启动本地阅读站点 |
 | `npm run build` | 构建生产版本静态站点（`docs/.vitepress/dist`） |
 | `npm run preview` | 预览构建产物 |
-| `npm run pdf` | 重新生成中英文 PDF 到 `docs/public/downloads/`（需要本机 Chrome/Edge，可用 `CHROME_PATH` 指定） |
-| `npm run check:i18n` | 检查五种语言目录、章节和附录是否一一对应 |
+| `npm run pdf` | 重新生成七种语言 PDF 到 `docs/public/downloads/`（需要本机 Chrome/Edge，可用 `CHROME_PATH` 指定） |
+| `npm run check:i18n` | 检查七种语言目录、章节和附录是否一一对应 |
 
 ```text
 docs/

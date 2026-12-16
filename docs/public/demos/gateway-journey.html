@@ -208,6 +208,7 @@
       <button data-scenario="rate" data-i18n="scR">碰到 429 限流</button>
       <button data-scenario="badauth" data-i18n="scA">Key 失效</button>
       <button data-scenario="upstream" data-i18n="scU">上游 5xx</button>
+      <button data-scenario="nokey" data-i18n="scK">Key 池耗尽</button>
     </div>
     <button id="sendBtn" class="btn primary" data-i18n="send">发送请求</button>
     <button id="resetBtn" class="btn" data-i18n="reset">重置</button>
@@ -232,6 +233,7 @@
     </section>
   </div>
 
+  <script src="demo-i18n.js"></script>
   <script>
     const STR = {
       zh: {
@@ -242,6 +244,7 @@
         scR: '碰到 429 限流',
         scA: 'Key 失效',
         scU: '上游 5xx',
+        scK: 'Key 池耗尽',
         send: '发送请求',
         sendBusy: '处理中…',
         reset: '重置',
@@ -293,6 +296,7 @@
         scR: 'Hit 429 rate limit',
         scA: 'Invalid key',
         scU: 'Upstream 5xx',
+        scK: 'Pool exhausted',
         send: 'Send request',
         sendBusy: 'Running…',
         reset: 'Reset',
@@ -338,6 +342,8 @@
       }
     };
 
+    Object.assign(STR, (window.DEMO_I18N && window.DEMO_I18N.gatewayJourney) || {});
+
     const STAGES = ['client', 'auth', 'limit', 'route', 'key', 'convert', 'upstream', 'billing'];
     const CHANNELS = [
       { id: 'chA', keys: ['key-a1', 'key-a2', 'key-a3'] },
@@ -346,7 +352,7 @@
     const TOKEN_PRICE_IN = 2 / 1e6;
     const TOKEN_PRICE_OUT = 6 / 1e6;
 
-    let lang = 'zh';
+    let lang = window.demoInitialLang ? window.demoInitialLang() : 'zh';
     let scenario = 'normal';
 
     const pipelineEl = document.getElementById('pipeline');
@@ -479,7 +485,7 @@
 
     function applyStaticText() {
       document.documentElement.dataset.lang = lang;
-      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.documentElement.lang = ((window.DEMO_LANGS || []).find((item) => item.code === lang) || {}).htmlLang || 'en';
       document.title = STR[lang].title;
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.dataset.i18n;
@@ -569,6 +575,9 @@
       responseEl.textContent = '';
       responseEl.classList.remove('streaming');
       setBusy(true);
+      if (scenario === 'nokey') {
+        Object.values(S.keyStates).forEach((item) => { item.status = 'disabled'; });
+      }
       renderAll();
 
       addLog('logStart', { model: 'your-model' });
@@ -700,7 +709,8 @@
       if (!S.running) resetAll();
     });
 
-    applyLang('zh');
+    if (window.demoRenderLangButtons) window.demoRenderLangButtons(lang);
+    applyLang(lang);
     resetAll();
   </script>
 </body>
