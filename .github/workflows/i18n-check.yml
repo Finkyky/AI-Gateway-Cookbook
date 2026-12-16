@@ -7,6 +7,7 @@ on:
 
 jobs:
   check:
+    name: i18n check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
