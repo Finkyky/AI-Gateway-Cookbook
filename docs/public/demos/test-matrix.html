@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>测试矩阵与故障注入</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 19 章</p>
+      <h1 data-i18n="title">协议 × 模式测试矩阵</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="bugBuffer" /> <span data-i18n="bugBuffer">注入缺陷：代理开启 buffering</span></label>
+      <label class="check"><input type="checkbox" id="bugTools" /> <span data-i18n="bugTools">注入缺陷：工具调用参数拼接错</span></label>
+      <label class="check"><input type="checkbox" id="bugUsage" /> <span data-i18n="bugUsage">注入缺陷：非流式缺少 usage</span></label>
+      <button type="button" class="btn primary" id="runBtn" data-i18n="run">运行测试</button>
+    </div>
+    <p class="muted" data-i18n="hint">覆盖四个协议 × 三种调用方式。注入故障后看看哪些测试会红，正是上线前要拦住的问题。</p>
+    <div class="result" id="summary"></div>
+    <div id="matrix" style="margin-top:12px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 19 章', title: '协议 × 模式测试矩阵',
+        bugBuffer: '注入缺陷：代理开启 buffering', bugTools: '注入缺陷：工具调用参数拼接错', bugUsage: '注入缺陷：非流式缺少 usage',
+        run: '运行测试', hint: '覆盖四个协议 × 三种调用方式。注入故障后看看哪些测试会红，正是上线前要拦住的问题。',
+        colProtocol: '协议', colNonStream: '非流式', colStream: '流式 SSE', colTools: '工具调用',
+        summary: '通过 {pass} / {total} 项；失败 {fail} 项',
+        allPass: '全部通过：可以进入上线验收。',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 19', title: 'Protocol × mode test matrix',
+        bugBuffer: 'Inject bug: proxy buffering on', bugTools: 'Inject bug: tool-call arguments mangled', bugUsage: 'Inject bug: missing usage on non-stream',
+        run: 'Run tests', hint: 'Covers four protocols × three call modes. Inject faults and see which tests turn red—the things release checks must catch.',
+        colProtocol: 'Protocol', colNonStream: 'Non-stream', colStream: 'Streaming SSE', colTools: 'Tool calls',
+        summary: '{pass} / {total} passed; {fail} failed',
+        allPass: 'All green: ready for launch acceptance.',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 19 章', title: '協定 × 模式測試矩陣',
+        bugBuffer: '注入缺陷：代理開啟 buffering', bugTools: '注入缺陷：工具呼叫參數拼接錯', bugUsage: '注入缺陷：非串流缺少 usage',
+        run: '執行測試', hint: '涵蓋四個協定 × 三種呼叫方式。注入故障後看看哪些測試會紅，正是上線前要攔住的問題。',
+        colProtocol: '協定', colNonStream: '非串流', colStream: '串流 SSE', colTools: '工具呼叫',
+        summary: '通過 {pass} / {total} 項；失敗 {fail} 項',
+        allPass: '全部通過：可以進入上線驗收。',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 19 章', title: 'プロトコル × モードのテストマトリクス',
+        bugBuffer: '障害注入：プロキシの buffering を有効化', bugTools: '障害注入：ツール呼び出し引数の結合ミス', bugUsage: '障害注入：非ストリームで usage 欠落',
+        run: 'テスト実行', hint: '4 プロトコル × 3 呼び出し方式をカバー。障害を注入して赤くなるテストを確認します。',
+        colProtocol: 'プロトコル', colNonStream: '非ストリーム', colStream: 'ストリーム SSE', colTools: 'ツール呼び出し',
+        summary: '{pass} / {total} 通過、{fail} 失敗',
+        allPass: 'すべて通過：リリース検収に進めます。',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제19장', title: '프로토콜 × 모드 테스트 매트릭스',
+        bugBuffer: '장애 주입: 프록시 buffering 켜짐', bugTools: '장애 주입: 도구 호출 인자 조합 오류', bugUsage: '장애 주입: 비스트리밍 usage 누락',
+        run: '테스트 실행', hint: '프로토콜 4개 × 호출 방식 3가지를 다룹니다. 장애를 주입해 빨갛게 되는 테스트를 확인하세요.',
+        colProtocol: '프로토콜', colNonStream: '비스트리밍', colStream: '스트리밍 SSE', colTools: '도구 호출',
+        summary: '{pass} / {total} 통과, {fail} 실패',
+        allPass: '모두 통과: 출시 검수로 진행할 수 있습니다.',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 19', title: 'Matriz de pruebas protocolo × modo',
+        bugBuffer: 'Inyectar fallo: buffering del proxy activo', bugTools: 'Inyectar fallo: argumentos de herramienta mal unidos', bugUsage: 'Inyectar fallo: falta usage en no-stream',
+        run: 'Ejecutar pruebas', hint: 'Cubre cuatro protocolos × tres modos. Inyecta fallos y mira qué pruebas se ponen en rojo.',
+        colProtocol: 'Protocolo', colNonStream: 'Sin stream', colStream: 'Streaming SSE', colTools: 'Herramientas',
+        summary: '{pass} / {total} correctas; {fail} fallidas',
+        allPass: 'Todo en verde: listo para la aceptación.',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 19', title: 'Matriz de testes protocolo × modo',
+        bugBuffer: 'Injetar falha: buffering do proxy ligado', bugTools: 'Injetar falha: argumentos de ferramenta mal montados', bugUsage: 'Injetar falha: falta usage no não-stream',
+        run: 'Rodar testes', hint: 'Cobre quatro protocolos × três modos. Injete falhas e veja quais testes ficam vermelhos.',
+        colProtocol: 'Protocolo', colNonStream: 'Sem stream', colStream: 'Streaming SSE', colTools: 'Ferramentas',
+        summary: '{pass} / {total} passaram; {fail} falharam',
+        allPass: 'Tudo verde: pronto para a aceitação de lançamento.',
+      },
+    };
+
+    const PROTOCOLS = ['OpenAI Chat', 'OpenAI Responses', 'Anthropic Messages', 'Gemini'];
+    const kit = demoKit.mount({ pack: PACK, onChange: () => renderHeader() });
+    const $ = (id) => document.getElementById(id);
+    let lastResult = null;
+
+    function renderHeader() {
+      const matrix = $('matrix');
+      if (!matrix.innerHTML) {
+        matrix.innerHTML = `<div class="muted" style="padding:8px 0">—</div>`;
+      }
+      if (lastResult) renderMatrix(lastResult);
+    }
+
+    function compute() {
+      const bugs = {
+        buffer: $('bugBuffer').checked,
+        tools: $('bugTools').checked,
+        usage: $('bugUsage').checked,
+      };
+      const rows = PROTOCOLS.map((name) => ({
+        name,
+        nonStream: !bugs.usage,
+        stream: !bugs.buffer,
+        tools: !bugs.tools,
+      }));
+      return { bugs, rows };
+    }
+
+    function cell(ok) {
+      return ok ? '<span class="chip ok">✓ OK</span>' : '<span class="chip bad">✕ FAIL</span>';
+    }
+
+    function renderMatrix(result) {
+      lastResult = result;
+      const total = result.rows.length * 3;
+      const pass = result.rows.reduce((sum, row) => sum + [row.nonStream, row.stream, row.tools].filter(Boolean).length, 0);
+      const fail = total - pass;
+      const summary = $('summary');
+      summary.className = 'result ' + (fail ? 'bad' : 'ok');
+      summary.textContent = fail ? kit.t('summary', { pass, total, fail }) : kit.t('allPass') + ' ' + kit.t('summary', { pass, total, fail });
+
+      $('matrix').innerHTML = `
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="text-align:left;color:var(--muted)">
+              <th style="padding:6px 8px">${kit.esc(kit.t('colProtocol'))}</th>
+              <th style="padding:6px 8px">${kit.esc(kit.t('colNonStream'))}</th>
+              <th style="padding:6px 8px">${kit.esc(kit.t('colStream'))}</th>
+              <th style="padding:6px 8px">${kit.esc(kit.t('colTools'))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${result.rows.map((row) => `
+              <tr style="border-top:1px solid var(--line)">
+                <td style="padding:8px;font-weight:700">${kit.esc(row.name)}</td>
+                <td style="padding:8px">${cell(row.nonStream)}</td>
+                <td style="padding:8px">${cell(row.stream)}</td>
+                <td style="padding:8px">${cell(row.tools)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    $('runBtn').addEventListener('click', () => {
+      lastResult = compute();
+      $('summary').className = 'result';
+      renderMatrix(lastResult);
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

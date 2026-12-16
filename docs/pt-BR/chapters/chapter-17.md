@@ -11,6 +11,8 @@ O gateway mínimo do capítulo 16 serve bem para você. Um amigo testa por um di
 
 Todas são naturais. Um protótipo resolve “repassar”; um produto resolve “compartilhar com segurança, cobrar e não te acordar às 3”. Não reescreva tudo: preencha módulos.
 
+<DemoFrame src="/demos/production-checklist.html" title="Demo interativa · Capítulo 17" height="620px" />
+
 ## Usuários e tokens
 
 Troque `CLIENT_KEY` por tokens no banco (capítulo 6): usuário, grupo, expiração, cota, modelos permitidos, IP. Primeiro o laço mínimo: criar usuário → criar token → chamar → registrar uso. Mostre o texto uma vez e guarde hash; desativar deve limpar o cache.

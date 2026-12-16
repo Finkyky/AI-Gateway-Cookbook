@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>路由与优先级模拟</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 8 章</p>
+      <h1 data-i18n="title">优先级分层 + 加权随机 + 粘性亲和</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <button type="button" class="btn primary" id="sendOne" data-i18n="sendOne">发送 1 个请求</button>
+      <button type="button" class="btn" id="sendTen" data-i18n="sendTen">连续发 10 个</button>
+      <button type="button" class="btn" id="resetBtn" data-i18n="reset">重置</button>
+      <label class="check"><input type="checkbox" id="sticky" checked /> <span data-i18n="stickyLabel">开启粘性会话</span></label>
+      <label class="check"><input type="checkbox" id="failPrimary" /> <span data-i18n="failPrimary">主力层故障（A/B 均 503）</span></label>
+    </div>
+    <p class="muted" data-i18n="hint">先在同优先级里按权重抽签；整层不可用时才降到下一优先级。粘性会话会固定在同一个渠道。</p>
+  </section>
+
+  <section class="panel">
+    <div class="cards" id="channels" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));"></div>
+    <div class="result" id="last"></div>
+    <div class="log" id="log" style="margin-top:10px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 8 章', title: '优先级分层 + 加权随机 + 粘性亲和',
+        sendOne: '发送 1 个请求', sendTen: '连续发 10 个', reset: '重置',
+        stickyLabel: '开启粘性会话', failPrimary: '主力层故障（A/B 均 503）',
+        hint: '先在同优先级里按权重抽签；整层不可用时才降到下一优先级。粘性会话会固定在同一个渠道。',
+        prio: '优先级', weight: '权重', count: '命中', healthy: '正常', degraded: '降级',
+        lastPick: '本次路由：{channel}（优先级 {prio}）',
+        lastSticky: '本次路由：{channel}（粘性会话命中）',
+        lastFallback: '本次路由：{channel}（主力层不可用，已回退）',
+        logClearAffinity: '粘性渠道 {channel} 已降级，清除会话亲和并重新选路',
+        logFailover: '优先级 1 全部不可用 → 尝试优先级 2',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 8', title: 'Priority tiers + weighted random + sticky affinity',
+        sendOne: 'Send 1 request', sendTen: 'Send 10 in a row', reset: 'Reset',
+        stickyLabel: 'Enable sticky session', failPrimary: 'Primary tier down (A/B both 503)',
+        hint: 'Draw by weight inside the same priority; only drop to the next tier when the whole tier fails. Sticky sessions pin one channel.',
+        prio: 'priority', weight: 'weight', count: 'hits', healthy: 'healthy', degraded: 'degraded',
+        lastPick: 'Routed to {channel} (priority {prio})',
+        lastSticky: 'Routed to {channel} (sticky hit)',
+        lastFallback: 'Routed to {channel} (primary tier down, fell back)',
+        logClearAffinity: 'Sticky channel {channel} degraded; cleared affinity and rerouted',
+        logFailover: 'All priority-1 channels unavailable → trying priority 2',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 8 章', title: '優先級分層 + 加權隨機 + 黏性親和',
+        sendOne: '發送 1 個請求', sendTen: '連續發 10 個', reset: '重設',
+        stickyLabel: '開啟黏性工作階段', failPrimary: '主力層故障（A/B 均 503）',
+        hint: '先在同優先級裡按權重抽籤；整層不可用時才降到下一優先級。黏性工作階段會固定在同一個渠道。',
+        prio: '優先級', weight: '權重', count: '命中', healthy: '正常', degraded: '降級',
+        lastPick: '本次路由：{channel}（優先級 {prio}）',
+        lastSticky: '本次路由：{channel}（黏性命中）',
+        lastFallback: '本次路由：{channel}（主力層不可用，已回退）',
+        logClearAffinity: '黏性渠道 {channel} 已降級，清除親和並重新選路',
+        logFailover: '優先級 1 全部不可用 → 嘗試優先級 2',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 8 章', title: '優先度層 + 重み付きランダム + スティッキー',
+        sendOne: '1 リクエスト送信', sendTen: '10 回連続送信', reset: 'リセット',
+        stickyLabel: 'スティッキーセッションを有効化', failPrimary: '主力層障害（A/B とも 503）',
+        hint: '同じ優先度内で重みにより抽選。層全体が使えない時だけ次の優先度へ。スティッキーは同じチャネルに固定します。',
+        prio: '優先度', weight: '重み', count: 'ヒット', healthy: '正常', degraded: '縮退',
+        lastPick: 'ルーティング先：{channel}（優先度 {prio}）',
+        lastSticky: 'ルーティング先：{channel}（スティッキー命中）',
+        lastFallback: 'ルーティング先：{channel}（主力層が使えずフォールバック）',
+        logClearAffinity: 'スティッキー先 {channel} が縮退。アフィニティを破棄して再選路',
+        logFailover: '優先度 1 が全て利用不可 → 優先度 2 を試行',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제8장', title: '우선순위 계층 + 가중 랜덤 + 고정 세션',
+        sendOne: '요청 1개 보내기', sendTen: '10개 연속 보내기', reset: '초기화',
+        stickyLabel: '고정 세션 사용', failPrimary: '주 계층 장애(A/B 모두 503)',
+        hint: '같은 우선순위 안에서 가중치로 뽑고, 계층 전체가 안 될 때만 다음 우선순위로 내려갑니다. 고정 세션은 한 채널에 붙습니다.',
+        prio: '우선순위', weight: '가중치', count: '적중', healthy: '정상', degraded: '저하',
+        lastPick: '라우팅: {channel} (우선순위 {prio})',
+        lastSticky: '라우팅: {channel} (고정 세션 적중)',
+        lastFallback: '라우팅: {channel} (주 계층 불가, 폴백)',
+        logClearAffinity: '고정 채널 {channel} 저하. 선호도 삭제 후 재선택',
+        logFailover: '우선순위 1 전부 불가 → 우선순위 2 시도',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 8', title: 'Prioridades + azar ponderado + afinidad pegajosa',
+        sendOne: 'Enviar 1 petición', sendTen: 'Enviar 10 seguidas', reset: 'Reiniciar',
+        stickyLabel: 'Activar sesión pegajosa', failPrimary: 'Capa principal caída (A/B dan 503)',
+        hint: 'Se sortea por peso dentro de la misma prioridad; solo se baja de capa si toda falla. La sesión pegajosa fija un canal.',
+        prio: 'prioridad', weight: 'peso', count: 'aciertos', healthy: 'sano', degraded: 'degradado',
+        lastPick: 'Enrutado a {channel} (prioridad {prio})',
+        lastSticky: 'Enrutado a {channel} (acierto pegajoso)',
+        lastFallback: 'Enrutado a {channel} (capa principal caída, fallback)',
+        logClearAffinity: 'El canal pegajoso {channel} cayó; borrando afinidad y reelegiendo',
+        logFailover: 'Toda la prioridad 1 no está disponible → probando prioridad 2',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 8', title: 'Prioridades + sorteio ponderado + afinidade pegajosa',
+        sendOne: 'Enviar 1 requisição', sendTen: 'Enviar 10 seguidas', reset: 'Redefinir',
+        stickyLabel: 'Ativar sessão pegajosa', failPrimary: 'Camada principal fora (A/B retornam 503)',
+        hint: 'Sorteia por peso dentro da mesma prioridade; só desce de camada se toda ela falhar. A sessão pegajosa fixa um canal.',
+        prio: 'prioridade', weight: 'peso', count: 'acertos', healthy: 'saudável', degraded: 'degradado',
+        lastPick: 'Roteado para {channel} (prioridade {prio})',
+        lastSticky: 'Roteado para {channel} (acerto pegajoso)',
+        lastFallback: 'Roteado para {channel} (camada principal fora, fallback)',
+        logClearAffinity: 'Canal pegajoso {channel} degradou; limpando afinidade e reescolhendo',
+        logFailover: 'Toda a prioridade 1 indisponível → tentando prioridade 2',
+      },
+    };
+
+    const CHANNELS = [
+      { id: 'chA', prio: 1, weight: 3 },
+      { id: 'chB', prio: 1, weight: 1 },
+      { id: 'chC', prio: 2, weight: 1 },
+    ];
+    const state = { counts: { chA: 0, chB: 0, chC: 0 }, stickyChannel: null, last: null, logs: [], sticky: true, failPrimary: false };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function channelStatus(ch) {
+      return state.failPrimary && ch.prio === 1 ? 'degraded' : 'healthy';
+    }
+
+    function pickWeighted(list) {
+      const total = list.reduce((sum, ch) => sum + ch.weight, 0);
+      let roll = Math.random() * total;
+      for (const ch of list) {
+        roll -= ch.weight;
+        if (roll <= 0) return ch;
+      }
+      return list[list.length - 1];
+    }
+
+    function choose() {
+      const healthy = CHANNELS.filter((ch) => channelStatus(ch) === 'healthy');
+      if (state.sticky) {
+        if (state.stickyChannel) {
+          const pinned = healthy.find((ch) => ch.id === state.stickyChannel);
+          if (pinned) return { ch: pinned, kind: 'sticky' };
+          state.logs.push(kit.t('logClearAffinity', { channel: state.stickyChannel }));
+          state.stickyChannel = null;
+        } else {
+          const minPrio = Math.min(...healthy.map((ch) => ch.prio));
+          const picked = pickWeighted(healthy.filter((ch) => ch.prio === minPrio));
+          state.stickyChannel = picked.id;
+          return { ch: picked, kind: 'pick' };
+        }
+      }
+      const minPrio = Math.min(...healthy.map((ch) => ch.prio));
+      const inTier = healthy.filter((ch) => ch.prio === minPrio);
+      const picked = pickWeighted(inTier);
+      if (minPrio > 1) {
+        state.logs.push(kit.t('logFailover'));
+        return { ch: picked, kind: 'fallback' };
+      }
+      return { ch: picked, kind: 'pick' };
+    }
+
+    function sendOne() {
+      if (state.sticky && state.failPrimary && state.stickyChannel) {
+        const pinnedCh = CHANNELS.find((ch) => ch.id === state.stickyChannel);
+        if (pinnedCh && channelStatus(pinnedCh) === 'degraded') {
+          state.logs.push(kit.t('logClearAffinity', { channel: state.stickyChannel }));
+          state.stickyChannel = null;
+        }
+      }
+      const result = choose();
+      state.counts[result.ch.id] += 1;
+      const text = result.kind === 'sticky'
+        ? kit.t('lastSticky', { channel: result.ch.id })
+        : result.kind === 'fallback'
+          ? kit.t('lastFallback', { channel: result.ch.id })
+          : kit.t('lastPick', { channel: result.ch.id, prio: result.ch.prio });
+      state.last = { text, kind: result.kind };
+      if (state.logs.length > 12) state.logs = state.logs.slice(-12);
+    }
+
+    function render() {
+      state.sticky = $('sticky').checked;
+      state.failPrimary = $('failPrimary').checked;
+      if (!state.sticky) state.stickyChannel = null;
+      $('channels').innerHTML = CHANNELS.map((ch) => {
+        const status = channelStatus(ch);
+        return `<div class="card ${status === 'degraded' ? 'bad' : ''}">
+          <div class="name">${ch.id}</div>
+          <div class="meta">${kit.t('prio')} ${ch.prio} · ${kit.t('weight')} ${ch.weight}</div>
+          <div class="meta">${kit.t('count')} ${state.counts[ch.id]} · ${status === 'healthy' ? kit.t('healthy') : kit.t('degraded')}</div>
+        </div>`;
+      }).join('');
+      const lastEl = $('last');
+      if (state.last) {
+        lastEl.className = 'result ' + (state.last.kind === 'fallback' ? 'warn' : 'ok');
+        lastEl.textContent = state.last.text;
+      } else {
+        lastEl.className = 'result';
+        lastEl.textContent = '—';
+      }
+      $('log').innerHTML = state.logs.map((line) => `<div class="warn">${kit.esc(line)}</div>`).join('') || '<span class="dim">—</span>';
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    let sticky = true;
+    let failPrimary = false;
+    $('sticky').addEventListener('change', () => { sticky = $('sticky').checked; state.sticky = sticky; render(); });
+    $('failPrimary').addEventListener('change', () => { failPrimary = $('failPrimary').checked; state.failPrimary = failPrimary; render(); });
+    $('sendOne').addEventListener('click', () => { sendOne(); render(); });
+    $('sendTen').addEventListener('click', () => { for (let i = 0; i < 10; i++) sendOne(); render(); });
+    $('resetBtn').addEventListener('click', () => {
+      state.counts = { chA: 0, chB: 0, chC: 0 };
+      state.stickyChannel = null;
+      state.last = null;
+      state.logs = [];
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

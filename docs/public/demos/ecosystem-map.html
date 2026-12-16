@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 网关生态地图</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 4 章</p>
+      <h1 data-i18n="title">AI 网关生态地图</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls" id="filterSeg">
+      <button type="button" class="btn" data-cat="all" data-i18n="catAll">全部</button>
+      <button type="button" class="btn" data-cat="proxy" data-i18n="catProxy">多模型代理</button>
+      <button type="button" class="btn" data-cat="apigw" data-i18n="catApi">API 网关插件</button>
+      <button type="button" class="btn" data-cat="enterprise" data-i18n="catEnt">企业级流量网关</button>
+      <button type="button" class="btn" data-cat="relay" data-i18n="catRelay">中转与号池</button>
+      <button type="button" class="btn" data-cat="saas" data-i18n="catSaas">托管 SaaS</button>
+    </div>
+    <p class="muted" id="hint"></p>
+  </section>
+
+  <section class="panel">
+    <div class="cards" id="cards" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));"></div>
+  </section>
+
+  <section class="panel">
+    <div id="detail" class="result"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 4 章', title: 'AI 网关生态地图',
+        catAll: '全部', catProxy: '多模型代理', catApi: 'API 网关插件', catEnt: '企业级流量网关', catRelay: '中转与号池', catSaas: '托管 SaaS',
+        hint: '当前显示 {n} 个项目。点击分类筛选，再点项目卡片看定位。',
+        detail: '{name} · {cat} — {meta}', detailEmpty: '点击任意项目卡片查看它所在的赛道。',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 4', title: 'AI gateway ecosystem map',
+        catAll: 'All', catProxy: 'Multi-model proxy', catApi: 'API gateway plugin', catEnt: 'Enterprise traffic gateway', catRelay: 'Relay & key pool', catSaas: 'Managed SaaS',
+        hint: 'Showing {n} projects. Filter by category, then click a card to see where it sits.',
+        detail: '{name} · {cat} — {meta}', detailEmpty: 'Click any project card to see its lane.',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 4 章', title: 'AI 閘道器生態地圖',
+        catAll: '全部', catProxy: '多模型代理', catApi: 'API 閘道器外掛', catEnt: '企業級流量閘道器', catRelay: '中轉與號池', catSaas: '託管 SaaS',
+        hint: '目前顯示 {n} 個專案。點擊分類篩選，再點專案卡片看定位。',
+        detail: '{name} · {cat} — {meta}', detailEmpty: '點擊任意專案卡片查看它所在的賽道。',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 4 章', title: 'AI ゲートウェイ・エコシステムマップ',
+        catAll: 'すべて', catProxy: 'マルチモデルプロキシ', catApi: 'API ゲートウェイプラグイン', catEnt: 'エンタープライズ流量ゲートウェイ', catRelay: '中継とキープール', catSaas: 'マネージド SaaS',
+        hint: '{n} 件を表示中。カテゴリで絞り込み、カードをクリックすると位置づけを確認できます。',
+        detail: '{name} · {cat} — {meta}', detailEmpty: 'カードをクリックして、そのプロジェクトの分野を確認しましょう。',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제4장', title: 'AI 게이트웨이 생태계 지도',
+        catAll: '전체', catProxy: '멀티모델 프록시', catApi: 'API 게이트웨이 플러그인', catEnt: '엔터프라이즈 트래픽 게이트웨이', catRelay: '중계와 키 풀', catSaas: '매니지드 SaaS',
+        hint: '현재 {n}개 프로젝트. 카테고리로 거르고 카드를 눌러 위치를 확인하세요.',
+        detail: '{name} · {cat} — {meta}', detailEmpty: '아무 프로젝트 카드나 눌러 어떤 영역인지 확인하세요.',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 4', title: 'Mapa del ecosistema de gateways de IA',
+        catAll: 'Todos', catProxy: 'Proxy multiproveedor', catApi: 'Plugin de gateway API', catEnt: 'Gateway de tráfico empresarial', catRelay: 'Relay y pool de claves', catSaas: 'SaaS gestionado',
+        hint: 'Mostrando {n} proyectos. Filtra por categoría y pulsa una tarjeta para ver su carril.',
+        detail: '{name} · {cat} — {meta}', detailEmpty: 'Pulsa cualquier tarjeta para ver en qué carril está.',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 4', title: 'Mapa do ecossistema de gateways de IA',
+        catAll: 'Todos', catProxy: 'Proxy multiprovedor', catApi: 'Plugin de gateway API', catEnt: 'Gateway de tráfego corporativo', catRelay: 'Relay e pool de chaves', catSaas: 'SaaS gerenciado',
+        hint: 'Mostrando {n} projetos. Filtre por categoria e clique num cartão para ver sua faixa.',
+        detail: '{name} · {cat} — {meta}', detailEmpty: 'Clique em qualquer cartão para ver em qual faixa está.',
+      },
+    };
+
+    const PROJECTS = [
+      { name: 'LiteLLM', cat: 'proxy', meta: 'Python · MIT · 100+ providers' },
+      { name: 'Bifrost', cat: 'proxy', meta: 'Go · Apache-2.0 · low latency + MCP' },
+      { name: 'Portkey Gateway', cat: 'proxy', meta: 'TypeScript · Apache-2.0 · acquired 2026' },
+      { name: 'Apache APISIX AI', cat: 'apigw', meta: 'Lua plugins · Apache-2.0' },
+      { name: 'Kong AI Gateway', cat: 'apigw', meta: 'Lua/Go plugins · enterprise' },
+      { name: 'Higress', cat: 'apigw', meta: 'Envoy/Wasm · Kubernetes native' },
+      { name: 'AISIX', cat: 'enterprise', meta: 'Rust · semantic cache · MCP' },
+      { name: 'Rainway AI Gateway', cat: 'enterprise', meta: 'Go + BFE · control/data split' },
+      { name: 'One API', cat: 'relay', meta: 'Go · MIT · classic baseline' },
+      { name: 'New API', cat: 'relay', meta: 'Go + React · AGPLv3 · 4 protocols' },
+      { name: 'Sub2API', cat: 'relay', meta: 'Go + Vue · account pool · ToS warning' },
+      { name: 'VoAPI', cat: 'relay', meta: 'Go · rule engine · multi-currency' },
+      { name: 'Cloudflare AI Gateway', cat: 'saas', meta: 'Edge · managed' },
+      { name: 'Vercel AI Gateway', cat: 'saas', meta: 'Managed · frontend-friendly' },
+      { name: 'OpenRouter', cat: 'saas', meta: 'Managed router · acquisition reported' },
+    ];
+    const CAT_KEY = { all: 'catAll', proxy: 'catProxy', apigw: 'catApi', enterprise: 'catEnt', relay: 'catRelay', saas: 'catSaas' };
+    const state = { cat: 'all', selected: null };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+
+    const cardsEl = document.getElementById('cards');
+    const detailEl = document.getElementById('detail');
+    const filterSeg = document.getElementById('filterSeg');
+
+    function render() {
+      const visible = PROJECTS.filter((p) => state.cat === 'all' || p.cat === state.cat);
+      document.getElementById('hint').textContent = kit.t('hint', { n: visible.length });
+      filterSeg.querySelectorAll('button').forEach((btn) => {
+        btn.classList.toggle('primary', btn.dataset.cat === state.cat);
+      });
+      cardsEl.innerHTML = visible.map((p) => {
+        const active = state.selected === p.name ? ' active' : '';
+        return `<button type="button" class="card clickable${active}" data-name="${kit.esc(p.name)}">
+          <div class="name">${kit.esc(p.name)}</div>
+          <div class="meta">${kit.esc(kit.t(CAT_KEY[p.cat]))}</div>
+          <div class="meta">${kit.esc(p.meta)}</div>
+        </button>`;
+      }).join('');
+
+      const selected = PROJECTS.find((p) => p.name === state.selected);
+      if (selected) {
+        detailEl.className = 'result ok';
+        detailEl.textContent = kit.t('detail', { name: selected.name, cat: kit.t(CAT_KEY[selected.cat]), meta: selected.meta });
+      } else {
+        detailEl.className = 'result';
+        detailEl.textContent = kit.t('detailEmpty');
+      }
+    }
+
+    filterSeg.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-cat]');
+      if (!btn) return;
+      state.cat = btn.dataset.cat;
+      render();
+    });
+
+    cardsEl.addEventListener('click', (event) => {
+      const card = event.target.closest('button[data-name]');
+      if (!card) return;
+      state.selected = card.dataset.name;
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

@@ -10,6 +10,8 @@ O plantonista abre os logs e encontra uma linha: `200 OK`, 42 segundos. As métr
 
 Isso é falta de observabilidade. Um gateway precisa responder: **o que está acontecendo, por que está lento e para onde vai o dinheiro.** São necessários logs, métricas e traces.
 
+<DemoFrame src="/demos/observability.html" title="Demo interativa · Capítulo 12" height="620px" />
+
 ## O mínimo a registrar
 
 Requisições, sucesso, classes de erro (cliente, gateway, upstream, limite); tokens por entrada/saída/cache e por modelo/tenant/canal; latência separada em TTFT, total, upstream e gateway; custo por requisição e acumulado; saúde do pool (chaves resfriando, taxa de falha).

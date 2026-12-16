@@ -30,7 +30,7 @@ features:
   - title: 인터랙티브 데모
     details: 순수 HTML/CSS/JS 시각화. 조건을 바꾸며 흐름을 직접 확인한다.
   - title: 다국어
-    details: 简体中文, English, 繁體中文, 日本語, 한국어, Español, Português (Brasil) 7개 언어를 함께 유지하며, 데모 3개도 7개 언어를 지원한다.
+    details: 简体中文, English, 繁體中文, 日本語, 한국어, Español, Português (Brasil) 7개 언어를 함께 유지하며, 각 장마다 대응하는 다국어 인터랙티브 데모가 있다.
   - title: GitHub 도서
     details: 모든 장이 Markdown. VitePress로 정적 사이트를 만들고 GitHub Pages에 배포한다.
 ---

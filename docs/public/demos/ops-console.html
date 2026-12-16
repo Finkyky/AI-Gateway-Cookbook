@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>运营后台模拟：令牌、支付、工单</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 23 章</p>
+      <h1 data-i18n="title">运营后台模拟：令牌、支付、工单</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <button type="button" class="btn primary" id="tokenBtn" data-i18n="createToken">创建令牌</button>
+      <button type="button" class="btn" id="payBtn" data-i18n="payOnce">模拟支付回调（可重复点）</button>
+      <button type="button" class="btn" id="ticketBtn" data-i18n="sendTicket">提交 / 关闭工单</button>
+      <button type="button" class="btn" id="resetBtn" data-i18n="reset">重置</button>
+    </div>
+    <p class="muted" data-i18n="hint">令牌明文只展示一次；支付回调必须幂等；工单要有状态流转。点几下看看。</p>
+    <div class="stat-row">
+      <div class="stat"><b id="balance">$0.00</b><span data-i18n="balanceLabel">账户余额</span></div>
+      <div class="stat"><b id="order">—</b><span data-i18n="orderLabel">订单状态</span></div>
+      <div class="stat"><b id="ticket">—</b><span data-i18n="ticketLabel">工单状态</span></div>
+    </div>
+    <div class="result" id="tokenBox" style="word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace">—</div>
+    <div class="result" id="message"></div>
+    <div class="log" id="log" style="margin-top:10px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 23 章', title: '运营后台模拟：令牌、支付、工单',
+        createToken: '创建令牌', payOnce: '模拟支付回调（可重复点）', sendTicket: '提交 / 关闭工单', reset: '重置',
+        hint: '令牌明文只展示一次；支付回调必须幂等；工单要有状态流转。点几下看看。',
+        balanceLabel: '账户余额', orderLabel: '订单状态', ticketLabel: '工单状态',
+        tokenOnce: '令牌创建成功，明文只显示这一次：sk-live-9f2a7c4e', tokenMasked: '令牌已创建，之后只显示前缀 / 尾号：sk-****7c4e',
+        tokenHidden: '尚未创建令牌',
+        orderPaid: '已支付：余额 +$10.00', orderDuplicate: '重复回调：已幂等忽略，余额不再增加',
+        ticketOpen: '工单已提交，状态：open', ticketClosed: '工单已关闭，状态：resolved', ticketNone: '暂无工单',
+        logToken: 'POST /api/tokens → 201, token_id=tok_9f2a, hash 已入库', logPaid: 'POST /callback order=ord_1001 amount=10.00 → credited',
+        logDup: 'POST /callback order=ord_1001 → duplicate callback ignored (idempotent)',
+        logTicket: 'POST /api/tickets → status={status}',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 23', title: 'Operations console: tokens, payments, tickets',
+        createToken: 'Create token', payOnce: 'Simulate payment callback (click repeatedly)', sendTicket: 'Open / close ticket', reset: 'Reset',
+        hint: 'A token secret is shown once; payment callbacks must be idempotent; tickets need state transitions. Try clicking around.',
+        balanceLabel: 'Balance', orderLabel: 'Order status', ticketLabel: 'Ticket status',
+        tokenOnce: 'Token created; plaintext shown only this once: sk-live-9f2a7c4e', tokenMasked: 'Token exists; afterwards only prefix / suffix is shown: sk-****7c4e',
+        tokenHidden: 'No token created yet',
+        orderPaid: 'Paid: balance +$10.00', orderDuplicate: 'Duplicate callback: ignored idempotently, balance unchanged',
+        ticketOpen: 'Ticket submitted, status: open', ticketClosed: 'Ticket closed, status: resolved', ticketNone: 'No ticket yet',
+        logToken: 'POST /api/tokens → 201, token_id=tok_9f2a, hash stored', logPaid: 'POST /callback order=ord_1001 amount=10.00 → credited',
+        logDup: 'POST /callback order=ord_1001 → duplicate callback ignored (idempotent)',
+        logTicket: 'POST /api/tickets → status={status}',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 23 章', title: '營運後台模擬：權杖、支付、工單',
+        createToken: '建立權杖', payOnce: '模擬支付回呼（可重複點）', sendTicket: '提交 / 關閉工單', reset: '重設',
+        hint: '權杖明文只顯示一次；支付回呼必須冪等；工單要有狀態流轉。點幾下看看。',
+        balanceLabel: '帳戶餘額', orderLabel: '訂單狀態', ticketLabel: '工單狀態',
+        tokenOnce: '權杖建立成功，明文只顯示這一次：sk-live-9f2a7c4e', tokenMasked: '權杖已建立，之後只顯示前綴 / 尾碼：sk-****7c4e',
+        tokenHidden: '尚未建立權杖',
+        orderPaid: '已支付：餘額 +$10.00', orderDuplicate: '重複回呼：已冪等忽略，餘額不再增加',
+        ticketOpen: '工單已提交，狀態：open', ticketClosed: '工單已關閉，狀態：resolved', ticketNone: '暫無工單',
+        logToken: 'POST /api/tokens → 201, token_id=tok_9f2a, hash 已入庫', logPaid: 'POST /callback order=ord_1001 amount=10.00 → credited',
+        logDup: 'POST /callback order=ord_1001 → duplicate callback ignored (idempotent)',
+        logTicket: 'POST /api/tickets → status={status}',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 23 章', title: '運営コンソール：トークン、決済、チケット',
+        createToken: 'トークン作成', payOnce: '決済コールバックを送る（連打可）', sendTicket: 'チケット作成 / 完了', reset: 'リセット',
+        hint: 'トークン平文は 1 回だけ表示。決済コールバックは冪等必須。チケットは状態遷移します。',
+        balanceLabel: '残高', orderLabel: '注文状態', ticketLabel: 'チケット状態',
+        tokenOnce: 'トークン作成：平文は今回だけ表示 sk-live-9f2a7c4e', tokenMasked: 'トークン作成済み。以降は前後だけ表示：sk-****7c4e',
+        tokenHidden: 'トークン未作成',
+        orderPaid: '支払い済み：残高 +$10.00', orderDuplicate: '重複コールバック：冪等に無視され残高は増えない',
+        ticketOpen: 'チケット送信済み、状態：open', ticketClosed: 'チケット完了、状態：resolved', ticketNone: 'チケットなし',
+        logToken: 'POST /api/tokens → 201, token_id=tok_9f2a, hash を保存', logPaid: 'POST /callback order=ord_1001 amount=10.00 → credited',
+        logDup: 'POST /callback order=ord_1001 → duplicate callback ignored (idempotent)',
+        logTicket: 'POST /api/tickets → status={status}',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제23장', title: '운영 콘솔: 토큰, 결제, 티켓',
+        createToken: '토큰 생성', payOnce: '결제 콜백 시뮬레이션(여러 번 클릭 가능)', sendTicket: '티켓 제출 / 종료', reset: '초기화',
+        hint: '토큰 평문은 한 번만 표시됩니다. 결제 콜백은 멱등해야 하고 티켓은 상태가 바뀝니다.',
+        balanceLabel: '잔액', orderLabel: '주문 상태', ticketLabel: '티켓 상태',
+        tokenOnce: '토큰 생성 완료, 평문은 이번 한 번만 표시: sk-live-9f2a7c4e', tokenMasked: '토큰 생성됨. 이후엔 앞/뒤만 표시: sk-****7c4e',
+        tokenHidden: '아직 토큰 없음',
+        orderPaid: '결제 완료: 잔액 +$10.00', orderDuplicate: '중복 콜백: 멱등 처리로 무시, 잔액 증가 없음',
+        ticketOpen: '티켓 제출됨, 상태: open', ticketClosed: '티켓 종료됨, 상태: resolved', ticketNone: '티켓 없음',
+        logToken: 'POST /api/tokens → 201, token_id=tok_9f2a, hash 저장', logPaid: 'POST /callback order=ord_1001 amount=10.00 → credited',
+        logDup: 'POST /callback order=ord_1001 → duplicate callback ignored (idempotent)',
+        logTicket: 'POST /api/tickets → status={status}',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 23', title: 'Consola de operación: tokens, pagos, tickets',
+        createToken: 'Crear token', payOnce: 'Simular callback de pago (pulsa varias veces)', sendTicket: 'Abrir / cerrar ticket', reset: 'Reiniciar',
+        hint: 'El token en claro se muestra una sola vez; los callbacks de pago deben ser idempotentes; los tickets tienen estados.',
+        balanceLabel: 'Saldo', orderLabel: 'Estado del pedido', ticketLabel: 'Estado del ticket',
+        tokenOnce: 'Token creado; el texto se muestra solo esta vez: sk-live-9f2a7c4e', tokenMasked: 'Token creado; después solo se muestra prefijo / sufijo: sk-****7c4e',
+        tokenHidden: 'Aún no hay token',
+        orderPaid: 'Pagado: saldo +$10.00', orderDuplicate: 'Callback duplicado: ignorado por idempotencia, el saldo no cambia',
+        ticketOpen: 'Ticket enviado, estado: open', ticketClosed: 'Ticket cerrado, estado: resolved', ticketNone: 'Sin tickets',
+        logToken: 'POST /api/tokens → 201, token_id=tok_9f2a, hash guardado', logPaid: 'POST /callback order=ord_1001 amount=10.00 → credited',
+        logDup: 'POST /callback order=ord_1001 → duplicate callback ignored (idempotent)',
+        logTicket: 'POST /api/tickets → status={status}',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 23', title: 'Console de operação: tokens, pagamentos, tickets',
+        createToken: 'Criar token', payOnce: 'Simular callback de pagamento (clique várias vezes)', sendTicket: 'Abrir / fechar ticket', reset: 'Redefinir',
+        hint: 'O token em texto aparece uma vez; callbacks de pagamento devem ser idempotentes; tickets têm estados.',
+        balanceLabel: 'Saldo', orderLabel: 'Status do pedido', ticketLabel: 'Status do ticket',
+        tokenOnce: 'Token criado; o texto aparece só desta vez: sk-live-9f2a7c4e', tokenMasked: 'Token criado; depois só prefixo / sufixo: sk-****7c4e',
+        tokenHidden: 'Nenhum token criado ainda',
+        orderPaid: 'Pago: saldo +$10.00', orderDuplicate: 'Callback duplicado: ignorado por idempotência, saldo não muda',
+        ticketOpen: 'Ticket enviado, status: open', ticketClosed: 'Ticket fechado, status: resolved', ticketNone: 'Sem tickets',
+        logToken: 'POST /api/tokens → 201, token_id=tok_9f2a, hash salvo', logPaid: 'POST /callback order=ord_1001 amount=10.00 → credited',
+        logDup: 'POST /callback order=ord_1001 → duplicate callback ignored (idempotent)',
+        logTicket: 'POST /api/tickets → status={status}',
+      },
+    };
+
+    const state = { tokenCreated: false, balance: 0, paid: false, ticket: null, logs: [], message: null };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function addLog(text) {
+      state.logs.push(text);
+      if (state.logs.length > 10) state.logs = state.logs.slice(-10);
+    }
+
+    function render() {
+      $('balance').textContent = '$' + state.balance.toFixed(2);
+      $('order').textContent = state.paid ? 'paid' : '—';
+      $('ticket').textContent = state.ticket || '—';
+      $('tokenBox').textContent = state.tokenCreated
+        ? (state.justCreated ? kit.t('tokenOnce') : kit.t('tokenMasked'))
+        : kit.t('tokenHidden');
+      $('message').textContent = state.message ? kit.t(state.message) : kit.t('hint');
+      $('message').className = 'result';
+      $('log').innerHTML = state.logs.map((line) => `<div>${kit.esc(line)}</div>`).join('') || '<span class="dim">—</span>';
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    $('tokenBtn').addEventListener('click', () => {
+      if (!state.tokenCreated) {
+        state.tokenCreated = true;
+        state.justCreated = true;
+        state.message = 'tokenOnce';
+        addLog(kit.t('logToken'));
+      } else {
+        state.justCreated = false;
+        state.message = 'tokenMasked';
+      }
+      render();
+    });
+    $('payBtn').addEventListener('click', () => {
+      if (!state.paid) {
+        state.paid = true;
+        state.balance += 10;
+        state.message = 'orderPaid';
+        addLog(kit.t('logPaid'));
+      } else {
+        state.message = 'orderDuplicate';
+        addLog(kit.t('logDup'));
+      }
+      render();
+    });
+    $('ticketBtn').addEventListener('click', () => {
+      if (state.ticket !== 'open') {
+        state.ticket = 'open';
+        state.message = 'ticketOpen';
+      } else {
+        state.ticket = 'resolved';
+        state.message = 'ticketClosed';
+      }
+      addLog(kit.t('logTicket', { status: state.ticket }));
+      render();
+    });
+    $('resetBtn').addEventListener('click', () => {
+      state.tokenCreated = false; state.justCreated = false; state.balance = 0; state.paid = false; state.ticket = null; state.logs = []; state.message = null;
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

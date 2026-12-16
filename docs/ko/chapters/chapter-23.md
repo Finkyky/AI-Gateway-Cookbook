@@ -7,6 +7,8 @@ description: 사용자는 게이트웨이 아키텍처가 얼마나 대단한지
 
 사용자에게 관리 화면은 몇 가지뿐이다. 가입·로그인, 토큰 발급, 충전, 사용량 확인, 문제 시 연락. 이 흐름이 매끄럽지 않으면 기술이 아무리 강해도 사람이 남지 않는다.
 
+<DemoFrame src="/demos/ops-console.html" title="인터랙티브 데모 · 제23장" height="620px" />
+
 ## 가입에서 로그인까지
 
 이메일/사용자명 + 인증 코드 또는 비밀번호가 기본. 제3자 OAuth는 대상에 맞춰 GitHub, Gitee, Feishu, WeChat 등. 관리 콘솔은 OIDC/OAuth와 2FA/Passkey를 권장한다. 로그인 API에는 빈도 제한, 캡차/Turnstile, 세션 만료, 로그인 감사를 붙인다. 관리 콘솔 크리덴셜 스터핑은 드물지 않다.

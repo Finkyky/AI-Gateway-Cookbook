@@ -27,7 +27,7 @@ features:
   - title: Interactive demos
     details: Pure HTML/CSS/JS visualizations where readers can switch scenarios and watch the gateway work.
   - title: Multilingual
-    details: All seven editions—Simplified Chinese, English, Traditional Chinese, Japanese, Korean, Spanish, and Brazilian Portuguese—are maintained in parallel; the 3 interactive demos support all seven languages too.
+    details: All seven editions—Simplified Chinese, English, Traditional Chinese, Japanese, Korean, Spanish, and Brazilian Portuguese—are maintained in parallel, with a matching multilingual interactive demo in every chapter.
   - title: Built for GitHub
     details: Every chapter is Markdown; VitePress turns it into a static site ready for GitHub Pages.
 ---

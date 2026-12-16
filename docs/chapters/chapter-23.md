@@ -7,6 +7,8 @@ description: 用户不关心你的网关架构多牛，他只关心余额、令�
 
 对用户来说，网关后台只有几件事：注册登录、拿到令牌、充钱、看用量、出问题能找到人。这些体验做不顺，技术再强也留不住人。
 
+<DemoFrame src="/demos/ops-console.html" title="互动演示 · 第 23 章" height="620px" />
+
 ## 从注册到登录
 
 邮箱/用户名加验证码或密码是最基础的，第三方 OAuth 看目标用户选：GitHub、Gitee、飞书、微信。管理后台最好支持 OIDC/OAuth 和 2FA/Passkey。登录接口要有频率限制、验证码/Turnstile、会话过期和登录审计——后台被撞库的事一点都不少见。

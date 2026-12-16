@@ -22,6 +22,8 @@ Al abrir el README de un gateway aparecen de golpe channel, key, ability, token,
 | Affinity | Fijar un usuario o sesión al mismo canal/clave (sesión pegajosa) |
 | MCP | Protocolo para que el modelo use herramientas y datos externos |
 
+<DemoFrame src="/demos/ecosystem-map.html" title="Demo interactiva · Capítulo 4" height="620px" />
+
 ## Los proyectos se dividen en varias familias
 
 **1. Proxies multiproveedor.** Un API para muchos modelos: LiteLLM (Python, claves virtuales, presupuesto, costes), Bifrost (Go, baja latencia, MCP), Portkey Gateway (TypeScript). Para equipos que quieren recuperar el control.

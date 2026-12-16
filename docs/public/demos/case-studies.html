@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>实战案例：架构与关键点</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 22 章</p>
+      <h1 data-i18n="title">实战案例：架构与关键点</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls" id="caseSeg"></div>
+    <p class="muted" data-i18n="hint">切换不同业务场景，看看同一套零件如何组合，以及各自最容易踩的坑。</p>
+    <h2 data-i18n="flowLabel">请求与状态流</h2>
+    <div class="pipeline" id="flow"></div>
+    <div class="result" id="lesson" style="white-space:pre-line"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 22 章', title: '实战案例：架构与关键点',
+        hint: '切换不同业务场景，看看同一套零件如何组合，以及各自最容易踩的坑。',
+        flowLabel: '请求与状态流',
+        caseInternal: '企业统一入口', caseFailover: '多供应商容灾', casePool: '订阅拼车账号池', caseSaas: '多租户 SaaS',
+        lessonInternal: '重点：企业 SSO、预算归属和敏感信息脱敏，比模型路由更重要。',
+        lessonFailover: '重点：先给错误分类，再控制重试预算；别让重试把备用渠道也打挂。',
+        lessonPool: '重点：账号池、粘性会话、并发槽位值得学；但订阅账号拼车/转售可能违反上游 ToS，教材只用于讲调度，不鼓励规避风控。',
+        lessonSaas: '重点：tenant_id 要贯穿缓存、限流、计费、日志和工具权限；最容易漏的是后台看板忘记过滤租户。',
+        warnTag: '合规提醒',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 22', title: 'Case studies: architecture and key lessons',
+        hint: 'Switch between real business scenarios to see how the same pieces combine—and where each one usually trips.',
+        flowLabel: 'Request and state flow',
+        caseInternal: 'Internal unified entry', caseFailover: 'Multi-provider failover', casePool: 'Subscription account pool', caseSaas: 'Multi-tenant SaaS',
+        lessonInternal: 'Focus: enterprise SSO, budget ownership, and PII redaction matter more than model routing.',
+        lessonFailover: 'Focus: classify errors first, then cap retry budgets; don’t let retries take down the backup too.',
+        lessonPool: 'Focus: account pools, sticky sessions, and concurrency slots are worth studying; however sharing/reselling subscription accounts may violate upstream ToS. This book teaches scheduling, not evasion.',
+        lessonSaas: 'Focus: tenant_id must run through cache, limits, billing, logs, and tool permissions; the classic miss is a dashboard that forgets to filter tenants.',
+        warnTag: 'Compliance note',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 22 章', title: '實戰案例：架構與關鍵點',
+        hint: '切換不同業務情境，看看同一套零件如何組合，以及各自最容易踩的坑。',
+        flowLabel: '請求與狀態流',
+        caseInternal: '企業統一入口', caseFailover: '多供應商容災', casePool: '訂閱共乘帳號池', caseSaas: '多租戶 SaaS',
+        lessonInternal: '重點：企業 SSO、預算歸屬與敏感資訊脫敏，比模型路由更重要。',
+        lessonFailover: '重點：先分類錯誤，再控制重試預算；別讓重試把備用渠道也打掛。',
+        lessonPool: '重點：帳號池、黏性工作階段、並發槽位值得學；但訂閱帳號共乘/轉售可能違反上游 ToS，教材只用於講排程，不鼓勵規避風控。',
+        lessonSaas: '重點：tenant_id 要貫穿快取、限流、計費、日誌與工具權限；最容易漏的是後台看板忘記過濾租戶。',
+        warnTag: '合規提醒',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 22 章', title: '実践ケース：アーキテクチャと要点',
+        hint: '実際の業務シナリオを切替えて、同じ部品の組み合わせ方とつまずきやすい点を確認します。',
+        flowLabel: 'リクエストと状態の流れ',
+        caseInternal: '社内統一入口', caseFailover: 'マルチプロバイダー冗長化', casePool: 'サブスク共有アカウントプール', caseSaas: 'マルチテナント SaaS',
+        lessonInternal: '要点：社内 SSO、予算の帰属、機密情報のマスキングがモデルルーティングより重要。',
+        lessonFailover: '要点：まずエラー分類、次にリトライ予算を制御。リトライで予備チャネルまで落とさないこと。',
+        lessonPool: '要点：アカウントプール、スティッキーセッション、並列スロットは学ぶ価値がある。ただしサブスクアカウントの共有・転売は上流 ToS 違反になり得る。本書はスケジューリングの教材であり、規制回避を勧めない。',
+        lessonSaas: '要点：tenant_id をキャッシュ、レート制限、課金、ログ、ツール権限まで通す。よくある漏れは管理画面のテナント絞り込み忘れ。',
+        warnTag: 'コンプライアンス注意',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제22장', title: '실전 사례: 아키텍처와 핵심 포인트',
+        hint: '실제 비즈니스 시나리오를 바꾸며 같은 부품이 어떻게 조합되는지, 어디서 자주 넘어지는지 확인하세요.',
+        flowLabel: '요청과 상태 흐름',
+        caseInternal: '사내 통합 진입점', caseFailover: '멀티 프로바이더 장애 대비', casePool: '구독 공유 계정 풀', caseSaas: '멀티테넌트 SaaS',
+        lessonInternal: '핵심: 사내 SSO, 예산 귀속, 민감 정보 마스킹이 모델 라우팅보다 중요합니다.',
+        lessonFailover: '핵심: 오류를 먼저 분류하고 재시도 예산을 제한하세요. 재시도가 예비 채널까지 무너뜨리면 안 됩니다.',
+        lessonPool: '핵심: 계정 풀, 고정 세션, 동시성 슬롯은 배울 가치가 있습니다. 다만 구독 계정 공유/재판매는 업스트림 ToS 위반이 될 수 있습니다. 이 책은 스케줄링 교재이며 우회를 권하지 않습니다.',
+        lessonSaas: '핵심: tenant_id가 캐시, 속도 제한, 과금, 로그, 도구 권한까지 관통해야 합니다. 가장 흔한 실수는 대시보드에서 테넌트 필터를 빼먹는 것입니다.',
+        warnTag: '컴플라이언스 주의',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 22', title: 'Casos reales: arquitectura y puntos clave',
+        hint: 'Cambia entre escenarios de negocio para ver cómo se combinan las mismas piezas y dónde suele tropezar cada uno.',
+        flowLabel: 'Flujo de petición y estado',
+        caseInternal: 'Entrada interna unificada', caseFailover: 'Failover multiproveedor', casePool: 'Pool de cuentas de suscripción', caseSaas: 'SaaS multiinquilino',
+        lessonInternal: 'Clave: SSO corporativo, atribución de presupuesto y enmascarado de datos importan más que el routing.',
+        lessonFailover: 'Clave: clasifica errores primero y limita el presupuesto de reintentos; no dejes que tumben también al respaldo.',
+        lessonPool: 'Clave: pools de cuentas, sesiones pegajosas y slots de concurrencia valen la pena; pero compartir/revender cuentas de suscripción puede violar el ToS upstream. Este libro enseña scheduling, no evasión.',
+        lessonSaas: 'Clave: tenant_id debe atravesar caché, límites, cobro, logs y permisos de herramientas; el fallo típico es un panel que olvida filtrar por tenant.',
+        warnTag: 'Aviso de cumplimiento',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 22', title: 'Casos reais: arquitetura e pontos-chave',
+        hint: 'Alterne entre cenários de negócio para ver como as mesmas peças se combinam e onde cada um costuma tropeçar.',
+        flowLabel: 'Fluxo de requisição e estado',
+        caseInternal: 'Entrada interna unificada', caseFailover: 'Failover multiprovedor', casePool: 'Pool de contas de assinatura', caseSaas: 'SaaS multi-inquilino',
+        lessonInternal: 'Foco: SSO corporativo, dono do orçamento e mascaramento de dados importam mais que o roteamento.',
+        lessonFailover: 'Foco: classifique erros primeiro e limite o orçamento de retentativas; não deixe derrubar o reserva também.',
+        lessonPool: 'Foco: pools de contas, sessões pegajosas e slots de concorrência valem estudo; porém compartilhar/revender contas de assinatura pode violar o ToS upstream. O livro ensina agendamento, não evasão.',
+        lessonSaas: 'Foco: tenant_id precisa atravessar cache, limites, cobrança, logs e permissões de ferramentas; o erro clássico é dashboard sem filtro de tenant.',
+        warnTag: 'Aviso de conformidade',
+      },
+    };
+
+    const CASES = [
+      { key: 'caseInternal', lesson: 'lessonInternal', warn: false, flow: ['SSO / OIDC', 'Token ↔ budget', 'Model alias', 'Audit / redact'] },
+      { key: 'caseFailover', lesson: 'lessonFailover', warn: false, flow: ['Primary provider', '5xx / 429 classify', 'Backup channel', 'Retry budget'] },
+      { key: 'casePool', lesson: 'lessonPool', warn: true, flow: ['Account pool', 'Sticky session', 'Per-user slot', 'ToS warning'] },
+      { key: 'caseSaas', lesson: 'lessonSaas', warn: false, flow: ['tenant_id', 'Cache / limits / billing', 'Tenant admin vs platform admin', 'Audit logs'] },
+    ];
+    const state = { index: 0 };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      $('caseSeg').innerHTML = CASES.map((item, index) =>
+        `<button type="button" class="btn${index === state.index ? ' primary' : ''}" data-index="${index}">${kit.esc(kit.t(item.key))}</button>`,
+      ).join('');
+      const current = CASES[state.index];
+      const arrow = '<span class="arrow">→</span>';
+      $('flow').innerHTML = current.flow.map((label) => `<span class="step">${kit.esc(label)}</span>`).join(arrow);
+      const lesson = $('lesson');
+      lesson.className = 'result ' + (current.warn ? 'warn' : 'ok');
+      lesson.textContent = kit.t(current.lesson);
+    }
+
+    $('caseSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-index]');
+      if (!btn) return;
+      state.index = Number(btn.dataset.index);
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

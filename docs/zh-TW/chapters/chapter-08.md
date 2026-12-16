@@ -9,6 +9,8 @@ description: 同一個模型掛著三家供應商，流量該先給誰？這是�
 
 這就是路由。它不玄乎，本質上是給每個請求找一個“儘量便宜、儘量快、儘量不出錯”的落點。
 
+<DemoFrame src="/demos/routing.html" title="互動示範 · 第 8 章" height="620px" />
+
 ## 先對齊名字
 
 客戶嘴裡說 `my-chat`，背後可能是 OpenAI 的某個模型，也可能是 Anthropic 的另一個。對外暴露穩定的模型別名，內部維護對映表：

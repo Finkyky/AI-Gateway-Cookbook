@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>控制面与数据面</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 3 章</p>
+      <h1 data-i18n="title">控制面与数据面</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <div class="seg" id="modeSeg">
+        <button type="button" class="active" data-mode="control" data-i18n="modeControl">控制面</button>
+        <button type="button" data-mode="data" data-i18n="modeData">数据面</button>
+      </div>
+      <label class="check"><input type="checkbox" id="redisDown" /> <span data-i18n="redisDown">Redis 故障</span></label>
+    </div>
+    <p class="muted" id="hint"></p>
+  </section>
+
+  <section class="panel" id="controlPanel">
+    <div class="controls">
+      <button type="button" class="btn primary" id="publishBtn" data-i18n="publish">发布配置更新</button>
+    </div>
+    <div class="pipeline" id="controlFlow"></div>
+  </section>
+
+  <section class="panel" id="dataPanel" hidden>
+    <div class="controls">
+      <button type="button" class="btn primary" id="sendBtn" data-i18n="sendRequest">发送请求</button>
+    </div>
+    <div class="pipeline" id="dataFlow"></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="logTitle">执行日志</h2>
+    <div class="log" id="log"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 3 章', title: '控制面与数据面',
+        modeControl: '控制面', modeData: '数据面', redisDown: 'Redis 故障',
+        publish: '发布配置更新', sendRequest: '发送请求', logTitle: '执行日志',
+        hintControl: '控制面负责修改规则和配置：改写配置、验证、再通知各节点热加载。',
+        hintData: '数据面处理每一个请求：数据库和 Redis 放状态，节点本身尽量无状态。',
+        logPublish1: 'Dashboard 写入配置 v{ver} → Config DB', logPublish2: 'Conf Agent 检测到新版本 v{ver}',
+        logPublish3: '各数据面节点热加载 v{ver} 完成', logSendStart: '收到请求：POST /v1/chat/completions',
+        logDone: '请求完成：已结算并写入日志', logRedisFail: 'Redis 不可用：限流/配额无法保证，按 fail-closed 返回 503',
+        nodes: '数据面节点', version: '配置版本',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 3', title: 'Control plane vs data plane',
+        modeControl: 'Control plane', modeData: 'Data plane', redisDown: 'Redis down',
+        publish: 'Publish config update', sendRequest: 'Send request', logTitle: 'Execution log',
+        hintControl: 'The control plane edits rules and config: write, validate, then tell every node to hot reload.',
+        hintData: 'The data plane handles every request: keep state in the database and Redis, keep nodes stateless.',
+        logPublish1: 'Dashboard writes config v{ver} → Config DB', logPublish2: 'Conf Agent detects new version v{ver}',
+        logPublish3: 'All data-plane nodes hot-reloaded v{ver}', logSendStart: 'Request received: POST /v1/chat/completions',
+        logDone: 'Request complete: settled and logged', logRedisFail: 'Redis unavailable: rate/quota cannot be enforced; fail-closed with 503',
+        nodes: 'Data-plane nodes', version: 'Config version',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 3 章', title: '控制面與資料面',
+        modeControl: '控制面', modeData: '資料面', redisDown: 'Redis 故障',
+        publish: '發佈設定更新', sendRequest: '發送請求', logTitle: '執行日誌',
+        hintControl: '控制面負責修改規則與設定：寫入設定、驗證，再通知各節點熱載入。',
+        hintData: '資料面處理每一個請求：資料庫與 Redis 保存狀態，節點本身盡量無狀態。',
+        logPublish1: 'Dashboard 寫入設定 v{ver} → Config DB', logPublish2: 'Conf Agent 偵測到新版本 v{ver}',
+        logPublish3: '各資料面節點熱載入 v{ver} 完成', logSendStart: '收到請求：POST /v1/chat/completions',
+        logDone: '請求完成：已結算並寫入日誌', logRedisFail: 'Redis 不可用：限流/配額無法保證，依 fail-closed 回傳 503',
+        nodes: '資料面節點', version: '設定版本',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 3 章', title: 'コントロールプレーンとデータプレーン',
+        modeControl: 'コントロール', modeData: 'データプレーン', redisDown: 'Redis 障害',
+        publish: '設定を更新して配信', sendRequest: 'リクエスト送信', logTitle: '実行ログ',
+        hintControl: 'コントロールプレーンはルールと設定を変更します。書き込み、検証のあと各ノードへホットリロードを通知。',
+        hintData: 'データプレーンは各リクエストを処理します。状態は DB と Redis に置き、ノードはできるだけステートレスに。',
+        logPublish1: 'Dashboard が設定 v{ver} を書き込み → Config DB', logPublish2: 'Conf Agent が新バージョン v{ver} を検知',
+        logPublish3: '全データプレーンノードが v{ver} をホットリロード', logSendStart: 'リクエスト受信：POST /v1/chat/completions',
+        logDone: 'リクエスト完了：精算とログ記録済み', logRedisFail: 'Redis 利用不可：レート/クォータを保証できず fail-closed で 503',
+        nodes: 'データプレーンノード', version: '設定バージョン',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제3장', title: '컨트롤 플레인과 데이터 플레인',
+        modeControl: '컨트롤 플레인', modeData: '데이터 플레인', redisDown: 'Redis 장애',
+        publish: '설정 업데이트 배포', sendRequest: '요청 보내기', logTitle: '실행 로그',
+        hintControl: '컨트롤 플레인은 규칙과 설정을 바꿉니다. 기록·검증 후 모든 노드에 핫 리로드를 알립니다.',
+        hintData: '데이터 플레인은 모든 요청을 처리합니다. 상태는 DB와 Redis에 두고 노드는 최대한 무상태로 유지합니다.',
+        logPublish1: 'Dashboard가 설정 v{ver} 기록 → Config DB', logPublish2: 'Conf Agent가 새 버전 v{ver} 감지',
+        logPublish3: '모든 데이터 플레인 노드가 v{ver} 핫 리로드 완료', logSendStart: '요청 수신: POST /v1/chat/completions',
+        logDone: '요청 완료: 정산 및 로그 기록', logRedisFail: 'Redis 사용 불가: 속도·쿼터 보장 불가, fail-closed로 503 반환',
+        nodes: '데이터 플레인 노드', version: '설정 버전',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 3', title: 'Plano de control y plano de datos',
+        modeControl: 'Plano de control', modeData: 'Plano de datos', redisDown: 'Redis caído',
+        publish: 'Publicar cambio de config', sendRequest: 'Enviar petición', logTitle: 'Log de ejecución',
+        hintControl: 'El plano de control cambia reglas y configuración: escribe, valida y avisa a los nodos para recargar.',
+        hintData: 'El plano de datos atiende cada petición: el estado vive en la base y Redis; los nodos son casi sin estado.',
+        logPublish1: 'Dashboard escribe config v{ver} → Config DB', logPublish2: 'Conf Agent detecta la nueva versión v{ver}',
+        logPublish3: 'Todos los nodos de datos recargaron v{ver}', logSendStart: 'Petición recibida: POST /v1/chat/completions',
+        logDone: 'Petición completa: liquidada y registrada', logRedisFail: 'Redis no disponible: no se pueden garantizar límites; fail-closed con 503',
+        nodes: 'Nodos de datos', version: 'Versión de config',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 3', title: 'Plano de controle e plano de dados',
+        modeControl: 'Plano de controle', modeData: 'Plano de dados', redisDown: 'Redis fora',
+        publish: 'Publicar atualização de config', sendRequest: 'Enviar requisição', logTitle: 'Log de execução',
+        hintControl: 'O plano de controle altera regras e configuração: grava, valida e avisa os nós para recarregar.',
+        hintData: 'O plano de dados atende cada requisição: o estado fica no banco e no Redis; os nós ficam quase sem estado.',
+        logPublish1: 'Dashboard grava config v{ver} → Config DB', logPublish2: 'Conf Agent detecta a nova versão v{ver}',
+        logPublish3: 'Todos os nós de dados recarregaram v{ver}', logSendStart: 'Requisição recebida: POST /v1/chat/completions',
+        logDone: 'Requisição concluída: liquidada e registrada', logRedisFail: 'Redis indisponível: limites/quotas não garantidos; fail-closed com 503',
+        nodes: 'Nós de dados', version: 'Versão da config',
+      },
+    };
+
+    const STEPS = ['Client', 'Auth', 'Limit', 'Route', 'Pool', 'Protocol', 'Upstream', 'Billing'];
+    const state = { mode: 'control', version: 1, redisDown: false, busy: false, step: -1, stepError: -1, logs: [] };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+
+    const logEl = document.getElementById('log');
+    const modeSeg = document.getElementById('modeSeg');
+    const redisDownEl = document.getElementById('redisDown');
+    const publishBtn = document.getElementById('publishBtn');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function addLog(kind, text) {
+      state.logs.push({ kind, text });
+      renderLog();
+    }
+
+    function renderLog() {
+      logEl.innerHTML = state.logs.map((entry) =>
+        `<div class="${entry.kind || ''}">${kit.esc(entry.text)}</div>`,
+      ).join('') || `<span class="dim">—</span>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function render() {
+      document.getElementById('hint').textContent = kit.t(state.mode === 'control' ? 'hintControl' : 'hintData');
+      document.getElementById('controlPanel').hidden = state.mode !== 'control';
+      document.getElementById('dataPanel').hidden = state.mode !== 'data';
+      modeSeg.querySelectorAll('button').forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === state.mode));
+
+      const arrow = '<span class="arrow">→</span>';
+      document.getElementById('controlFlow').innerHTML = [
+        `<span class="step">Dashboard</span>`,
+        arrow,
+        `<span class="step">Config DB</span>`,
+        arrow,
+        `<span class="step">Conf Agent</span>`,
+        arrow,
+        `<span class="step active">${kit.esc(kit.t('nodes'))} (v${state.version})</span>`,
+      ].join('');
+
+      document.getElementById('dataFlow').innerHTML = STEPS.map((name, index) => {
+        let cls = 'step';
+        if (state.stepError === index) cls += ' error';
+        else if (state.step === index) cls += ' active';
+        else if (state.step > index) cls += ' done';
+        return `<span class="${cls}">${kit.esc(name)}</span>`;
+      }).join(arrow);
+
+      publishBtn.disabled = state.busy;
+      sendBtn.disabled = state.busy;
+      redisDownEl.disabled = state.busy;
+      renderLog();
+    }
+
+    modeSeg.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-mode]');
+      if (!btn || state.busy) return;
+      state.mode = btn.dataset.mode;
+      render();
+    });
+
+    redisDownEl.addEventListener('change', () => {
+      state.redisDown = redisDownEl.checked;
+    });
+
+    publishBtn.addEventListener('click', async () => {
+      if (state.busy) return;
+      state.busy = true;
+      state.version += 1;
+      const ver = state.version;
+      addLog('dim', kit.t('logPublish1', { ver }));
+      render();
+      await sleep(450);
+      addLog('dim', kit.t('logPublish2', { ver }));
+      render();
+      await sleep(450);
+      addLog('ok', kit.t('logPublish3', { ver }));
+      state.busy = false;
+      render();
+    });
+
+    sendBtn.addEventListener('click', async () => {
+      if (state.busy) return;
+      state.busy = true;
+      state.step = -1;
+      state.stepError = -1;
+      addLog('dim', kit.t('logSendStart'));
+      render();
+      for (let i = 0; i < STEPS.length; i++) {
+        state.step = i;
+        if (STEPS[i] === 'Limit' && state.redisDown) {
+          state.stepError = i;
+          addLog('bad', kit.t('logRedisFail'));
+          render();
+          await sleep(350);
+          state.busy = false;
+          render();
+          return;
+        }
+        render();
+        await sleep(240);
+      }
+      state.step = STEPS.length;
+      addLog('ok', kit.t('logDone'));
+      state.busy = false;
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

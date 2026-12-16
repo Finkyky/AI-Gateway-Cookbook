@@ -15,6 +15,8 @@ The minimal gateway from Chapter 16 works great for you. Then a friend tries it 
 
 None of these are strange. A prototype solves “can forward”; a product solves “safe to share, safe to charge, and not paging you at 3 a.m.” Do not rewrite everything—fill in modules one by one.
 
+<DemoFrame src="/demos/production-checklist.html" title="Interactive demo · Chapter 17" height="620px" />
+
 ## Hook up users and tokens
 
 Replace the env-var `CLIENT_KEY` with database tokens (details in Chapter 6): users, groups, expiry, quota, model allowlists, IP restrictions. Ship the smallest loop first: create user → create token → call with token → record usage.

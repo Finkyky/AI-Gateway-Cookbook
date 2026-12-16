@@ -9,6 +9,8 @@ description: 第一次上線，流式響應變成了“等十秒一起出來”�
 
 部署 AI 閘道器，坑經常不在業務程式碼，而在代理、超時、升級這些“運維小事”上。
 
+<DemoFrame src="/demos/streaming-lab.html" title="互動示範 · 第 18 章" height="620px" />
+
 ## 最簡單的 Docker Compose
 
 ```yaml

@@ -17,6 +17,8 @@ Antes de comparar productos, convierte requisitos en preguntas:
 - ¿Stack del equipo y experiencia en Kubernetes/operación?
 - ¿Gateway MCP/agentes, SSO/SCIM?
 
+<DemoFrame src="/demos/selection-scorecard.html" title="Demo interactiva · Capítulo 21" height="620px" />
+
 ## El coste de cada camino
 
 | Opción | Inicial | Largo plazo | Riesgos |

@@ -9,6 +9,8 @@ A few years ago “gateway” meant something like Nginx forwarding HTTP. Today 
 
 Where is it heading? No hype—just a few solid lines.
 
+<DemoFrame src="/demos/trend-radar.html" title="Interactive demo · Chapter 27" height="620px" />
+
 ## From forwarding layer to control plane
 
 Early gateways only delivered requests to models. Next they will look more like the enterprise's AI control plane: which request goes to which model, which tools may be called, how much budget a team has left, and how to stop a compliance problem immediately. Forwarding is merely a base capability.

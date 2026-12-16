@@ -48,6 +48,8 @@ http.createServer(async (req, res) => {
 }).listen(3000)
 ```
 
+<DemoFrame src="/demos/minimal-gateway.html" title="インタラクティブデモ · 第 16 章" height="620px" />
+
 ## 動かしてみる
 
 ```bash

@@ -13,6 +13,8 @@ Un gateway centraliza las claves y simplifica esto, siempre que diseñes por sep
 
 **Autenticación** es «quién eres», **autorización** es «qué puedes hacer» y **multiinquilino** es «no puedes ver lo de otros».
 
+<DemoFrame src="/demos/auth-rbac.html" title="Demo interactiva · Capítulo 6" height="620px" />
+
 ## La clave del cliente no es la clave upstream
 
 Al usuario se le da un token cliente (`sk-...`); las claves reales permanecen dentro del gateway. Nunca los mezcles. Del token cliente: muestra el texto solo al crearlo y guarda hash y prefijo; asígnalo a usuario, grupo, caducidad, cuota, modelos permitidos e IPs; permite desactivar y rotar; verifica por prefijo y hash con caché corta en el camino caliente.

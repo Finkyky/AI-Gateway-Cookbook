@@ -9,6 +9,8 @@ The same gateway parts look different when dropped into different businesses. Wh
 
 These eight scenarios each have a different center of gravity.
 
+<DemoFrame src="/demos/case-studies.html" title="Interactive demo · Chapter 22" height="620px" />
+
 ## 1. Internal unified entry
 
 Departments call models separately and nobody can explain the bill. A gateway centralizes access, connects to corporate SSO/OIDC, sets budgets per department, keeps an audit trail, and redacts sensitive data before egress. Model aliases spare applications from memorizing provider model IDs.

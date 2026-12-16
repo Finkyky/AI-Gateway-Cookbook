@@ -11,6 +11,8 @@ Do not chew through source from the oldest file forward. Run it, send one reques
 
 Here are several representative projects and where to look.
 
+<DemoFrame src="/demos/source-map.html" title="Interactive demo · Chapter 20" height="620px" />
+
 ## One API: the minimal sample
 
 Go single binary with an embedded frontend; small, direct modules: `router/`, `controller/`, `middleware/`, `model/`, `relay/`. The core is channels, tokens, group multipliers, and retries. Good to see how small a relay can be. Note releases stopped at v0.6.10; for the evolved version read New API.

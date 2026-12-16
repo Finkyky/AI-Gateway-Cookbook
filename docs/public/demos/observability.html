@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>可观测性小面板</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 12 章</p>
+      <h1 data-i18n="title">指标、日志与排障线索</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <span class="label" data-i18n="scenarioLabel">模拟流量</span>
+      <button type="button" class="btn primary" data-scenario="normal" data-i18n="scNormal">正常请求</button>
+      <button type="button" class="btn" data-scenario="rate" data-i18n="scRate">429 限流尖峰</button>
+      <button type="button" class="btn" data-scenario="slow" data-i18n="scSlow">上游变慢</button>
+      <button type="button" class="btn" data-scenario="cache" data-i18n="scCache">缓存命中</button>
+      <button type="button" class="btn" id="resetBtn" data-i18n="reset">清空</button>
+    </div>
+    <p class="muted" data-i18n="hint">同一批日志数据，可以算出请求量、成功率、P99 延迟和费用，再决定要不要告警。</p>
+    <div class="stat-row">
+      <div class="stat"><b id="requests">0</b><span data-i18n="requestsLabel">请求数</span></div>
+      <div class="stat"><b id="successRate">—</b><span data-i18n="successLabel">成功率</span></div>
+      <div class="stat"><b id="p99">—</b><span data-i18n="p99Label">P99 延迟</span></div>
+      <div class="stat"><b id="cost">$0.000</b><span data-i18n="costLabel">累计费用</span></div>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 12 章', title: '指标、日志与排障线索',
+        scenarioLabel: '模拟流量', scNormal: '正常请求', scRate: '429 限流尖峰', scSlow: '上游变慢', scCache: '缓存命中', reset: '清空',
+        hint: '同一批日志数据，可以算出请求量、成功率、P99 延迟和费用，再决定要不要告警。',
+        requestsLabel: '请求数', successLabel: '成功率', p99Label: 'P99 延迟', costLabel: '累计费用',
+        logOk: '200 · model=gpt-4.1-mini · channel=chA · ttft={ttft}ms · cost=$0.002',
+        log429: '429 · channel=chA · key-a1 冷却，切换 key-a2 重试',
+        logSlow: '200 · channel=chA · ttft={ttft}ms ← 超过阈值 2000ms',
+        logCache: '200 · cache=hit · cost=$0.000 · ttft=18ms',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 12', title: 'Metrics, logs, and troubleshooting clues',
+        scenarioLabel: 'Traffic', scNormal: 'Normal requests', scRate: '429 spikes', scSlow: 'Slow upstream', scCache: 'Cache hits', reset: 'Clear',
+        hint: 'From the same logs you can compute requests, success rate, P99 latency, and cost—then decide whether to alert.',
+        requestsLabel: 'Requests', successLabel: 'Success rate', p99Label: 'P99 latency', costLabel: 'Total cost',
+        logOk: '200 · model=gpt-4.1-mini · channel=chA · ttft={ttft}ms · cost=$0.002',
+        log429: '429 · channel=chA · key-a1 cooling, retry with key-a2',
+        logSlow: '200 · channel=chA · ttft={ttft}ms ← above 2000ms threshold',
+        logCache: '200 · cache=hit · cost=$0.000 · ttft=18ms',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 12 章', title: '指標、日誌與排錯線索',
+        scenarioLabel: '模擬流量', scNormal: '正常請求', scRate: '429 限流尖峰', scSlow: '上游變慢', scCache: '快取命中', reset: '清空',
+        hint: '同一批日誌資料，可以算出請求量、成功率、P99 延遲與費用，再決定要不要告警。',
+        requestsLabel: '請求數', successLabel: '成功率', p99Label: 'P99 延遲', costLabel: '累計費用',
+        logOk: '200 · model=gpt-4.1-mini · channel=chA · ttft={ttft}ms · cost=$0.002',
+        log429: '429 · channel=chA · key-a1 冷卻，切換 key-a2 重試',
+        logSlow: '200 · channel=chA · ttft={ttft}ms ← 超過門檻 2000ms',
+        logCache: '200 · cache=hit · cost=$0.000 · ttft=18ms',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 12 章', title: '指標・ログ・調査の手がかり',
+        scenarioLabel: '模擬トラフィック', scNormal: '正常リクエスト', scRate: '429 スパイク', scSlow: '上流の遅延', scCache: 'キャッシュ命中', reset: 'クリア',
+        hint: '同じログからリクエスト数、成功率、P99 レイテンシ、費用を計算し、アラートが必要か判断します。',
+        requestsLabel: 'リクエスト数', successLabel: '成功率', p99Label: 'P99 レイテンシ', costLabel: '累計費用',
+        logOk: '200 · model=gpt-4.1-mini · channel=chA · ttft={ttft}ms · cost=$0.002',
+        log429: '429 · channel=chA · key-a1 クールダウン、key-a2 で再試行',
+        logSlow: '200 · channel=chA · ttft={ttft}ms ← 閾値 2000ms 超過',
+        logCache: '200 · cache=hit · cost=$0.000 · ttft=18ms',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제12장', title: '지표, 로그, 장애 단서',
+        scenarioLabel: '트래픽 시뮬레이션', scNormal: '정상 요청', scRate: '429 급증', scSlow: '업스트림 지연', scCache: '캐시 적중', reset: '지우기',
+        hint: '같은 로그에서 요청 수, 성공률, P99 지연, 비용을 계산해 알림이 필요한지 판단합니다.',
+        requestsLabel: '요청 수', successLabel: '성공률', p99Label: 'P99 지연', costLabel: '누적 비용',
+        logOk: '200 · model=gpt-4.1-mini · channel=chA · ttft={ttft}ms · cost=$0.002',
+        log429: '429 · channel=chA · key-a1 쿨다운, key-a2로 재시도',
+        logSlow: '200 · channel=chA · ttft={ttft}ms ← 2000ms 기준 초과',
+        logCache: '200 · cache=hit · cost=$0.000 · ttft=18ms',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 12', title: 'Métricas, logs y pistas de diagnóstico',
+        scenarioLabel: 'Tráfico simulado', scNormal: 'Peticiones normales', scRate: 'Picos de 429', scSlow: 'Upstream lento', scCache: 'Aciertos de caché', reset: 'Limpiar',
+        hint: 'Con los mismos logs calculas peticiones, tasa de éxito, P99 y coste; luego decides si alertar.',
+        requestsLabel: 'Peticiones', successLabel: 'Tasa de éxito', p99Label: 'Latencia P99', costLabel: 'Coste total',
+        logOk: '200 · model=gpt-4.1-mini · channel=chA · ttft={ttft}ms · cost=$0.002',
+        log429: '429 · channel=chA · key-a1 enfriando, reintento con key-a2',
+        logSlow: '200 · channel=chA · ttft={ttft}ms ← supera el umbral de 2000ms',
+        logCache: '200 · cache=hit · cost=$0.000 · ttft=18ms',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 12', title: 'Métricas, logs e pistas de diagnóstico',
+        scenarioLabel: 'Tráfego simulado', scNormal: 'Requisições normais', scRate: 'Picos de 429', scSlow: 'Upstream lento', scCache: 'Acertos de cache', reset: 'Limpar',
+        hint: 'Com os mesmos logs você calcula requisições, taxa de sucesso, P99 e custo; depois decide se alerta.',
+        requestsLabel: 'Requisições', successLabel: 'Taxa de sucesso', p99Label: 'Latência P99', costLabel: 'Custo total',
+        logOk: '200 · model=gpt-4.1-mini · channel=chA · ttft={ttft}ms · cost=$0.002',
+        log429: '429 · channel=chA · key-a1 resfriando, retry com key-a2',
+        logSlow: '200 · channel=chA · ttft={ttft}ms ← acima do limite de 2000ms',
+        logCache: '200 · cache=hit · cost=$0.000 · ttft=18ms',
+      },
+    };
+
+    const state = { total: 0, ok: 0, latencies: [], cost: 0, logs: [] };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function render() {
+      $('requests').textContent = state.total;
+      $('successRate').textContent = state.total ? Math.round((state.ok / state.total) * 100) + '%' : '—';
+      const sorted = state.latencies.slice().sort((a, b) => a - b);
+      const p99 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.99) - 1)] : null;
+      $('p99').textContent = p99 == null ? '—' : p99 + 'ms';
+      $('cost').textContent = '$' + state.cost.toFixed(3);
+      $('log').innerHTML = state.logs.map((line) =>
+        `<div class="${line.tone || ''}">${kit.esc(line.text)}</div>`,
+      ).join('') || '<span class="dim">—</span>';
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    async function runScenario(kind) {
+      const batch = [];
+      if (kind === 'normal') {
+        for (let i = 0; i < 5; i++) batch.push({ status: 200, latency: 700 + i * 90, ttft: 300 + i * 30, cost: 0.002, log: kit.t('logOk', { ttft: 300 + i * 30 }) });
+      } else if (kind === 'rate') {
+        batch.push({ status: 429, latency: 120, ttft: null, cost: 0, log: kit.t('log429'), tone: 'warn' });
+        batch.push({ status: 429, latency: 140, ttft: null, cost: 0, log: kit.t('log429'), tone: 'warn' });
+        batch.push({ status: 429, latency: 110, ttft: null, cost: 0, log: kit.t('log429'), tone: 'warn' });
+        batch.push({ status: 200, latency: 900, ttft: 380, cost: 0.002, log: kit.t('logOk', { ttft: 380 }) });
+        batch.push({ status: 200, latency: 950, ttft: 410, cost: 0.002, log: kit.t('logOk', { ttft: 410 }) });
+      } else if (kind === 'slow') {
+        for (let i = 0; i < 5; i++) {
+          const ttft = 2400 + i * 160;
+          batch.push({ status: 200, latency: 4200 + i * 200, ttft, cost: 0.002, log: kit.t('logSlow', { ttft }), tone: 'warn' });
+        }
+      } else {
+        for (let i = 0; i < 5; i++) {
+          const hit = i !== 2;
+          batch.push(hit
+            ? { status: 200, latency: 20, ttft: 18, cost: 0, log: kit.t('logCache'), tone: 'ok' }
+            : { status: 200, latency: 900, ttft: 350, cost: 0.002, log: kit.t('logOk', { ttft: 350 }) });
+        }
+      }
+      for (const item of batch) {
+        state.total += 1;
+        if (item.status === 200) state.ok += 1;
+        state.latencies.push(item.latency);
+        state.cost += item.cost;
+        state.logs.push({ text: item.log, tone: item.tone || '' });
+        if (state.logs.length > 16) state.logs = state.logs.slice(-16);
+        render();
+        await sleep(160);
+      }
+    }
+
+    document.querySelectorAll('button[data-scenario]').forEach((btn) => {
+      btn.addEventListener('click', () => runScenario(btn.dataset.scenario));
+    });
+    $('resetBtn').addEventListener('click', () => {
+      state.total = 0; state.ok = 0; state.latencies = []; state.cost = 0; state.logs = [];
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

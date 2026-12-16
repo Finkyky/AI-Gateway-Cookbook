@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP 工具权限沙盘</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 14 章</p>
+      <h1 data-i18n="title">模型能调用的工具，要按令牌授权</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="field">
+      <label for="role" data-i18n="roleLabel">客户端令牌角色</label>
+      <select id="role">
+        <option value="readonly" data-i18n="optReadonly">只读令牌（docs.read / docs.search）</option>
+        <option value="editor" data-i18n="optEditor">编辑令牌（可写数据库）</option>
+        <option value="admin" data-i18n="optAdmin">管理员令牌（删除需审批）</option>
+      </select>
+    </div>
+    <div class="controls" id="tools">
+      <button type="button" class="btn" data-tool="docs.search">docs.search</button>
+      <button type="button" class="btn" data-tool="docs.read">docs.read</button>
+      <button type="button" class="btn" data-tool="db.write">db.write</button>
+      <button type="button" class="btn" data-tool="db.delete">db.delete</button>
+      <button type="button" class="btn" data-tool="mail.send">mail.send</button>
+    </div>
+    <p class="muted" data-i18n="hint">工具权限按令牌角色检查：允许、拒绝，或进入人工审批。每次调用都写审计日志。</p>
+    <div class="result" id="result"></div>
+    <div class="log" id="log" style="margin-top:10px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 14 章', title: '模型能调用的工具，要按令牌授权',
+        roleLabel: '客户端令牌角色', optReadonly: '只读令牌（docs.read / docs.search）', optEditor: '编辑令牌（可写数据库）', optAdmin: '管理员令牌（删除需审批）',
+        hint: '工具权限按令牌角色检查：允许、拒绝，或进入人工审批。每次调用都写审计日志。',
+        allowed: '允许调用：{tool}', denied: '拒绝调用：令牌角色无权使用 {tool}', approval: '需要人工审批：{tool} 属于高风险写操作',
+        logAllowed: 'AUDIT allow role={role} tool={tool}', logDenied: 'AUDIT deny role={role} tool={tool}', logApproval: 'AUDIT pending_approval role={role} tool={tool}',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 14', title: 'Tools a model may call are authorized per token',
+        roleLabel: 'Client token role', optReadonly: 'Read-only token (docs.read / docs.search)', optEditor: 'Editor token (may write DB)', optAdmin: 'Admin token (delete needs approval)',
+        hint: 'Tool permissions depend on the token role: allow, deny, or send to human approval. Every call writes an audit log.',
+        allowed: 'Allowed: {tool}', denied: 'Denied: this token role cannot use {tool}', approval: 'Needs human approval: {tool} is a high-risk write',
+        logAllowed: 'AUDIT allow role={role} tool={tool}', logDenied: 'AUDIT deny role={role} tool={tool}', logApproval: 'AUDIT pending_approval role={role} tool={tool}',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 14 章', title: '模型可呼叫的工具，要依權杖授權',
+        roleLabel: '用戶端權杖角色', optReadonly: '唯讀權杖（docs.read / docs.search）', optEditor: '編輯權杖（可寫資料庫）', optAdmin: '管理員權杖（刪除需核准）',
+        hint: '工具權限依權杖角色檢查：允許、拒絕，或進入人工核准。每次呼叫都寫稽核日誌。',
+        allowed: '允許呼叫：{tool}', denied: '拒絕呼叫：權杖角色無權使用 {tool}', approval: '需要人工核准：{tool} 屬於高風險寫入',
+        logAllowed: 'AUDIT allow role={role} tool={tool}', logDenied: 'AUDIT deny role={role} tool={tool}', logApproval: 'AUDIT pending_approval role={role} tool={tool}',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 14 章', title: 'モデルが呼べるツールはトークンごとに認可',
+        roleLabel: 'クライアントトークンの役割', optReadonly: '読み取り専用トークン（docs.read / docs.search）', optEditor: '編集トークン（DB 書き込み可）', optAdmin: '管理者トークン（削除は承認必須）',
+        hint: 'ツール権限はトークン役割で判定：許可・拒否・人手承認のいずれか。呼び出しはすべて監査ログに残ります。',
+        allowed: '許可：{tool}', denied: '拒否：このトークン役割では {tool} を利用できません', approval: '人手承認が必要：{tool} は高リスクの書き込みです',
+        logAllowed: 'AUDIT allow role={role} tool={tool}', logDenied: 'AUDIT deny role={role} tool={tool}', logApproval: 'AUDIT pending_approval role={role} tool={tool}',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제14장', title: '모델이 호출할 도구는 토큰별로 권한을 검사',
+        roleLabel: '클라이언트 토큰 역할', optReadonly: '읽기 전용 토큰(docs.read / docs.search)', optEditor: '편집 토큰(DB 쓰기 가능)', optAdmin: '관리자 토큰(삭제는 승인 필요)',
+        hint: '도구 권한은 토큰 역할로 판정합니다: 허용, 거부, 사람 승인. 모든 호출은 감사 로그에 기록됩니다.',
+        allowed: '허용: {tool}', denied: '거부: 이 토큰 역할은 {tool}을 사용할 수 없습니다', approval: '사람 승인 필요: {tool}은 고위험 쓰기 작업입니다',
+        logAllowed: 'AUDIT allow role={role} tool={tool}', logDenied: 'AUDIT deny role={role} tool={tool}', logApproval: 'AUDIT pending_approval role={role} tool={tool}',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 14', title: 'Las herramientas que el modelo puede llamar se autorizan por token',
+        roleLabel: 'Rol del token cliente', optReadonly: 'Token de solo lectura (docs.read / docs.search)', optEditor: 'Token editor (puede escribir la BD)', optAdmin: 'Token admin (borrar requiere aprobación)',
+        hint: 'Los permisos de herramientas dependen del rol del token: permitir, denegar o pasar a aprobación humana. Cada llamada escribe auditoría.',
+        allowed: 'Permitido: {tool}', denied: 'Denegado: este rol de token no puede usar {tool}', approval: 'Requiere aprobación humana: {tool} es una escritura de alto riesgo',
+        logAllowed: 'AUDIT allow role={role} tool={tool}', logDenied: 'AUDIT deny role={role} tool={tool}', logApproval: 'AUDIT pending_approval role={role} tool={tool}',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 14', title: 'As ferramentas que o modelo pode chamar são autorizadas por token',
+        roleLabel: 'Papel do token cliente', optReadonly: 'Token somente leitura (docs.read / docs.search)', optEditor: 'Token editor (pode escrever no DB)', optAdmin: 'Token admin (excluir exige aprovação)',
+        hint: 'As permissões de ferramenta dependem do papel do token: permitir, negar ou enviar para aprovação humana. Toda chamada grava auditoria.',
+        allowed: 'Permitido: {tool}', denied: 'Negado: este papel de token não pode usar {tool}', approval: 'Requer aprovação humana: {tool} é uma escrita de alto risco',
+        logAllowed: 'AUDIT allow role={role} tool={tool}', logDenied: 'AUDIT deny role={role} tool={tool}', logApproval: 'AUDIT pending_approval role={role} tool={tool}',
+      },
+    };
+
+    const RULES = {
+      readonly: { 'docs.search': 'allow', 'docs.read': 'allow', 'db.write': 'deny', 'db.delete': 'deny', 'mail.send': 'deny' },
+      editor: { 'docs.search': 'allow', 'docs.read': 'allow', 'db.write': 'allow', 'db.delete': 'deny', 'mail.send': 'deny' },
+      admin: { 'docs.search': 'allow', 'docs.read': 'allow', 'db.write': 'allow', 'db.delete': 'approval', 'mail.send': 'allow' },
+    };
+    const state = { logs: [], last: null };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const resultEl = $('result');
+      if (state.last) {
+        resultEl.className = 'result ' + (state.last.kind === 'allow' ? 'ok' : state.last.kind === 'approval' ? 'warn' : 'bad');
+        resultEl.textContent = state.last.text;
+      } else {
+        resultEl.className = 'result';
+        resultEl.textContent = kit.t('hint');
+      }
+      $('log').innerHTML = state.logs.map((line) => `<div>${kit.esc(line)}</div>`).join('') || '<span class="dim">—</span>';
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    $('tools').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-tool]');
+      if (!btn) return;
+      const role = $('role').value;
+      const tool = btn.dataset.tool;
+      const verdict = RULES[role][tool];
+      const key = verdict === 'allow' ? 'allowed' : verdict === 'approval' ? 'approval' : 'denied';
+      const logKey = verdict === 'allow' ? 'logAllowed' : verdict === 'approval' ? 'logApproval' : 'logDenied';
+      state.last = { kind: verdict, text: kit.t(key, { tool }) };
+      state.logs.push(kit.t(logKey, { role, tool }));
+      if (state.logs.length > 10) state.logs = state.logs.slice(-10);
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

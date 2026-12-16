@@ -15,6 +15,8 @@ La caché sirve para esto. Pero bajo la palabra «caché» hay tres cosas muy di
 | Caché semántica | Respuesta a preguntas parecidas | Gateway + búsqueda vectorial | Omite upstream si acierta |
 | Prompt cache upstream | Cálculo de prefijos de entrada | Proveedor | Descuenta la parte cacheada |
 
+<DemoFrame src="/demos/cache.html" title="Demo interactiva · Capítulo 10" height="620px" />
+
 ## Caché exacta: define «idéntica» con cuidado
 
 «Idéntica» no es obvio: mismo texto con distinto system prompt, temperatura o herramientas puede dar otra respuesta. La clave debe incluir:

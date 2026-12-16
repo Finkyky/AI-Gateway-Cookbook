@@ -9,6 +9,8 @@ description: 初回デプロイでストリーミングが「10 秒待って一�
 
 AI ゲートウェイのデプロイは、業務コードよりプロキシ、タイムアウト、アップグレードのような「運用の小物」で転ぶことが多い。
 
+<DemoFrame src="/demos/streaming-lab.html" title="インタラクティブデモ · 第 18 章" height="620px" />
+
 ## 最小の Docker Compose
 
 gateway、postgres、redis の 3 サービス。gateway は固定タグのイメージ、`DATABASE_URL`、`REDIS_URL`、`SESSION_SECRET` を環境変数で渡し、`depends_on` と `restart: unless-stopped`。postgres は `./data/pg` をマウント、redis は `./data/redis` をマウント。本番では `latest` を避け、ボリュームを永続化し、秘密は `.env` か secret manager へ。

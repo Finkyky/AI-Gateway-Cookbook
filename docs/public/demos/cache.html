@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>缓存命中有多省钱</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 10 章</p>
+      <h1 data-i18n="title">精确缓存 vs 语义缓存</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="off" data-i18n="modeOff">关闭缓存</button>
+        <button type="button" class="active" data-mode="exact" data-i18n="modeExact">精确缓存</button>
+        <button type="button" data-mode="semantic" data-i18n="modeSemantic">语义缓存</button>
+      </div>
+      <button type="button" class="btn primary" id="askSame" data-i18n="sameQuery">问同一句：怎么退款？</button>
+      <button type="button" class="btn" id="askSimilar" data-i18n="similarQuery">换种说法：如何申请退回款项？</button>
+      <button type="button" class="btn" id="resetBtn" data-i18n="reset">清空缓存</button>
+    </div>
+    <p class="muted" data-i18n="hint">精确缓存只认完全相同的请求；语义缓存按相似度命中；关闭缓存则每次都调用上游。</p>
+    <div class="stat-row">
+      <div class="stat"><b id="hits">0</b><span data-i18n="hitsLabel">缓存命中</span></div>
+      <div class="stat"><b id="misses">0</b><span data-i18n="missesLabel">回源调用</span></div>
+      <div class="stat"><b id="saved">$0.000</b><span data-i18n="savedLabel">省下费用</span></div>
+    </div>
+    <div class="result" id="last"></div>
+    <div class="log" id="log" style="margin-top:10px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 10 章', title: '精确缓存 vs 语义缓存',
+        modeOff: '关闭缓存', modeExact: '精确缓存', modeSemantic: '语义缓存',
+        sameQuery: '问同一句：怎么退款？', similarQuery: '换种说法：如何申请退回款项？', reset: '清空缓存',
+        hint: '精确缓存只认完全相同的请求；语义缓存按相似度命中；关闭缓存则每次都调用上游。',
+        hitsLabel: '缓存命中', missesLabel: '回源调用', savedLabel: '省下费用',
+        hitExact: '命中精确缓存：不算上游费用', hitSemantic: '语义命中（相似度 0.94）：复用已有答案',
+        miss: '缓存未命中：调用上游模型并写入缓存', costEach: '每次回源成本约 $0.002',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 10', title: 'Exact cache vs semantic cache',
+        modeOff: 'Cache off', modeExact: 'Exact cache', modeSemantic: 'Semantic cache',
+        sameQuery: 'Ask the same: how do I get a refund?', similarQuery: 'Rephrase: how do I request my money back?', reset: 'Clear cache',
+        hint: 'Exact cache only matches identical requests; semantic cache matches by similarity; with cache off every call hits upstream.',
+        hitsLabel: 'Cache hits', missesLabel: 'Upstream calls', savedLabel: 'Cost saved',
+        hitExact: 'Exact cache hit: no upstream cost', hitSemantic: 'Semantic hit (similarity 0.94): reuse the existing answer',
+        miss: 'Cache miss: call upstream and store the answer', costEach: 'Each upstream call costs about $0.002',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 10 章', title: '精確快取 vs 語意快取',
+        modeOff: '關閉快取', modeExact: '精確快取', modeSemantic: '語意快取',
+        sameQuery: '問同一句：怎麼退款？', similarQuery: '換種說法：如何申請退回款項？', reset: '清空快取',
+        hint: '精確快取只認完全相同的請求；語意快取按相似度命中；關閉快取則每次都呼叫上游。',
+        hitsLabel: '快取命中', missesLabel: '回源呼叫', savedLabel: '省下費用',
+        hitExact: '命中精確快取：不計上游費用', hitSemantic: '語意命中（相似度 0.94）：重用既有答案',
+        miss: '快取未命中：呼叫上游模型並寫入快取', costEach: '每次回源成本約 $0.002',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 10 章', title: '完全一致キャッシュ vs セマンティックキャッシュ',
+        modeOff: 'キャッシュなし', modeExact: '完全一致キャッシュ', modeSemantic: 'セマンティックキャッシュ',
+        sameQuery: '同じ質問：返金はどうすれば？', similarQuery: '言い換え：お金を戻してもらうには？', reset: 'キャッシュを消去',
+        hint: '完全一致は同一リクエストのみ、セマンティックは類似度で命中。オフなら毎回上流を呼びます。',
+        hitsLabel: 'キャッシュ命中', missesLabel: '上流呼び出し', savedLabel: '節約額',
+        hitExact: '完全一致キャッシュ命中：上流費用なし', hitSemantic: 'セマンティック命中（類似度 0.94）：既存の回答を再利用',
+        miss: 'キャッシュミス：上流モデルを呼んで保存', costEach: '上流呼び出し 1 回あたり約 $0.002',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제10장', title: '정확 캐시 vs 의미 캐시',
+        modeOff: '캐시 끔', modeExact: '정확 캐시', modeSemantic: '의미 캐시',
+        sameQuery: '같은 질문: 환불은 어떻게 하나요?', similarQuery: '다르게 표현: 돈을 돌려받으려면요?', reset: '캐시 비우기',
+        hint: '정확 캐시는 완전히 같은 요청만, 의미 캐시는 유사도로 적중합니다. 끄면 매번 업스트림을 호출합니다.',
+        hitsLabel: '캐시 적중', missesLabel: '업스트림 호출', savedLabel: '절약 비용',
+        hitExact: '정확 캐시 적중: 업스트림 비용 없음', hitSemantic: '의미 적중(유사도 0.94): 기존 답변 재사용',
+        miss: '캐시 미스: 업스트림 모델 호출 후 저장', costEach: '업스트림 1회 호출 비용 약 $0.002',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 10', title: 'Caché exacta vs caché semántica',
+        modeOff: 'Sin caché', modeExact: 'Caché exacta', modeSemantic: 'Caché semántica',
+        sameQuery: 'Misma pregunta: ¿cómo pido un reembolso?', similarQuery: 'Otra forma: ¿cómo solicito que me devuelvan el dinero?', reset: 'Vaciar caché',
+        hint: 'La caché exacta solo acierta con peticiones idénticas; la semántica por similitud; sin caché todo va al upstream.',
+        hitsLabel: 'Aciertos de caché', missesLabel: 'Llamadas upstream', savedLabel: 'Coste ahorrado',
+        hitExact: 'Acierto de caché exacta: sin coste upstream', hitSemantic: 'Acierto semántico (similitud 0.94): reutiliza la respuesta',
+        miss: 'Fallo de caché: llama al upstream y guarda la respuesta', costEach: 'Cada llamada upstream cuesta unos $0.002',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 10', title: 'Cache exato vs cache semântico',
+        modeOff: 'Cache desligado', modeExact: 'Cache exato', modeSemantic: 'Cache semântico',
+        sameQuery: 'Mesma pergunta: como peço reembolso?', similarQuery: 'Outro jeito: como solicito meu dinheiro de volta?', reset: 'Limpar cache',
+        hint: 'Cache exato só acerta requisições idênticas; o semântico acerta por similaridade; desligado, tudo vai ao upstream.',
+        hitsLabel: 'Acertos de cache', missesLabel: 'Chamadas upstream', savedLabel: 'Custo economizado',
+        hitExact: 'Acerto de cache exato: sem custo upstream', hitSemantic: 'Acerto semântico (similaridade 0.94): reutiliza a resposta',
+        miss: 'Cache miss: chama o upstream e guarda a resposta', costEach: 'Cada chamada upstream custa cerca de $0.002',
+      },
+    };
+
+    const COST = 0.002;
+    const state = { mode: 'exact', cache: new Set(), semantic: false, hits: 0, misses: 0, logs: [], last: null };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function ask(kind) {
+      const { mode } = state;
+      let hit = false;
+      let label = null;
+      if (mode === 'exact') {
+        if (state.cache.has(kind)) {
+          hit = true;
+          label = kit.t('hitExact');
+        } else {
+          state.cache.add(kind);
+        }
+      } else if (mode === 'semantic') {
+        if (state.semantic) {
+          hit = true;
+          label = kit.t('hitSemantic');
+        } else {
+          state.semantic = true;
+        }
+      }
+      if (hit) {
+        state.hits += 1;
+        state.last = { tone: 'ok', text: label };
+        state.logs.push(label);
+      } else {
+        state.misses += 1;
+        const text = kit.t('miss');
+        state.last = { tone: 'warn', text: text + ' · ' + kit.t('costEach') };
+        state.logs.push(text + ' · ' + kit.t('costEach'));
+      }
+      if (state.logs.length > 10) state.logs = state.logs.slice(-10);
+    }
+
+    function render() {
+      $('hits').textContent = state.hits;
+      $('misses').textContent = state.misses;
+      $('saved').textContent = '$' + (state.hits * COST).toFixed(3);
+      $('modeSeg').querySelectorAll('button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === state.mode);
+      });
+      const lastEl = $('last');
+      if (state.last) {
+        lastEl.className = 'result ' + state.last.tone;
+        lastEl.textContent = state.last.text;
+      } else {
+        lastEl.className = 'result';
+        lastEl.textContent = kit.t('hint');
+      }
+      $('log').innerHTML = state.logs.map((line) => `<div>${kit.esc(line)}</div>`).join('') || '<span class="dim">—</span>';
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    $('modeSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-mode]');
+      if (!btn) return;
+      state.mode = btn.dataset.mode;
+      state.cache = new Set();
+      state.semantic = false;
+      state.hits = 0;
+      state.misses = 0;
+      state.logs = [];
+      state.last = null;
+      render();
+    });
+    $('askSame').addEventListener('click', () => { ask('same'); render(); });
+    $('askSimilar').addEventListener('click', () => { ask('similar'); render(); });
+    $('resetBtn').addEventListener('click', () => {
+      state.cache = new Set(); state.semantic = false; state.hits = 0; state.misses = 0; state.logs = []; state.last = null;
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

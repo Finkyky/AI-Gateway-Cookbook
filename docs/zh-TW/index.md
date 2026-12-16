@@ -27,7 +27,7 @@ features:
   - title: 互動演示
     details: 用純 HTML/CSS/JS 做視覺化流程，引數和場景可以現場切換。
   - title: 多語言
-    details: 簡體中文、English、繁體中文、日本語、한국어、Español、Português (Brasil) 七種語言同步維護；3 個互動示範也支援七種語言切換。
+    details: 簡體中文、English、繁體中文、日本語、한국어、Español、Português (Brasil) 七種語言同步維護；每章都有對應的多語言互動示範。
   - title: 面向 GitHub 寫作
     details: 每章都是 Markdown，VitePress 構建為靜態網站，可直接託管到 GitHub Pages。
 ---

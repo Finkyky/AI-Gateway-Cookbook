@@ -12,6 +12,8 @@ You have probably had this conversation before:
 
 That is the real cost of protocol differences. A big reason AI gateways exist is to cage those differences in one place so application code stops changing every time a provider does.
 
+<DemoFrame src="/demos/protocol-adapter.html" title="Interactive demo · Chapter 5" height="620px" />
+
 ## A translator for every provider
 
 A gateway usually defines its own unified request format and writes an adapter per provider:

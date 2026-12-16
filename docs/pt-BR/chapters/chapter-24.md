@@ -9,6 +9,8 @@ O chefe pergunta quanto gastamos com IA neste mês. Você abre o painel do prove
 
 O gateway deixa registro de cada chamada. Mas ver a fatura é só o passo um: a conciliação garante que as contas fecham, a atribuição diz quem gastou e roteamento, cache e remoção de desperdício economizam de verdade.
 
+<DemoFrame src="/demos/cost-calculator.html" title="Demo interativa · Capítulo 24" height="620px" />
+
 ## Calcule o custo de uma requisição
 
 - Custo por requisição = tokens de entrada × preço + saída × preço + cache/ferramentas.

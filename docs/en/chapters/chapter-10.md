@@ -15,6 +15,8 @@ Caching exists for this. But under the word “cache” hide three completely di
 | Semantic cache | Answers for similar-meaning questions | Gateway + vector search | Skips upstream on hit |
 | Upstream prompt cache | Computation of input prefixes | Model provider | Discounts the cached input |
 
+<DemoFrame src="/demos/cache.html" title="Interactive demo · Chapter 10" height="620px" />
+
 ## Exact cache: define “identical” carefully
 
 “Identical” is not obvious. Same question but different system prompt, temperature, or tool definitions—and the answer can differ wildly. So the cache key should contain at least:

@@ -17,6 +17,8 @@ An AI gateway is especially attractive: every upstream key sits in its pocket, e
 | Upstream provider | Malformed or malicious responses | Response validation, fallbacks, moderation |
 | Supply chain | Malicious plugins, vulnerable dependencies | Plugin sandboxes, dependency audits, least privilege |
 
+<DemoFrame src="/demos/security-ssrf.html" title="Interactive demo · Chapter 13" height="620px" />
+
 ## Guard keys like bank cards
 
 Encrypt upstream keys at rest; keep the master key in env vars or KMS, never in the database and never in Git. The UI shows only a prefix or fingerprint—no plaintext download; exports require approval and audit.

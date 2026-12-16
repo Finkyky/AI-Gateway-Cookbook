@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0 (2026-12-16)
+
+- Added 22 new interactive demos (25 total) and embedded a matching demo in every chapter across all 7 language editions; `check:i18n` now verifies per-chapter demo coverage and demo files.
+- Added shared demo kit (`demo-kit.css` / `demo-kit.js`) and complete chapter-by-chapter demo catalogs on all demo index pages.
+- Fixed the README stats table separator so it renders as a 4-column table on GitHub.
+- Updated README/homepage copy to reflect 25 multilingual demos and per-chapter coverage.
+
 ## v1.2.0 (2026-12-16)
 
 - Added Spanish (`docs/es/`) and Brazilian Portuguese (`docs/pt-BR/`) editions — 27 chapters + appendices each; 7 languages total.

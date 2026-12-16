@@ -18,6 +18,8 @@ Um gateway de alta concorrência precisa de duas coisas: um tropeço upstream n�
 | TTFT upstream | centenas de ms a segundos | canal rápido, cache |
 | Streaming | proporcional à saída | repassar ao receber, sem buffer |
 
+<DemoFrame src="/demos/streaming-lab.html" title="Demo interativa · Capítulo 15" height="620px" />
+
 ## O que o streaming odeia: “espera um pouco”
 
 Cada chunk SSE é repassado ao cliente na hora; nunca espere o final. Clientes lentos precisam de backpressure; desconecte se preciso. Ao desconectar o cliente, cancele o upstream e libere o slot de concorrência.

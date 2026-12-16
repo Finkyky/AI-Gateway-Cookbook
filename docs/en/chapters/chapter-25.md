@@ -9,6 +9,8 @@ Three in the morning, the alert goes off. Many people's first instinct is “res
 
 There is a dull but reliable order: grab the `request_id` and read the request log—who sent it, which model, which channel, what status. Find which stage it stalled at. Decide whether it is client, gateway, upstream, or configuration. Then reproduce with one minimal curl and compare against a healthy token or channel.
 
+<DemoFrame src="/demos/troubleshooter.html" title="Interactive demo · Chapter 25" height="620px" />
+
 ## 401 and 403: whose fault is it?
 
 | Symptom | Likely cause | Action |

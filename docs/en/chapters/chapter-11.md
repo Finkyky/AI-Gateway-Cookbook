@@ -10,6 +10,8 @@ Every AI platform gets this ticket. If the books are fuzzy, users will not care 
 
 The gateway sits at the request entrance and touches the model, input, output, and channel, so it is the natural toll booth. A toll booth's most important job is not collecting money—it is getting the math right.
 
+<DemoFrame src="/demos/billing.html" title="Interactive demo · Chapter 11" height="620px" />
+
 ## Fix the units first
 
 Never store money in floats; one decimal error keeps support busy all afternoon. A common pattern is integer `quota` internally and currency conversion only in the UI.

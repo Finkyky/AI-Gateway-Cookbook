@@ -17,6 +17,8 @@ Um gateway de IA é muito atrativo: guarda todas as chaves upstream, todo prompt
 | Provedor upstream | Respostas maliciosas ou estranhas | Validação, fallback, moderação |
 | Cadeia de suprimentos | Plugins maliciosos, dependências vulneráveis | Sandbox, auditoria de dependências, menor privilégio |
 
+<DemoFrame src="/demos/security-ssrf.html" title="Demo interativa · Capítulo 13" height="620px" />
+
 ## Chaves merecem cuidado de cartão bancário
 
 Cifre as chaves em repouso; a chave mestre fica em variáveis de ambiente ou KMS, nunca no banco nem no Git. A UI mostra prefixo ou impressão; nada de download em claro. Exportar exige aprovação e auditoria.

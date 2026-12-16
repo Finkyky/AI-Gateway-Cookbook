@@ -9,6 +9,8 @@ Traffic suddenly spikes. The model side can still queue, but the gateway falls f
 
 A high-concurrency gateway has two jobs: do not let one upstream hiccup knock down the business, and do not become a single point of failure yourself. To do either, break latency down first.
 
+<DemoFrame src="/demos/streaming-lab.html" title="Interactive demo · Chapter 15" height="620px" />
+
 ## Where latency goes
 
 | Stage | Typical cost | Optimization |

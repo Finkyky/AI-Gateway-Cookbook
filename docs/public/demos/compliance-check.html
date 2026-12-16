@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>合规红线判断</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 26 章</p>
+      <h1 data-i18n="title">合规红线判断</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <p class="muted" data-i18n="hint">点一个场景，看看它站在哪一边。技术本身中立，但凭据来源、授权和上游条款决定了能不能做。</p>
+    <div class="cards" id="cases" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
+    <div class="result" id="verdict" style="white-space:pre-line"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 26 章', title: '合规红线判断',
+        hint: '点一个场景，看看它站在哪一边。技术本身中立，但凭据来源、授权和上游条款决定了能不能做。',
+        caseOwn: '自己注册并付费的多个 API Key 做负载均衡',
+        caseReseller: '签署了官方授权或企业协议的转售 / 分发',
+        caseSub: '把个人订阅账号拼车或转售给陌生人',
+        caseBypass: '伪造身份、绕过区域限制 / 风控 / 实名验证',
+        tagOk: '可以 / 合规', tagWarn: '高风险 / 可能违规', tagBad: '红线 / 不要做',
+        reasonOwn: '前提：渠道合法、遵守上游条款、限流与审计到位。多 Key 冗余本身是正常运维。',
+        reasonReseller: '前提：确有书面授权、合同边界清晰、按约定结算并履行隐私与内容安全义务。',
+        reasonSub: '常见问题：共享账号 / 转售订阅通常违反上游 ToS，可能导致封号、追责；还可能触及当地消费者保护与实名要求。Sub2API 的 README 也提醒了上游条款风险。',
+        reasonBypass: '不只是违约：伪造身份、绕过风控或实名可能涉及欺诈与行政 / 刑事责任，也会让平台和客户一起承担后果。',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 26', title: 'Compliance red lines',
+        hint: 'Click a scenario to see which side it falls on. The tech is neutral, but credential source, authorization, and upstream terms decide whether you can do it.',
+        caseOwn: 'Load-balancing several API keys you registered and paid for',
+        caseReseller: 'Reselling / distributing under an official reseller or enterprise agreement',
+        caseSub: 'Sharing or reselling personal subscription accounts to strangers',
+        caseBypass: 'Faking identities or bypassing region / risk / identity checks',
+        tagOk: 'OK / compliant', tagWarn: 'High risk / may violate terms', tagBad: 'Red line / do not do',
+        reasonOwn: 'Preconditions: lawful channels, upstream terms honored, rate limits and audit in place. Multi-key redundancy is normal operations.',
+        reasonReseller: 'Preconditions: written authorization, clear contract boundaries, agreed settlement, privacy and content-safety duties fulfilled.',
+        reasonSub: 'Common issue: sharing/reselling subscriptions usually violates upstream ToS, risking bans and liability; it may also run into consumer-protection and identity rules. Sub2API’s README also warns about upstream terms.',
+        reasonBypass: 'Not just a breach: faking identity or bypassing risk/identity checks can be fraud and carry administrative or criminal liability for both platform and customers.',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 26 章', title: '合規紅線判斷',
+        hint: '點一個情境，看看它站在哪一邊。技術本身中立，但憑證來源、授權與上游條款決定能不能做。',
+        caseOwn: '自己註冊並付費的多個 API Key 做負載平衡',
+        caseReseller: '簽署了官方授權或企業協議的轉售 / 分發',
+        caseSub: '把個人訂閱帳號共乘或轉售給陌生人',
+        caseBypass: '偽造身分、繞過區域限制 / 風控 / 實名驗證',
+        tagOk: '可以 / 合規', tagWarn: '高風險 / 可能違規', tagBad: '紅線 / 不要做',
+        reasonOwn: '前提：渠道合法、遵守上游條款、限流與稽核到位。多 Key 冗餘本身是正常維運。',
+        reasonReseller: '前提：確有書面授權、合約邊界清楚、依約結算並履行隱私與內容安全義務。',
+        reasonSub: '常見問題：共享帳號 / 轉售訂閱通常違反上游 ToS，可能導致封號、追責；還可能觸及當地消費者保護與實名要求。Sub2API 的 README 也提醒了上游條款風險。',
+        reasonBypass: '不只是違約：偽造身分、繞過風控或實名可能涉及詐欺與行政 / 刑事責任，也會讓平台與客戶一起承擔後果。',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 26 章', title: 'コンプライアンスのレッドライン',
+        hint: 'シナリオをクリックして、どちら側かを確認します。技術は中立ですが、認証情報の出所・許諾・上流規約が可否を決めます。',
+        caseOwn: '自分で登録・支払いした複数 API Key の負荷分散',
+        caseReseller: '公式の再販契約または企業契約に基づく再販 / 配布',
+        caseSub: '個人サブスクアカウントを他人と共有・転売する',
+        caseBypass: '身元偽装、地域制限・リスク管理・本人確認の回避',
+        tagOk: '可 / コンプライアント', tagWarn: '高リスク / 規約違反の可能性', tagBad: 'レッドライン / 禁止',
+        reasonOwn: '前提：正規の経路、上流規約の遵守、レート制限と監査の整備。複数キーの冗長化は通常の運用です。',
+        reasonReseller: '前提：書面での許諾、契約範囲の明確化、取り決め通りの精算、プライバシーと内容安全の履行。',
+        reasonSub: 'よくある問題：アカウント共有・サブスク転売は上流 ToS 違反になりがちで、停止や責任追及のリスクがあります。消費者保護や本人確認の規制にも触れる可能性。Sub2API の README も上流規約リスクを警告しています。',
+        reasonBypass: '契約違反だけではありません。身元偽装やリスク・本人確認の回避は詐欺や行政・刑事責任につながり、プラットフォームと顧客双方が代償を負います。',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제26장', title: '컴플라이언스 레드라인',
+        hint: '시나리오를 눌러 어느 쪽인지 확인하세요. 기술은 중립이지만 자격 증명 출처, 허가, 업스트림 약관이 가능 여부를 결정합니다.',
+        caseOwn: '직접 등록하고 결제한 여러 API Key 부하 분산',
+        caseReseller: '공식 재판매 계약이나 기업 계약에 따른 재판매 / 배포',
+        caseSub: '개인 구독 계정을 타인과 공유하거나 재판매',
+        caseBypass: '신원 위조, 지역 제한·리스크·실명 인증 우회',
+        tagOk: '가능 / 준수', tagWarn: '고위험 / 약관 위반 가능', tagBad: '레드라인 / 금지',
+        reasonOwn: '전제: 합법적 경로, 업스트림 약관 준수, 속도 제한과 감사 구비. 멀티 키 이중화는 정상 운영입니다.',
+        reasonReseller: '전제: 서면 허가, 계약 경계 명확, 합의된 정산, 개인정보와 콘텐츠 안전 의무 이행.',
+        reasonSub: '흔한 문제: 계정 공유/구독 재판매는 보통 업스트림 ToS 위반으로 계정 정지와 책임 위험이 있습니다. 소비자 보호·실명 규정에 걸릴 수도 있습니다. Sub2API README도 업스트림 약관 위험을 경고합니다.',
+        reasonBypass: '단순 위약이 아닙니다. 신원 위조나 리스크·실명 확인 우회는 사기 및 행정·형사 책임으로 이어질 수 있고 플랫폼과 고객 모두 피해를 봅니다.',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 26', title: 'Líneas rojas de cumplimiento',
+        hint: 'Pulsa un escenario para ver de qué lado cae. La tecnología es neutral, pero el origen de credenciales, la autorización y los términos upstream deciden si se puede hacer.',
+        caseOwn: 'Balancear varias API keys que registraste y pagaste tú',
+        caseReseller: 'Revender / distribuir con acuerdo oficial de revendedor o empresarial',
+        caseSub: 'Compartir o revender cuentas de suscripción personales con desconocidos',
+        caseBypass: 'Falsear identidades o saltar controles de región / riesgo / verificación',
+        tagOk: 'OK / conforme', tagWarn: 'Riesgo alto / puede violar términos', tagBad: 'Línea roja / no hacerlo',
+        reasonOwn: 'Requisitos: canales legales, términos upstream respetados, límites y auditoría en marcha. La redundancia multi-clave es operación normal.',
+        reasonReseller: 'Requisitos: autorización escrita, límites contractuales claros, liquidación acordada y deberes de privacidad y seguridad de contenido.',
+        reasonSub: 'Problema habitual: compartir/revender suscripciones suele violar el ToS upstream, con riesgo de bloqueo y responsabilidad; también puede chocar con normas de consumo e identidad. El README de Sub2API también avisa del riesgo.',
+        reasonBypass: 'No es solo incumplimiento: falsear identidad o saltar controles de riesgo/verificación puede ser fraude y acarrear responsabilidad administrativa o penal para plataforma y clientes.',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 26', title: 'Linhas vermelhas de conformidade',
+        hint: 'Clique num cenário para ver de que lado ele cai. A tecnologia é neutra, mas origem das credenciais, autorização e termos upstream decidem se pode.',
+        caseOwn: 'Balancear várias API keys que você registrou e pagou',
+        caseReseller: 'Revender / distribuir com contrato oficial de revenda ou corporativo',
+        caseSub: 'Compartilhar ou revender contas de assinatura pessoais com estranhos',
+        caseBypass: 'Forjar identidades ou burlar controles de região / risco / verificação',
+        tagOk: 'OK / conforme', tagWarn: 'Alto risco / pode violar termos', tagBad: 'Linha vermelha / não fazer',
+        reasonOwn: 'Pré-requisitos: canais legais, termos upstream respeitados, limites e auditoria ativos. Redundância multi-chave é operação normal.',
+        reasonReseller: 'Pré-requisitos: autorização por escrito, limites contratuais claros, liquidação acordada e deveres de privacidade e segurança de conteúdo.',
+        reasonSub: 'Problema comum: compartilhar/revender assinaturas costuma violar o ToS upstream, com risco de bloqueio e responsabilidade; também pode esbarrar em regras de consumo e identidade. O README do Sub2API avisa do risco.',
+        reasonBypass: 'Não é só quebra de contrato: forjar identidade ou burlar controles de risco/verificação pode ser fraude e gerar responsabilidade administrativa ou criminal para plataforma e clientes.',
+      },
+    };
+
+    const CASES = [
+      { key: 'caseOwn', reason: 'reasonOwn', tone: 'ok', tag: 'tagOk' },
+      { key: 'caseReseller', reason: 'reasonReseller', tone: 'ok', tag: 'tagOk' },
+      { key: 'caseSub', reason: 'reasonSub', tone: 'warn', tag: 'tagWarn' },
+      { key: 'caseBypass', reason: 'reasonBypass', tone: 'bad', tag: 'tagBad' },
+    ];
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+    let active = -1;
+
+    function render() {
+      $('cases').innerHTML = CASES.map((item, index) =>
+        `<button type="button" class="card clickable${index === active ? ' active' : ''}" data-index="${index}">
+          <div class="name">${kit.esc(kit.t(item.key))}</div>
+        </button>`,
+      ).join('');
+      const box = $('verdict');
+      if (active >= 0) {
+        const current = CASES[active];
+        box.className = 'result ' + current.tone;
+        box.textContent = `[${kit.t(current.tag)}]\n${kit.t(current.reason)}`;
+      } else {
+        box.className = 'result';
+        box.textContent = kit.t('hint');
+      }
+    }
+
+    $('cases').addEventListener('click', (event) => {
+      const card = event.target.closest('button[data-index]');
+      if (!card) return;
+      active = Number(card.dataset.index);
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

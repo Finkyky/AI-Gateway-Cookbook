@@ -11,6 +11,8 @@ Se seu único limite é “60 requisições por minuto”, essa requisição pas
 
 Por isso um gateway precisa olhar vários eixos ao mesmo tempo: RPM, RPS, TPM, concorrência, cota diária/mensal e teto de dinheiro (orçamento). Também limites por canal e por chave para não derrubar uma conta upstream.
 
+<DemoFrame src="/demos/rate-limit.html" title="Demo interativa · Capítulo 7" height="620px" />
+
 ## Algoritmos: escolha o que encaixa
 
 Janela fixa é o mais simples, mas na borda pode deixar passar o dobro. Janela deslizante é mais precisa e gasta mais memória. Token bucket permite rajadas com taxa média controlada. Leaky bucket protege downstreams lentos. Semáforo de concorrência limita chamadas em voo, essencial para streaming longo. Conta de cota desconta tokens ou dinheiro acumulados.

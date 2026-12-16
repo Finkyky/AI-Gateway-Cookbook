@@ -4,14 +4,14 @@
 
 [简体中文](../../README.md) · **English** ← current · [繁體中文](../zh-TW/README.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)
 
-> 📥 **[Download PDF](#-ebook)** (recommended) — every language edition is packaged as a PDF for offline reading or printing; or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** (7-language switch, chapter sidebar, local search, and 3 interactive demos with matching languages).
+> 📥 **[Download PDF](#-ebook)** (recommended) — every language edition is packaged as a PDF for offline reading or printing; or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** (7-language switch, chapter sidebar, local search, and a matching multilingual interactive demo in every chapter).
 >
 > **AI gateway = unified access + routing and key pools + billing and observability.** Around that core, this book uses 27 chapters plus appendices to take you from concepts to production: protocol translation, auth and multi-tenancy, rate limits and quotas, routing and key pools, caching, billing and reconciliation, observability, security and compliance, source-code guides, and real-world case studies. Written for engineers, approachable for newcomers, deep enough for senior readers to dig into source-level details.
 >
-> All chapters, appendices, 3 multilingual interactive demos, and the PDF build script are open source. Run the demos and the minimal gateway yourself.
+> All chapters, appendices, 25 multilingual interactive demos, and the PDF build script are open source. Run the demos and the minimal gateway yourself.
 
-| 📚 **27 chapters** + Appendices A–I | 🎮 **3 multilingual interactive demos** | 🌐 **7 languages**: zh / en / zh-TW / ja / ko / es / pt-BR | 📄 **7 PDF editions** |
-|---|---|---|
+| 📚 **27 chapters** + Appendices A–I | 🎮 **25 multilingual interactive demos** (at least 1 per chapter) | 🌐 **7 languages**: zh / en / zh-TW / ja / ko / es / pt-BR | 📄 **7 PDF editions** |
+|---|---|---|---|
 
 ## 📖 Ebook
 

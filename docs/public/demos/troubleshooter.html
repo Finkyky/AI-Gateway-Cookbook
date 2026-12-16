@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>故障排查向导</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 25 章</p>
+      <h1 data-i18n="title">故障排查向导</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <p class="muted" data-i18n="hint">先别急着重启。点一个现象，看看应该按什么顺序查，以及最常见的根因。</p>
+    <div class="controls" id="symptoms"></div>
+    <div class="result" id="diagnosis" style="white-space:pre-line"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 25 章', title: '故障排查向导',
+        hint: '先别急着重启。点一个现象，看看应该按什么顺序查，以及最常见的根因。',
+        sym401: '401 / 403', sym429: '429 限流', symTimeout: '超时 / SSE 断流', sym5xx: '上游 5xx', symBilling: '计费对不上',
+        diag401: '先分清是谁的 401：\n1. 客户端收到 401 → 查 token 是否吊销/过期/前缀不对；\n2. 上游 401 被网关透传 → 查上游 Key 是否失效，网关应改为 502 并禁用该 Key。\n3. 403 查 allowed_models、分组权限和白名单 IP。',
+        diag429: '先定位是哪一层限的：\n1. 客户端 token 的 RPM/TPM/额度；\n2. 网关全局或渠道限流；\n3. 上游返回 429 → 看 Key 是否进入冷却、是否还有可用 Key。\n看 Retry-After 和日志里的 reason，别只盯着状态码。',
+        diagTimeout: '查三段：\n1. Nginx/网关 proxy_buffering 是否关闭，超时是否太短；\n2. 网关是否等整段 stream 才返回；\n3. 上游是否真的慢或中断（HTTP 200 也可能在流里报错）。\n再用 request_id 对齐日志和上游请求，确认客户端断开后是否取消上游。',
+        diag5xx: '先看是上游 5xx 还是网关自身 5xx：\n1. 上游 5xx/timeout → 是否触发降级/回退，Base URL 是否正确；\n2. 网关 5xx → Redis/DB 连接、panic 日志、并发槽位是否泄漏；\n3. 确认重试次数和重试预算，避免重试风暴。',
+        diagBilling: '对账按这个顺序：\n1. 查 usage 是否来自上游、是否包含缓存/推理 tokens；\n2. 查是否多计一次重试 / 退款幂等失败；\n3. 查价格版本是否在生效时间切换；\n4. 与供应商账单按渠道、模型、日期对账，看差在哪个口径。',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 25', title: 'Troubleshooting guide',
+        hint: 'Don’t restart blindly. Click a symptom to see what to check first and the most common root causes.',
+        sym401: '401 / 403', sym429: '429 rate limit', symTimeout: 'Timeout / SSE cut', sym5xx: 'Upstream 5xx', symBilling: 'Billing mismatch',
+        diag401: 'First figure out whose 401 it is:\n1. Client gets 401 → check token revocation, expiry, prefix;\n2. Upstream 401 passed through → check upstream key validity; gateway should return 502 and disable that key.\n3. 403 → check allowed_models, group permissions, IP allowlist.',
+        diag429: 'Find which layer limited it:\n1. Client token RPM/TPM/quota;\n2. Gateway global or channel limit;\n3. Upstream returned 429 → is the key cooling down, are any keys left?\nCheck Retry-After and the reason in logs—don’t stare only at the status code.',
+        diagTimeout: 'Check three places:\n1. Nginx/gateway proxy_buffering off and timeouts sane;\n2. Gateway doesn’t wait for the whole stream before returning;\n3. Upstream really slow or cuts (HTTP 200 can still carry an error inside the stream).\nCorrelate request_id across gateway logs and upstream request; confirm upstream is cancelled when the client disconnects.',
+        diag5xx: 'Separate upstream 5xx from gateway 5xx:\n1. Upstream 5xx/timeout → is fallback triggered, is Base URL right;\n2. Gateway 5xx → Redis/DB connection, panic logs, leaked concurrency slots;\n3. Check retry count and retry budget to avoid a retry storm.',
+        diagBilling: 'Reconcile in this order:\n1. Did usage come from upstream, does it include cache/reasoning tokens;\n2. Was a retry charged twice or refund not idempotent;\n3. Did the price version switch at the effective time;\n4. Reconcile against provider bill by channel, model, and date to find the gap.',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 25 章', title: '故障排查指南',
+        hint: '先別急著重啟。點一個現象，看看應該按什麼順序查，以及最常見的根因。',
+        sym401: '401 / 403', sym429: '429 限流', symTimeout: '逾時 / SSE 斷流', sym5xx: '上游 5xx', symBilling: '計費對不上',
+        diag401: '先分清是誰的 401：\n1. 用戶端收到 401 → 查 token 是否撤銷/過期/前綴不對；\n2. 上游 401 被閘道器透傳 → 查上游 Key 是否失效，閘道器應改為 502 並停用該 Key。\n3. 403 查 allowed_models、分組權限與白名單 IP。',
+        diag429: '先定位是哪一層限的：\n1. 用戶端 token 的 RPM/TPM/額度；\n2. 閘道器全域或渠道限流；\n3. 上游回傳 429 → 看 Key 是否進入冷卻、是否還有可用 Key。\n看 Retry-After 與日誌裡的 reason，別只盯著狀態碼。',
+        diagTimeout: '查三段：\n1. Nginx/閘道器 proxy_buffering 是否關閉，逾時是否太短；\n2. 閘道器是否等整段 stream 才回傳；\n3. 上游是否真的慢或中斷（HTTP 200 也可能在流裡報錯）。\n再用 request_id 對齊日誌與上游請求，確認用戶端斷開後是否取消上游。',
+        diag5xx: '先看是上游 5xx 還是閘道器自身 5xx：\n1. 上游 5xx/逾時 → 是否觸發降級/回退，Base URL 是否正確；\n2. 閘道器 5xx → Redis/DB 連線、panic 日誌、並發槽位是否洩漏；\n3. 確認重試次數與重試預算，避免重試風暴。',
+        diagBilling: '對帳按這個順序：\n1. 查 usage 是否來自上游、是否包含快取/推理 tokens；\n2. 查是否多計一次重試 / 退款冪等失敗；\n3. 查價格版本是否在生效時間切換；\n4. 與供應商帳單按渠道、模型、日期對帳，看差在哪個口徑。',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 25 章', title: 'トラブルシューティングガイド',
+        hint: 'いきなり再起動しないでください。症状をクリックすると、確認順序とよくある原因が出ます。',
+        sym401: '401 / 403', sym429: '429 レート制限', symTimeout: 'タイムアウト / SSE 切断', sym5xx: '上流 5xx', symBilling: '課金が合わない',
+        diag401: 'まず誰の 401 か切り分けます：\n1. クライアントが 401 → token の失効・期限・プレフィックスを確認；\n2. 上流 401 をそのまま透過 → 上流キーの有効性を確認し、ゲートウェイは 502 にしてキーを無効化すべき。\n3. 403 → allowed_models、グループ権限、IP 許可リストを確認。',
+        diag429: 'どの層で制限されたか特定します：\n1. クライアント token の RPM/TPM/クォータ；\n2. ゲートウェイ全体またはチャネル制限；\n3. 上流が 429 → キーがクールダウン中か、利用可能なキーが残っているか。\nRetry-After とログの reason を確認し、ステータスコードだけ見ないこと。',
+        diagTimeout: '3 か所を確認します：\n1. Nginx/ゲートウェイの proxy_buffering がオフか、タイムアウトが短すぎないか；\n2. ゲートウェイがストリーム全体を待っていないか；\n3. 上流が遅い・切れていないか（HTTP 200 でもストリーム内でエラーあり）。\nrequest_id でログと上流リクエストを突き合わせ、クライアント切断時に上流をキャンセルしているか確認。',
+        diag5xx: '上流 5xx とゲートウェイ自身の 5xx を分けます：\n1. 上流 5xx/タイムアウト → フォールバックしたか、Base URL は正しいか；\n2. ゲートウェイ 5xx → Redis/DB 接続、panic ログ、並列スロットのリーク；\n3. リトライ回数と予算を確認し、リトライストームを防ぐ。',
+        diagBilling: '次の順で照合します：\n1. usage は上流由来か、キャッシュ/推論トークンを含むか；\n2. リトライの二重課金や返金の冪等性失敗がないか；\n3. 価格バージョンが有効時刻で切り替わったか；\n4. チャネル・モデル・日付でプロバイダー請求と照合し、差分の口径を特定。',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제25장', title: '장애 대응 가이드',
+        hint: '무작정 재시작하지 마세요. 증상을 누르면 확인 순서와 흔한 원인이 나옵니다.',
+        sym401: '401 / 403', sym429: '429 속도 제한', symTimeout: '타임아웃 / SSE 끊김', sym5xx: '업스트림 5xx', symBilling: '과금 불일치',
+        diag401: '먼저 누구의 401인지 가릅니다:\n1. 클라이언트가 401 → 토큰 폐기·만료·접두사 확인;\n2. 업스트림 401을 그대로 전달 → 업스트림 키 유효성 확인, 게이트웨이는 502로 바꾸고 키를 비활성화해야 함.\n3. 403 → allowed_models, 그룹 권한, IP 허용 목록 확인.',
+        diag429: '어느 계층에서 막았는지 찾습니다:\n1. 클라이언트 토큰 RPM/TPM/쿼터;\n2. 게이트웨이 전역 또는 채널 제한;\n3. 업스트림 429 → 키가 쿨다운 중인지, 남은 키가 있는지.\nRetry-After와 로그의 reason을 보세요. 상태 코드만 보지 마세요.',
+        diagTimeout: '세 곳을 확인합니다:\n1. Nginx/게이트웨이 proxy_buffering 꺼짐, 타임아웃이 너무 짧지 않은지;\n2. 게이트웨이가 스트림 전체를 기다리는지;\n3. 업스트림이 느리거나 끊기는지(HTTP 200이어도 스트림 안에 오류 가능).\nrequest_id로 로그와 업스트림 요청을 맞춰 보고, 클라이언트가 끊을 때 업스트림을 취소하는지 확인하세요.',
+        diag5xx: '업스트림 5xx와 게이트웨이 자체 5xx를 나눕니다:\n1. 업스트림 5xx/타임아웃 → 폴백이 동작했는지, Base URL이 맞는지;\n2. 게이트웨이 5xx → Redis/DB 연결, panic 로그, 동시성 슬롯 누수;\n3. 재시도 횟수와 예산을 확인해 재시도 폭풍을 막으세요.',
+        diagBilling: '이 순서로 대사합니다:\n1. usage가 업스트림에서 왔는지, 캐시/추론 토큰을 포함하는지;\n2. 재시도 이중 과금이나 환불 멱등성 실패가 있는지;\n3. 가격 버전이 적용 시점에 바뀌었는지;\n4. 채널·모델·날짜별로 공급사 청구서와 맞춰 차이의 기준을 찾으세요.',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 25', title: 'Guía de diagnóstico de fallos',
+        hint: 'No reinicies a ciegas. Pulsa un síntoma para ver qué revisar primero y las causas raíz más comunes.',
+        sym401: '401 / 403', sym429: 'Límite 429', symTimeout: 'Timeout / corte SSE', sym5xx: '5xx upstream', symBilling: 'Cobro que no cuadra',
+        diag401: 'Primero separa de quién es el 401:\n1. Cliente recibe 401 → revisa revocación, caducidad y prefijo del token;\n2. 401 del upstream reenviado → revisa la clave upstream; el gateway debe devolver 502 y desactivar esa clave.\n3. 403 → revisa allowed_models, permisos de grupo y allowlist de IP.',
+        diag429: 'Identifica qué capa limitó:\n1. RPM/TPM/cuota del token cliente;\n2. Límite global o de canal del gateway;\n3. Upstream devolvió 429 → ¿la clave está enfriando, quedan claves?\nMira Retry-After y el reason en los logs; no mires solo el código de estado.',
+        diagTimeout: 'Revisa tres sitios:\n1. En Nginx/gateway, proxy_buffering off y timeouts razonables;\n2. Que el gateway no espere todo el stream antes de responder;\n3. Si el upstream va lento o corta (un HTTP 200 puede traer error dentro del stream).\nCruza request_id entre logs del gateway y la petición upstream; confirma que se cancela upstream al desconectar el cliente.',
+        diag5xx: 'Separa 5xx upstream de 5xx del gateway:\n1. Upstream 5xx/timeout → ¿se activó fallback, está bien la Base URL?;\n2. Gateway 5xx → conexión Redis/DB, logs de panic, slots de concurrencia filtrados;\n3. Revisa número y presupuesto de reintentos para evitar una tormenta.',
+        diagBilling: 'Concilia en este orden:\n1. ¿El usage viene del upstream e incluye tokens de caché/razonamiento?;\n2. ¿Se cobró dos veces un retry o falló la idempotencia del reembolso?;\n3. ¿Cambió la versión de precio en la hora efectiva?;\n4. Conciliación con la factura del proveedor por canal, modelo y fecha para hallar la diferencia.',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 25', title: 'Guia de diagnóstico de falhas',
+        hint: 'Não reinicie às cegas. Clique num sintoma para ver o que checar primeiro e as causas raiz mais comuns.',
+        sym401: '401 / 403', sym429: 'Limite 429', symTimeout: 'Timeout / corte SSE', sym5xx: '5xx upstream', symBilling: 'Cobrança que não fecha',
+        diag401: 'Primeiro separe de quem é o 401:\n1. Cliente recebe 401 → veja revogação, expiração e prefixo do token;\n2. 401 do upstream repassado → verifique a chave upstream; o gateway deve devolver 502 e desativar a chave.\n3. 403 → veja allowed_models, permissões de grupo e allowlist de IP.',
+        diag429: 'Descubra qual camada limitou:\n1. RPM/TPM/cota do token cliente;\n2. Limite global ou de canal do gateway;\n3. Upstream retornou 429 → a chave está resfriando, ainda há chaves?\nOlhe Retry-After e o reason nos logs; não fique só no código de status.',
+        diagTimeout: 'Verifique três pontos:\n1. Nginx/gateway com proxy_buffering off e timeouts razoáveis;\n2. O gateway não espera o stream inteiro para responder;\n3. Upstream lento ou cortando (HTTP 200 pode trazer erro dentro do stream).\nCruze request_id entre logs do gateway e requisição upstream; confirme cancelamento upstream ao desconectar o cliente.',
+        diag5xx: 'Separe 5xx do upstream de 5xx do gateway:\n1. Upstream 5xx/timeout → fallback disparou, Base URL correta?;\n2. Gateway 5xx → conexão Redis/DB, logs de panic, slots de concorrência vazando;\n3. Revise contagem e orçamento de retries para evitar tempestade.',
+        diagBilling: 'Concilie nesta ordem:\n1. O usage vem do upstream e inclui tokens de cache/raciocínio?;\n2. Houve cobrança dupla de retry ou falha de idempotência no reembolso?;\n3. A versão de preço mudou no horário efetivo?;\n4. Concilie com a fatura do provedor por canal, modelo e data para achar a diferença.',
+      },
+    };
+
+    const SYMPTOMS = [
+      { key: 'sym401', diag: 'diag401' },
+      { key: 'sym429', diag: 'diag429' },
+      { key: 'symTimeout', diag: 'diagTimeout' },
+      { key: 'sym5xx', diag: 'diag5xx' },
+      { key: 'symBilling', diag: 'diagBilling' },
+    ];
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+    let active = -1;
+
+    function render() {
+      $('symptoms').innerHTML = SYMPTOMS.map((item, index) =>
+        `<button type="button" class="btn${index === active ? ' primary' : ''}" data-index="${index}">${kit.esc(kit.t(item.key))}</button>`,
+      ).join('');
+      const box = $('diagnosis');
+      if (active >= 0) {
+        box.className = 'result warn';
+        box.textContent = kit.t(SYMPTOMS[active].diag);
+      } else {
+        box.className = 'result';
+        box.textContent = kit.t('hint');
+      }
+    }
+
+    $('symptoms').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-index]');
+      if (!btn) return;
+      active = Number(btn.dataset.index);
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

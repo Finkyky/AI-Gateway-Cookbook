@@ -61,11 +61,48 @@ async function main() {
     }
   }
 
+  const chapterLocales = [{ label: '简体中文', dir: '' }, ...LOCALES]
+  for (const locale of chapterLocales) {
+    const chaptersDir = locale.dir ? path.join(DOCS, locale.dir, 'chapters') : path.join(DOCS, 'chapters')
+    for (const chapter of zhChapters) {
+      const chapterPath = path.join(chaptersDir, chapter)
+      let body = ''
+      try {
+        body = await fs.readFile(chapterPath, 'utf8')
+      } catch {
+        continue
+      }
+      const frames = [...body.matchAll(/<DemoFrame\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1])
+      if (!frames.length) {
+        errors.push(`${locale.label} ${chapter} has no <DemoFrame> interactive demo`)
+        continue
+      }
+      for (const src of frames) {
+        const clean = src.split(/[?#]/)[0]
+        if (!clean.startsWith('/demos/')) continue
+        const demoFile = path.join(DOCS, 'public', clean.replace(/^\//, ''))
+        try {
+          await fs.access(demoFile)
+        } catch {
+          errors.push(`${locale.label} ${chapter} references missing demo: ${src}`)
+        }
+      }
+    }
+  }
+
+  const demoFiles = await sortedFiles(path.join(DOCS, 'public', 'demos'), (name) => name.endsWith('.html'))
   for (const demo of ['gateway-journey.html', 'protocol-adapter.html', 'key-pool.html']) {
     try {
       await fs.access(path.join(DOCS, 'public', 'demos', demo))
     } catch {
       errors.push(`Missing demo: docs/public/demos/${demo}`)
+    }
+  }
+  for (const helper of ['demo-i18n.js', 'demo-kit.js', 'demo-kit.css']) {
+    try {
+      await fs.access(path.join(DOCS, 'public', 'demos', helper))
+    } catch {
+      errors.push(`Missing demo helper: docs/public/demos/${helper}`)
     }
   }
 
@@ -75,7 +112,7 @@ async function main() {
     process.exit(1)
   }
 
-  console.log(`i18n check passed: ${zhChapters.length} Simplified Chinese chapters and ${LOCALES.length} translated editions (${LOCALES.map((l) => l.label).join(', ')}), appendices, PDFs, and 3 demos found.`)
+  console.log(`i18n check passed: ${zhChapters.length} Simplified Chinese chapters and ${LOCALES.length} translated editions (${LOCALES.map((l) => l.label).join(', ')}), appendices, PDFs, and ${demoFiles.length} interactive demos covering all chapters found.`)
 }
 
 main().catch((err) => {

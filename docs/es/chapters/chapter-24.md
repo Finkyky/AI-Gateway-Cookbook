@@ -9,6 +9,8 @@ El jefe pregunta cuánto se gastó en IA este mes. Abres el panel del proveedor 
 
 El gateway deja registro de cada llamada. Pero ver la factura es solo el paso uno: la conciliación asegura que las cuentas cuadran, la atribución dice quién gastó y routing, caché y eliminación de desperdicio ahorran de verdad.
 
+<DemoFrame src="/demos/cost-calculator.html" title="Demo interactiva · Capítulo 24" height="620px" />
+
 ## Calcula el coste de una petición
 
 - Coste por petición = tokens de entrada × precio + salida × precio + caché/herramientas.

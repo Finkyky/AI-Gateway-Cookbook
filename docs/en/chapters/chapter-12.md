@@ -10,6 +10,8 @@ The on-call engineer opens the logs and finds one line: `200 OK`, 42 seconds. Me
 
 That is what missing observability looks like. A gateway must answer three questions: **what is happening, why is it slow, and where is the money going.** Logs, metrics, and traces—you need all three.
 
+<DemoFrame src="/demos/observability.html" title="Interactive demo · Chapter 12" height="620px" />
+
 ## At minimum, record these
 
 Request volume, success rate, error classes (client, gateway, upstream, rate limit); token usage split by input/output/cache and grouped by model, tenant, channel; latency broken into TTFT, total duration, upstream time, gateway overhead; cost per request and cumulative; plus pool health—which keys are cooling and how often they fail.

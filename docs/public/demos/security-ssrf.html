@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SSRF 与日志脱敏检查</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 13 章</p>
+      <h1 data-i18n="title">SSRF 与日志脱敏检查</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="field">
+      <label for="urlInput" data-i18n="urlLabel">上游 / 回调 URL</label>
+      <input id="urlInput" type="text" value="https://api.openai.com/v1" />
+    </div>
+    <div class="controls">
+      <button type="button" class="chip" data-url="https://api.openai.com/v1">api.openai.com</button>
+      <button type="button" class="chip" data-url="http://127.0.0.1:8080/admin">127.0.0.1</button>
+      <button type="button" class="chip" data-url="http://169.254.169.254/latest/meta-data">169.254.169.254</button>
+      <button type="button" class="chip" data-url="http://10.0.0.5/secret">10.0.0.5</button>
+      <button type="button" class="chip" data-url="file:///etc/passwd">file://</button>
+      <button type="button" class="btn primary" id="checkBtn" data-i18n="check">检查 URL</button>
+    </div>
+    <p class="muted" data-i18n="hint">网关会请求上游 URL，但必须限制协议、解析并拦截内网 / 回环 / 链路本地地址。</p>
+    <div class="result" id="result"></div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="redact" checked /> <span data-i18n="redactLabel">日志脱敏（隐藏 Key）</span></label>
+    </div>
+    <pre class="code" id="logSample"></pre>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 13 章', title: 'SSRF 与日志脱敏检查',
+        urlLabel: '上游 / 回调 URL', check: '检查 URL',
+        hint: '网关会请求上游 URL，但必须限制协议、解析并拦截内网 / 回环 / 链路本地地址。',
+        allowed: '放行：公网地址，协议与目标合法。',
+        blockedScheme: '拦截：只允许 http/https，禁止 file:// 等协议。',
+        blockedLoopback: '拦截：回环地址（127.0.0.1 / localhost）不能访问。',
+        blockedLinkLocal: '拦截：链路本地 / 云元数据地址（169.254.0.0/16）。',
+        blockedPrivate: '拦截：私有网段地址不能从网关访问。',
+        redactLabel: '日志脱敏（隐藏 Key）',
+        logMasked: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-****abcd\nstatus=200 latency_ms=842',
+        logRaw: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-demo-1234567890abcdef\nstatus=200 latency_ms=842',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 13', title: 'SSRF and log redaction check',
+        urlLabel: 'Upstream / callback URL', check: 'Check URL',
+        hint: 'The gateway fetches upstream URLs, so it must restrict schemes and block private, loopback, and link-local targets.',
+        allowed: 'Allowed: public address, scheme and target are valid.',
+        blockedScheme: 'Blocked: only http/https allowed; file:// and friends are rejected.',
+        blockedLoopback: 'Blocked: loopback addresses (127.0.0.1 / localhost) are not allowed.',
+        blockedLinkLocal: 'Blocked: link-local / cloud metadata address (169.254.0.0/16).',
+        blockedPrivate: 'Blocked: private network ranges cannot be reached from the gateway.',
+        redactLabel: 'Redact logs (hide keys)',
+        logMasked: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-****abcd\nstatus=200 latency_ms=842',
+        logRaw: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-demo-1234567890abcdef\nstatus=200 latency_ms=842',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 13 章', title: 'SSRF 與日誌脫敏檢查',
+        urlLabel: '上游 / 回呼 URL', check: '檢查 URL',
+        hint: '閘道器會請求上游 URL，但必須限制協定、解析並攔截內網 / 迴圈 / 連結本地位址。',
+        allowed: '放行：公網位址，協定與目標合法。',
+        blockedScheme: '攔截：只允許 http/https，禁止 file:// 等協定。',
+        blockedLoopback: '攔截：迴圈位址（127.0.0.1 / localhost）不能存取。',
+        blockedLinkLocal: '攔截：連結本地 / 雲端中繼資料位址（169.254.0.0/16）。',
+        blockedPrivate: '攔截：私有網段位址不能從閘道器存取。',
+        redactLabel: '日誌脫敏（隱藏 Key）',
+        logMasked: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-****abcd\nstatus=200 latency_ms=842',
+        logRaw: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-demo-1234567890abcdef\nstatus=200 latency_ms=842',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 13 章', title: 'SSRF とログマスキングのチェック',
+        urlLabel: '上流 / コールバック URL', check: 'URL をチェック',
+        hint: 'ゲートウェイは上流 URL を取得するため、スキームを制限し、内部・ループバック・リンクローカルを遮断します。',
+        allowed: '許可：公開アドレスで、スキームと宛先が有効です。',
+        blockedScheme: '遮断：http/https のみ許可。file:// などは拒否します。',
+        blockedLoopback: '遮断：ループバック（127.0.0.1 / localhost）は不可。',
+        blockedLinkLocal: '遮断：リンクローカル / クラウドメタデータ（169.254.0.0/16）。',
+        blockedPrivate: '遮断：プライベートネットワーク宛てはゲートウェイから到達不可。',
+        redactLabel: 'ログをマスキング（キーを隠す）',
+        logMasked: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-****abcd\nstatus=200 latency_ms=842',
+        logRaw: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-demo-1234567890abcdef\nstatus=200 latency_ms=842',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제13장', title: 'SSRF와 로그 마스킹 점검',
+        urlLabel: '업스트림 / 콜백 URL', check: 'URL 검사',
+        hint: '게이트웨이는 업스트림 URL을 호출하므로 스킴을 제한하고 내부·루프백·링크 로컬 주소를 차단해야 합니다.',
+        allowed: '허용: 공인 주소이며 스킴과 대상이 유효합니다.',
+        blockedScheme: '차단: http/https만 허용, file:// 등은 거부합니다.',
+        blockedLoopback: '차단: 루프백 주소(127.0.0.1 / localhost)는 접근할 수 없습니다.',
+        blockedLinkLocal: '차단: 링크 로컬 / 클라우드 메타데이터 주소(169.254.0.0/16).',
+        blockedPrivate: '차단: 사설 대역 주소는 게이트웨이에서 접근할 수 없습니다.',
+        redactLabel: '로그 마스킹(키 숨기기)',
+        logMasked: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-****abcd\nstatus=200 latency_ms=842',
+        logRaw: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-demo-1234567890abcdef\nstatus=200 latency_ms=842',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 13', title: 'Comprobación de SSRF y redacción de logs',
+        urlLabel: 'URL upstream / callback', check: 'Comprobar URL',
+        hint: 'El gateway llama a URLs upstream, así que debe restringir esquemas y bloquear destinos privados, loopback y link-local.',
+        allowed: 'Permitida: dirección pública, esquema y destino válidos.',
+        blockedScheme: 'Bloqueada: solo http/https; file:// y similares se rechazan.',
+        blockedLoopback: 'Bloqueada: direcciones loopback (127.0.0.1 / localhost) no permitidas.',
+        blockedLinkLocal: 'Bloqueada: dirección link-local / metadatos cloud (169.254.0.0/16).',
+        blockedPrivate: 'Bloqueada: los rangos privados no son accesibles desde el gateway.',
+        redactLabel: 'Redactar logs (ocultar claves)',
+        logMasked: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-****abcd\nstatus=200 latency_ms=842',
+        logRaw: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-demo-1234567890abcdef\nstatus=200 latency_ms=842',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 13', title: 'Checagem de SSRF e redação de logs',
+        urlLabel: 'URL upstream / callback', check: 'Checar URL',
+        hint: 'O gateway busca URLs upstream, então precisa restringir esquemas e bloquear destinos privados, loopback e link-local.',
+        allowed: 'Permitida: endereço público, esquema e destino válidos.',
+        blockedScheme: 'Bloqueada: apenas http/https; file:// e afins são rejeitados.',
+        blockedLoopback: 'Bloqueada: endereços loopback (127.0.0.1 / localhost) não são permitidos.',
+        blockedLinkLocal: 'Bloqueada: endereço link-local / metadados de nuvem (169.254.0.0/16).',
+        blockedPrivate: 'Bloqueada: faixas privadas não podem ser acessadas pelo gateway.',
+        redactLabel: 'Redigir logs (ocultar chaves)',
+        logMasked: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-****abcd\nstatus=200 latency_ms=842',
+        logRaw: 'request_id=req_8f2c\nupstream=https://api.openai.com/v1\nAuthorization: Bearer sk-demo-1234567890abcdef\nstatus=200 latency_ms=842',
+      },
+    };
+
+    const state = { result: null, checked: false };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function classify(raw) {
+      let url;
+      try { url = new URL(raw.trim()); } catch (err) { return { ok: false, key: 'blockedScheme' }; }
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return { ok: false, key: 'blockedScheme' };
+      const host = url.hostname.toLowerCase();
+      if (host === 'localhost' || host === '::1' || host.endsWith('.localhost')) return { ok: false, key: 'blockedLoopback' };
+      if (/^127\./.test(host)) return { ok: false, key: 'blockedLoopback' };
+      if (/^169\.254\./.test(host)) return { ok: false, key: 'blockedLinkLocal' };
+      const parts = host.split('.').map(Number);
+      if (parts.length === 4 && parts.every((n) => Number.isInteger(n))) {
+        if (parts[0] === 10 || (parts[0] === 192 && parts[1] === 168) || (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31)) {
+          return { ok: false, key: 'blockedPrivate' };
+        }
+      }
+      return { ok: true, key: 'allowed' };
+    }
+
+    function render() {
+      const resultEl = $('result');
+      if (state.result) {
+        resultEl.className = 'result ' + (state.result.ok ? 'ok' : 'bad');
+        resultEl.textContent = kit.t(state.result.key);
+      } else {
+        resultEl.className = 'result';
+        resultEl.textContent = kit.t('hint');
+      }
+      $('logSample').textContent = kit.t($('redact').checked ? 'logMasked' : 'logRaw');
+    }
+
+    $('checkBtn').addEventListener('click', () => {
+      state.result = classify($('urlInput').value);
+      render();
+    });
+    document.querySelectorAll('button[data-url]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $('urlInput').value = btn.dataset.url;
+        state.result = classify(btn.dataset.url);
+        render();
+      });
+    });
+    $('redact').addEventListener('change', render);
+
+    kit.start();
+  </script>
+</body>
+</html>

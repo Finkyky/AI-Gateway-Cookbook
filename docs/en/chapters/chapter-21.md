@@ -17,6 +17,8 @@ Do not compare products yet. Turn requirements into a question list and make can
 - Team language stack and Kubernetes/ops skills?
 - MCP/Agent gateway, SSO/SCIM requirements?
 
+<DemoFrame src="/demos/selection-scorecard.html" title="Interactive demo · Chapter 21" height="620px" />
+
 ## The math for each path
 
 | Option | Upfront cost | Long-term cost | Risk |

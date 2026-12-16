@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>成本计算器</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 24 章</p>
+      <h1 data-i18n="title">成本计算器：单价、用量与缓存</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <p class="muted" data-i18n="hint">改改右边的用量、单价和缓存命中率，看看月成本怎么变。缓存按输入费用打五折估算。</p>
+    <div class="grid two">
+      <div>
+        <div class="field"><label for="requests" data-i18n="reqLabel">每月请求数</label><input id="requests" type="number" value="100000" min="0" step="1000" /></div>
+        <div class="field"><label for="inTok" data-i18n="inLabel">平均输入 tokens</label><input id="inTok" type="number" value="1500" min="0" step="100" /></div>
+        <div class="field"><label for="outTok" data-i18n="outLabel">平均输出 tokens</label><input id="outTok" type="number" value="400" min="0" step="50" /></div>
+        <div class="field"><label for="inPrice" data-i18n="inPriceLabel">输入单价（$/1M tokens）</label><input id="inPrice" type="number" value="2" min="0" step="0.1" /></div>
+        <div class="field"><label for="outPrice" data-i18n="outPriceLabel">输出单价（$/1M tokens）</label><input id="outPrice" type="number" value="8" min="0" step="0.1" /></div>
+        <div class="field">
+          <label for="cache"><span data-i18n="cacheLabel">缓存命中率</span>：<span id="cacheVal">30%</span></label>
+          <input id="cache" type="range" min="0" max="100" value="30" />
+        </div>
+      </div>
+      <div>
+        <div class="stat-row" style="grid-template-columns:1fr">
+          <div class="stat"><b id="monthly">$0.00</b><span data-i18n="monthlyLabel">每月总成本</span></div>
+          <div class="stat"><b id="perReq">$0.0000</b><span data-i18n="perReqLabel">单次请求成本</span></div>
+          <div class="stat"><b id="saved">$0.00</b><span data-i18n="savedLabel">每月缓存节省</span></div>
+        </div>
+        <div class="result" id="note" style="white-space:pre-line"></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 24 章', title: '成本计算器：单价、用量与缓存',
+        hint: '改改右边的用量、单价和缓存命中率，看看月成本怎么变。缓存按输入费用打五折估算。',
+        reqLabel: '每月请求数', inLabel: '平均输入 tokens', outLabel: '平均输出 tokens',
+        inPriceLabel: '输入单价（$/1M tokens）', outPriceLabel: '输出单价（$/1M tokens）',
+        cacheLabel: '缓存命中率',
+        monthlyLabel: '每月总成本', perReqLabel: '单次请求成本', savedLabel: '每月缓存节省',
+        note: '省钱三板斧：\n1. 路由：简单任务换小模型\n2. 缓存：重复问题不重复付费\n3. 控上下文：少塞无关历史',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 24', title: 'Cost calculator: price, volume, and cache',
+        hint: 'Change volume, prices, and cache hit rate on the left to see monthly cost move. Cache savings assume 50% off input cost.',
+        reqLabel: 'Requests per month', inLabel: 'Avg input tokens', outLabel: 'Avg output tokens',
+        inPriceLabel: 'Input price ($/1M tokens)', outPriceLabel: 'Output price ($/1M tokens)',
+        cacheLabel: 'Cache hit rate',
+        monthlyLabel: 'Monthly cost', perReqLabel: 'Cost per request', savedLabel: 'Monthly cache savings',
+        note: 'Three savings levers:\n1. Routing: smaller models for simple tasks\n2. Cache: repeated questions should not be paid twice\n3. Context: stop stuffing irrelevant history',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 24 章', title: '成本計算機：單價、用量與快取',
+        hint: '改改左邊的用量、單價與快取命中率，看看月成本怎麼變。快取以輸入費用打五折估算。',
+        reqLabel: '每月請求數', inLabel: '平均輸入 tokens', outLabel: '平均輸出 tokens',
+        inPriceLabel: '輸入單價（$/1M tokens）', outPriceLabel: '輸出單價（$/1M tokens）',
+        cacheLabel: '快取命中率',
+        monthlyLabel: '每月總成本', perReqLabel: '單次請求成本', savedLabel: '每月快取節省',
+        note: '省錢三板斧：\n1. 路由：簡單任務換小模型\n2. 快取：重複問題不重複付費\n3. 控上下文：少塞無關歷史',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 24 章', title: 'コスト計算機：単価、利用量、キャッシュ',
+        hint: '左の利用量・単価・キャッシュ命中率を変えると月額コストが変わります。キャッシュは入力費 50% オフで概算。',
+        reqLabel: '月間リクエスト数', inLabel: '平均入力トークン', outLabel: '平均出力トークン',
+        inPriceLabel: '入力単価（$/1M tokens）', outPriceLabel: '出力単価（$/1M tokens）',
+        cacheLabel: 'キャッシュ命中率',
+        monthlyLabel: '月額総コスト', perReqLabel: '1 リクエストあたり', savedLabel: '月間キャッシュ節約',
+        note: '節約の 3 本柱：\n1. ルーティング：単純タスクは小型モデル\n2. キャッシュ：繰り返しは二度払わない\n3. コンテキスト：無関係な履歴を詰め込まない',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제24장', title: '비용 계산기: 단가, 사용량, 캐시',
+        hint: '왼쪽의 사용량·단가·캐시 적중률을 바꾸면 월 비용이 달라집니다. 캐시는 입력 비용 50% 할인으로 추정합니다.',
+        reqLabel: '월 요청 수', inLabel: '평균 입력 토큰', outLabel: '평균 출력 토큰',
+        inPriceLabel: '입력 단가($/1M tokens)', outPriceLabel: '출력 단가($/1M tokens)',
+        cacheLabel: '캐시 적중률',
+        monthlyLabel: '월 총비용', perReqLabel: '요청당 비용', savedLabel: '월 캐시 절감액',
+        note: '절약 3가지:\n1. 라우팅: 단순 작업은 소형 모델\n2. 캐시: 반복 질문은 두 번 내지 않기\n3. 컨텍스트: 불필요한 이력 줄이기',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 24', title: 'Calculadora de costes: precio, volumen y caché',
+        hint: 'Cambia volumen, precios y tasa de acierto de caché a la izquierda para ver el coste mensual. El ahorro de caché estima 50% de descuento en entrada.',
+        reqLabel: 'Peticiones al mes', inLabel: 'Tokens de entrada promedio', outLabel: 'Tokens de salida promedio',
+        inPriceLabel: 'Precio de entrada ($/1M tokens)', outPriceLabel: 'Precio de salida ($/1M tokens)',
+        cacheLabel: 'Tasa de acierto de caché',
+        monthlyLabel: 'Coste mensual', perReqLabel: 'Coste por petición', savedLabel: 'Ahorro mensual por caché',
+        note: 'Tres palancas de ahorro:\n1. Routing: modelos pequeños para tareas simples\n2. Caché: no pagar dos veces la misma pregunta\n3. Contexto: dejar de meter historial irrelevante',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 24', title: 'Calculadora de custos: preço, volume e cache',
+        hint: 'Altere volume, preços e taxa de acerto do cache à esquerda para ver o custo mensal. A economia de cache estima 50% de desconto na entrada.',
+        reqLabel: 'Requisições por mês', inLabel: 'Tokens de entrada médios', outLabel: 'Tokens de saída médios',
+        inPriceLabel: 'Preço de entrada ($/1M tokens)', outPriceLabel: 'Preço de saída ($/1M tokens)',
+        cacheLabel: 'Taxa de acerto do cache',
+        monthlyLabel: 'Custo mensal', perReqLabel: 'Custo por requisição', savedLabel: 'Economia mensal com cache',
+        note: 'Três alavancas de economia:\n1. Roteamento: modelos menores para tarefas simples\n2. Cache: não pagar duas vezes pela mesma pergunta\n3. Contexto: parar de enfiar histórico irrelevante',
+      },
+    };
+
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+    const num = (id) => Math.max(0, Number($(id).value) || 0);
+
+    function render() {
+      const requests = num('requests');
+      const inTok = num('inTok');
+      const outTok = num('outTok');
+      const inPrice = num('inPrice') / 1e6;
+      const outPrice = num('outPrice') / 1e6;
+      const hit = num('cache');
+      $('cacheVal').textContent = hit + '%';
+      const inputCost = inTok * inPrice;
+      const outputCost = outTok * outPrice;
+      const fullPerReq = inputCost + outputCost;
+      const effectivePerReq = inputCost * (1 - 0.5 * (hit / 100)) + outputCost;
+      const monthly = requests * effectivePerReq;
+      const saved = requests * inputCost * 0.5 * (hit / 100);
+      $('monthly').textContent = '$' + monthly.toFixed(2);
+      $('perReq').textContent = '$' + effectivePerReq.toFixed(4);
+      $('saved').textContent = '$' + saved.toFixed(2);
+      $('note').textContent = kit.t('note');
+    }
+
+    ['requests', 'inTok', 'outTok', 'inPrice', 'outPrice', 'cache'].forEach((id) => {
+      $(id).addEventListener('input', render);
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

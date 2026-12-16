@@ -9,6 +9,8 @@ description: 첫 배포에서 스트리밍이 “10초 기다렸다가 한꺼번
 
 AI 게이트웨이 배포는 업무 코드보다 프록시, 타임아웃, 업그레이드 같은 ‘운영 잔손질’에서 넘어지는 경우가 많다.
 
+<DemoFrame src="/demos/streaming-lab.html" title="인터랙티브 데모 · 제18장" height="620px" />
+
 ## 가장 간단한 Docker Compose
 
 gateway, postgres, redis 세 서비스. gateway는 고정 태그 이미지, `DATABASE_URL`, `REDIS_URL`, `SESSION_SECRET` 환경 변수, `depends_on`과 `restart: unless-stopped`. postgres는 `./data/pg`, redis는 `./data/redis`를 마운트. 운영에서는 `latest`를 피하고 볼륨을 영속화하며 비밀은 `.env`나 secret manager로.

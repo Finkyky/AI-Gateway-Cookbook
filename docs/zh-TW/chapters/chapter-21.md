@@ -17,6 +17,8 @@ description: 選型會上每個人都在推薦自己熟悉的東西。先寫清�
 - 團隊是什麼語言棧，有沒有 Kubernetes 和運維能力？
 - 需不需要 MCP/Agent 閘道器、SSO/SCIM？
 
+<DemoFrame src="/demos/selection-scorecard.html" title="互動示範 · 第 21 章" height="620px" />
+
 ## 三種路線的賬
 
 | 方案 | 前期成本 | 長期成本 | 風險 |

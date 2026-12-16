@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>限流、配额与窗口模拟</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 7 章</p>
+      <h1 data-i18n="title">RPM / TPM 限流模拟</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <button type="button" class="btn primary" id="sendOne" data-i18n="sendOne">发送 1 个请求</button>
+      <button type="button" class="btn" id="burst" data-i18n="burst">连续发 8 个</button>
+      <button type="button" class="btn" id="resetBtn" data-i18n="resetBtn">重置窗口</button>
+      <label class="check"><input type="checkbox" id="heavy" /> <span data-i18n="heavyLabel">长上下文（每次 600 tokens）</span></label>
+    </div>
+    <p class="muted" data-i18n="hint">限制：RPM = 5，TPM = 1500，窗口 60 秒。看看先撞到哪一个。</p>
+    <div class="stat-row">
+      <div class="stat"><b id="rpm">0/5</b><span data-i18n="rpmLabel">RPM 已用</span></div>
+      <div class="stat"><b id="tpm">0/1500</b><span data-i18n="tpmLabel">TPM 已用</span></div>
+      <div class="stat"><b id="okCount">0</b><span data-i18n="passLabel">通过</span></div>
+      <div class="stat"><b id="limitedCount">0</b><span data-i18n="limitedLabel">被限流</span></div>
+    </div>
+    <div class="meter" id="rpmMeter"><i></i></div>
+    <div class="meter" id="tpmMeter" style="margin-top:6px"><i></i></div>
+    <div class="log" id="log" style="margin-top:10px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 7 章', title: 'RPM / TPM 限流模拟',
+        sendOne: '发送 1 个请求', burst: '连续发 8 个', resetBtn: '重置窗口',
+        heavyLabel: '长上下文（每次 600 tokens）',
+        hint: '限制：RPM = 5，TPM = 1500，窗口 60 秒。看看先撞到哪一个。',
+        rpmLabel: 'RPM 已用', tpmLabel: 'TPM 已用', passLabel: '通过', limitedLabel: '被限流',
+        reasonRpm: '达到 RPM 上限 5', reasonTpm: '达到 TPM 上限 1500', limitRule: '返回 429 Too Many Requests + Retry-After',
+        logOk: '#{n} 200 · 已用 {tokens} tokens', logLimited: '#{n} 429 · {reason}',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 7', title: 'RPM / TPM rate-limit simulator',
+        sendOne: 'Send 1 request', burst: 'Send 8 in a row', resetBtn: 'Reset window',
+        heavyLabel: 'Long context (600 tokens each)',
+        hint: 'Limits: RPM = 5, TPM = 1500, 60-second window. See which one trips first.',
+        rpmLabel: 'RPM used', tpmLabel: 'TPM used', passLabel: 'Passed', limitedLabel: 'Limited',
+        reasonRpm: 'RPM limit 5 reached', reasonTpm: 'TPM limit 1500 reached', limitRule: 'Return 429 Too Many Requests + Retry-After',
+        logOk: '#{n} 200 · {tokens} tokens used', logLimited: '#{n} 429 · {reason}',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 7 章', title: 'RPM / TPM 限流模擬',
+        sendOne: '發送 1 個請求', burst: '連續發 8 個', resetBtn: '重設視窗',
+        heavyLabel: '長上下文（每次 600 tokens）',
+        hint: '限制：RPM = 5，TPM = 1500，視窗 60 秒。看看先撞到哪一個。',
+        rpmLabel: 'RPM 已用', tpmLabel: 'TPM 已用', passLabel: '通過', limitedLabel: '被限流',
+        reasonRpm: '達到 RPM 上限 5', reasonTpm: '達到 TPM 上限 1500', limitRule: '回傳 429 Too Many Requests + Retry-After',
+        logOk: '#{n} 200 · 已用 {tokens} tokens', logLimited: '#{n} 429 · {reason}',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 7 章', title: 'RPM / TPM レート制限シミュレーター',
+        sendOne: '1 リクエスト送信', burst: '8 回連続送信', resetBtn: 'ウィンドウをリセット',
+        heavyLabel: '長いコンテキスト（各 600 トークン）',
+        hint: '上限：RPM = 5、TPM = 1500、ウィンドウ 60 秒。どちらに先に当たるか見てみよう。',
+        rpmLabel: 'RPM 使用', tpmLabel: 'TPM 使用', passLabel: '通過', limitedLabel: '制限',
+        reasonRpm: 'RPM 上限 5 に到達', reasonTpm: 'TPM 上限 1500 に到達', limitRule: '429 Too Many Requests + Retry-After を返却',
+        logOk: '#{n} 200 · {tokens} トークン使用', logLimited: '#{n} 429 · {reason}',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제7장', title: 'RPM / TPM 속도 제한 시뮬레이터',
+        sendOne: '요청 1개 보내기', burst: '8개 연속 보내기', resetBtn: '윈도 초기화',
+        heavyLabel: '긴 컨텍스트(매번 600 토큰)',
+        hint: '제한: RPM = 5, TPM = 1500, 60초 윈도. 어느 쪽에 먼저 걸리는지 보세요.',
+        rpmLabel: 'RPM 사용', tpmLabel: 'TPM 사용', passLabel: '통과', limitedLabel: '제한됨',
+        reasonRpm: 'RPM 한도 5 도달', reasonTpm: 'TPM 한도 1500 도달', limitRule: '429 Too Many Requests + Retry-After 반환',
+        logOk: '#{n} 200 · {tokens} 토큰 사용', logLimited: '#{n} 429 · {reason}',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 7', title: 'Simulador de límites RPM / TPM',
+        sendOne: 'Enviar 1 petición', burst: 'Enviar 8 seguidas', resetBtn: 'Reiniciar ventana',
+        heavyLabel: 'Contexto largo (600 tokens cada una)',
+        hint: 'Límites: RPM = 5, TPM = 1500, ventana de 60 segundos. Mira cuál salta primero.',
+        rpmLabel: 'RPM usado', tpmLabel: 'TPM usado', passLabel: 'Pasaron', limitedLabel: 'Limitadas',
+        reasonRpm: 'Límite RPM 5 alcanzado', reasonTpm: 'Límite TPM 1500 alcanzado', limitRule: 'Devuelve 429 Too Many Requests + Retry-After',
+        logOk: '#{n} 200 · {tokens} tokens usados', logLimited: '#{n} 429 · {reason}',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 7', title: 'Simulador de limites RPM / TPM',
+        sendOne: 'Enviar 1 requisição', burst: 'Enviar 8 seguidas', resetBtn: 'Redefinir janela',
+        heavyLabel: 'Contexto longo (600 tokens cada)',
+        hint: 'Limites: RPM = 5, TPM = 1500, janela de 60 segundos. Veja qual dispara primeiro.',
+        rpmLabel: 'RPM usado', tpmLabel: 'TPM usado', passLabel: 'Passaram', limitedLabel: 'Limitadas',
+        reasonRpm: 'Limite RPM 5 atingido', reasonTpm: 'Limite TPM 1500 atingido', limitRule: 'Retorna 429 Too Many Requests + Retry-After',
+        logOk: '#{n} 200 · {tokens} tokens usados', logLimited: '#{n} 429 · {reason}',
+      },
+    };
+
+    const RPM_LIMIT = 5;
+    const TPM_LIMIT = 1500;
+    const state = { rpm: 0, tpm: 0, ok: 0, limited: 0, total: 0, logs: [] };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      $('rpm').textContent = `${state.rpm}/${RPM_LIMIT}`;
+      $('tpm').textContent = `${state.tpm}/${TPM_LIMIT}`;
+      $('okCount').textContent = state.ok;
+      $('limitedCount').textContent = state.limited;
+      const rpmPct = Math.min(100, Math.round((state.rpm / RPM_LIMIT) * 100));
+      const tpmPct = Math.min(100, Math.round((state.tpm / TPM_LIMIT) * 100));
+      const rpmMeter = $('rpmMeter');
+      const tpmMeter = $('tpmMeter');
+      rpmMeter.className = 'meter ' + (rpmPct >= 100 ? 'bad' : rpmPct >= 80 ? 'warn' : '');
+      tpmMeter.className = 'meter ' + (tpmPct >= 100 ? 'bad' : tpmPct >= 80 ? 'warn' : '');
+      rpmMeter.firstElementChild.style.width = rpmPct + '%';
+      tpmMeter.firstElementChild.style.width = tpmPct + '%';
+      $('log').innerHTML = state.logs.map((line) =>
+        `<div class="${line.includes('429') ? 'warn' : 'ok'}">${kit.esc(line)}</div>`,
+      ).join('') || '<span class="dim">—</span>';
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    function sendOne() {
+      state.total += 1;
+      const tokens = $('heavy').checked ? 600 : 200;
+      let reason = null;
+      if (state.rpm + 1 > RPM_LIMIT) reason = kit.t('reasonRpm');
+      else if (state.tpm + tokens > TPM_LIMIT) reason = kit.t('reasonTpm');
+      if (reason) {
+        state.limited += 1;
+        state.logs.push(kit.t('logLimited', { n: state.total, reason }));
+      } else {
+        state.rpm += 1;
+        state.tpm += tokens;
+        state.ok += 1;
+        state.logs.push(kit.t('logOk', { n: state.total, tokens }));
+      }
+      if (state.logs.length > 20) state.logs = state.logs.slice(-20);
+    }
+
+    $('sendOne').addEventListener('click', () => { sendOne(); render(); });
+    $('burst').addEventListener('click', () => { for (let i = 0; i < 8; i++) sendOne(); render(); });
+    $('resetBtn').addEventListener('click', () => {
+      state.rpm = 0; state.tpm = 0; state.ok = 0; state.limited = 0; state.total = 0; state.logs = [];
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

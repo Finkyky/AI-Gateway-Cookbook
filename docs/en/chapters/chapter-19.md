@@ -9,6 +9,8 @@ Unit tests pass, integration tests pass, staging looked fine. Twenty minutes aft
 
 Before launch, blow up every failure you can imagine. Gateways break in a handful of favorite places: protocol fields misaligned, billing off by a cent, broken streams, Redis down, the whole key pool gone.
 
+<DemoFrame src="/demos/test-matrix.html" title="Interactive demo · Chapter 19" height="620px" />
+
 ## Do not test only the happy path
 
 Unit tests target pure functions: SSE parsing, JSON translation, billing math, weighted selection. That is where edge cases live and where tests are easiest to write.

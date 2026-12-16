@@ -13,6 +13,8 @@ O gateway é igual. Tem duas camadas: o **plano de controle** decide como regras
 
 O plano de controle é a consola, o banco e o gerenciamento de configuração: canais, chaves, mapeamento de modelos, usuários, preços e regras. O plano de dados é a parte que atende tráfego: autenticação, limites, roteamento, repasse, streaming, reserva e logs. Separar permite que configurar seja lento e que o plano de dados escale horizontalmente quase sem estado. O estado fica no banco e no Redis, não na memória do processo.
 
+<DemoFrame src="/demos/architecture-map.html" title="Demo interativa · Capítulo 3" height="620px" />
+
 ## O caminho de uma requisição
 
 ```text

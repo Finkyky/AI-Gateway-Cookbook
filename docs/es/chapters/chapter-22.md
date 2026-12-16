@@ -7,6 +7,8 @@ description: "No admires lo bonito del diagrama. Mira cómo fluyen las peticione
 
 Las mismas piezas cambian según el negocio. Al leer un caso lleva tres preguntas: ¿cómo fluyen las peticiones?, ¿dónde vive el estado?, ¿cómo retrocede el fallo?
 
+<DemoFrame src="/demos/case-studies.html" title="Demo interactiva · Capítulo 22" height="620px" />
+
 ## 1. Entrada interna unificada
 
 Cada departamento llama a su modelo y nadie explica la factura. El gateway centraliza, conecta SSO/OIDC, asigna presupuesto, audita y enmascara datos sensibles. Los alias evitan memorizar nombres de proveedor. Importan presupuesto y permisos; mide coste por persona, uso, errores y TTFT.

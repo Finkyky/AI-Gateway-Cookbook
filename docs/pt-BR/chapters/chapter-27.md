@@ -9,6 +9,8 @@ Há alguns anos “gateway” soava como Nginx repassando HTTP. Hoje um gateway 
 
 Para onde vai? Sem hype, algumas linhas sólidas.
 
+<DemoFrame src="/demos/trend-radar.html" title="Demo interativa · Capítulo 27" height="620px" />
+
 ## De camada de repasse a plano de controle
 
 No início só entregava requisições ao modelo. O próximo passo é parecer o plano de controle de IA da empresa: qual requisição vai a qual modelo, quais ferramentas são permitidas, quanto orçamento resta por time e como parar um problema de conformidade na hora. O repasse é só uma capacidade base.

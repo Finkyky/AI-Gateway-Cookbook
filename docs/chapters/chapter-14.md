@@ -9,6 +9,8 @@ description: 模型原来只会说，现在还长出了手。谁来管它拿哪�
 
 能力一上来，风险也跟着上来。用户只是在聊天框里输入了一段话，背后模型可能调用了删除数据的工具；一个网页里藏了句恶意指令，模型可能乖乖把内部数据发到外部。以前网关只担心“模型说什么”，现在还得管“模型能碰什么”。
 
+<DemoFrame src="/demos/mcp-tools.html" title="互动演示 · 第 14 章" height="620px" />
+
 ## MCP 是干什么的
 
 MCP（Model Context Protocol）给模型客户端提供了一套统一方式，去连接工具服务器暴露的 tools、resources 和 prompts。传输上常见 stdio 和 HTTP 两种。

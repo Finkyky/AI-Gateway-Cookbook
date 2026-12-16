@@ -76,6 +76,8 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => console.log(`gateway listening on :${PORT}`))
 ```
 
+<DemoFrame src="/demos/minimal-gateway.html" title="Interactive demo · Chapter 16" height="620px" />
+
 ## Run it
 
 ```bash

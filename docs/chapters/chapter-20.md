@@ -11,6 +11,8 @@ description: 打开一个上万行的仓库，从哪儿看起？沿着调用链�
 
 下面挑几个有代表性的项目，说说去哪儿看。
 
+<DemoFrame src="/demos/source-map.html" title="互动演示 · 第 20 章" height="620px" />
+
 ## One API：极简样板
 
 Go 单二进制，前端嵌在里面，模块少而直：`router/`、`controller/`、`middleware/`、`model/`、`relay/`。核心就是渠道、令牌、分组倍率和失败重试。适合先看“一个小中转站最简单能长什么样”。注意它版本停在 v0.6.10，更多演进要看 New API。

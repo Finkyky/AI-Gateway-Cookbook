@@ -9,6 +9,8 @@ Localmente roda bem. No staging o texto não sai caractere a caractere: gira dez
 
 Implantar um gateway de IA costuma falhar mais em proxies, timeouts e atualizações do que no código de negócio.
 
+<DemoFrame src="/demos/streaming-lab.html" title="Demo interativa · Capítulo 18" height="620px" />
+
 ## Docker Compose mínimo
 
 Três serviços: gateway, postgres e redis. Gateway com imagem de tag fixa, `DATABASE_URL`, `REDIS_URL`, `SESSION_SECRET`, `depends_on` e `restart: unless-stopped`. Postgres monta `./data/pg`, redis `./data/redis`. Em produção evite `latest`, persista volumes e guarde segredos em `.env` ou gerenciador.

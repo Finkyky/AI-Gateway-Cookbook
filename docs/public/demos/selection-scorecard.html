@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>选型评分卡</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 21 章</p>
+      <h1 data-i18n="title">自建 / 买服务 / 改造现有网关：选型评分卡</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <p class="muted" data-i18n="hint">拖动左侧权重，看看哪种方案更适合你的团队。没有绝对答案，只有权重不同。</p>
+    <div class="grid two">
+      <div>
+        <div class="field"><label data-i18n="critControl">可控 / 可定制</label><input type="range" id="wControl" min="1" max="5" value="4" /><span class="kbd" id="vControl">4</span></div>
+        <div class="field"><label data-i18n="critCost">成本</label><input type="range" id="wCost" min="1" max="5" value="4" /><span class="kbd" id="vCost">4</span></div>
+        <div class="field"><label data-i18n="critOps">运维投入</label><input type="range" id="wOps" min="1" max="5" value="3" /><span class="kbd" id="vOps">3</span></div>
+        <div class="field"><label data-i18n="critCompliance">合规 / 数据不出域</label><input type="range" id="wCompliance" min="1" max="5" value="4" /><span class="kbd" id="vCompliance">4</span></div>
+      </div>
+      <div>
+        <div class="result" id="winner"></div>
+        <div id="scores" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 21 章', title: '自建 / 买服务 / 改造现有网关：选型评分卡',
+        hint: '拖动左侧权重，看看哪种方案更适合你的团队。没有绝对答案，只有权重不同。',
+        critControl: '可控 / 可定制', critCost: '成本', critOps: '运维投入', critCompliance: '合规 / 数据不出域',
+        candOss: '自建开源网关', candSaas: '托管 SaaS', candApi: '改造现有 API 网关',
+        winner: '当前权重下最合适：{name}（{score} 分）', unit: '分',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 21', title: 'Build / buy / extend: gateway selection scorecard',
+        hint: 'Drag the weights on the left to see which option fits your team best. There is no absolute answer—only different weights.',
+        critControl: 'Control / customization', critCost: 'Cost', critOps: 'Ops effort', critCompliance: 'Compliance / data residency',
+        candOss: 'Self-hosted OSS', candSaas: 'Managed SaaS', candApi: 'Extend existing API gateway',
+        winner: 'Best fit under these weights: {name} ({score})', unit: 'pts',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 21 章', title: '自建 / 買服務 / 改造現有閘道器：選型評分卡',
+        hint: '拖動左側權重，看看哪種方案更適合你的團隊。沒有絕對答案，只有權重不同。',
+        critControl: '可控 / 可自訂', critCost: '成本', critOps: '維運投入', critCompliance: '合規 / 資料不出域',
+        candOss: '自建開源閘道器', candSaas: '託管 SaaS', candApi: '改造現有 API 閘道器',
+        winner: '目前權重下最合適：{name}（{score} 分）', unit: '分',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 21 章', title: '自作 / 購入 / 既存拡張：選定スコアカード',
+        hint: '左の重みを動かして、どの選択肢がチームに合うか確認しましょう。絶対の答えはなく、重み次第です。',
+        critControl: '制御 / カスタマイズ', critCost: 'コスト', critOps: '運用負荷', critCompliance: 'コンプライアンス / データ所在',
+        candOss: 'OSS を自前運用', candSaas: 'マネージド SaaS', candApi: '既存 API ゲートウェイを拡張',
+        winner: 'この重みでの最適解：{name}（{score} 点）', unit: '点',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제21장', title: '자체 구축 / 구매 / 기존 확장: 선정 스코어카드',
+        hint: '왼쪽 가중치를 움직여 어떤 선택이 팀에 맞는지 보세요. 정답은 없고 가중치에 따라 달라집니다.',
+        critControl: '통제 / 커스터마이즈', critCost: '비용', critOps: '운영 부담', critCompliance: '컴플라이언스 / 데이터 위치',
+        candOss: '오픈소스 자체 구축', candSaas: '매니지드 SaaS', candApi: '기존 API 게이트웨이 확장',
+        winner: '이 가중치에서 최적: {name} ({score}점)', unit: '점',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 21', title: 'Construir / comprar / extender: scorecard de selección',
+        hint: 'Mueve los pesos de la izquierda para ver qué opción encaja mejor con tu equipo. No hay respuesta absoluta, solo pesos distintos.',
+        critControl: 'Control / personalización', critCost: 'Coste', critOps: 'Esfuerzo de operación', critCompliance: 'Cumplimiento / residencia de datos',
+        candOss: 'OSS autoalojado', candSaas: 'SaaS gestionado', candApi: 'Extender gateway API existente',
+        winner: 'Mejor opción con estos pesos: {name} ({score})', unit: 'pts',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 21', title: 'Construir / comprar / estender: scorecard de seleção',
+        hint: 'Arraste os pesos à esquerda para ver qual opção encaixa melhor no seu time. Não há resposta absoluta, só pesos diferentes.',
+        critControl: 'Controle / personalização', critCost: 'Custo', critOps: 'Esforço de operação', critCompliance: 'Conformidade / residência de dados',
+        candOss: 'OSS auto-hospedado', candSaas: 'SaaS gerenciado', candApi: 'Estender gateway API existente',
+        winner: 'Melhor escolha com estes pesos: {name} ({score})', unit: 'pts',
+      },
+    };
+
+    const CANDIDATES = [
+      { key: 'candOss', values: { control: 5, cost: 4, ops: 2, compliance: 5 } },
+      { key: 'candSaas', values: { control: 2, cost: 3, ops: 5, compliance: 3 } },
+      { key: 'candApi', values: { control: 3, cost: 4, ops: 4, compliance: 4 } },
+    ];
+    const CRITERIA = ['control', 'cost', 'ops', 'compliance'];
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const weights = {};
+      CRITERIA.forEach((name) => {
+        const input = $('w' + name.charAt(0).toUpperCase() + name.slice(1));
+        weights[name] = Number(input.value);
+      });
+      const weightSum = CRITERIA.reduce((sum, key) => sum + weights[key], 0);
+      const scored = CANDIDATES.map((cand) => {
+        const raw = CRITERIA.reduce((sum, key) => sum + weights[key] * cand.values[key], 0);
+        const score = Math.round((raw / (weightSum * 5)) * 100);
+        return { ...cand, score };
+      }).sort((a, b) => b.score - a.score);
+
+      $('winner').className = 'result ok';
+      $('winner').textContent = kit.t('winner', { name: kit.t(scored[0].key), score: scored[0].score });
+
+      $('scores').innerHTML = scored.map((cand) => `
+        <div class="card" style="margin-bottom:8px">
+          <div class="name">${kit.esc(kit.t(cand.key))} · ${cand.score} ${kit.esc(kit.t('unit'))}</div>
+          <div class="meter" style="margin-top:6px"><i style="width:${cand.score}%"></i></div>
+          <div class="meta">${kit.esc(CANDIDATES.find((c) => c.key === cand.key).values.control)}/5 ${kit.esc(kit.t('critControl'))} · ${cand.values.cost}/5 ${kit.esc(kit.t('critCost'))} · ${cand.values.ops}/5 ${kit.esc(kit.t('critOps'))} · ${cand.values.compliance}/5 ${kit.esc(kit.t('critCompliance'))}</div>
+        </div>`).join('');
+    }
+
+    ['wControl', 'wCost', 'wOps', 'wCompliance'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        $('v' + id.slice(1)).textContent = $(id).value;
+        render();
+      });
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

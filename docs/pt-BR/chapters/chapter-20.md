@@ -9,6 +9,8 @@ A primeira vez que você abre New API ou LiteLLM, milhares de arquivos assustam 
 
 Não leia do arquivo mais antigo. Rode, envie uma requisição e veja os logs. Siga da rota HTTP por middleware, controller e service até o adaptador upstream. Depois abra as tabelas: canais, chaves, tokens, logs. Por último force um 429 ou saldo insuficiente e observe o estado. Em quatro passos, metade fica familiar.
 
+<DemoFrame src="/demos/source-map.html" title="Demo interativa · Capítulo 20" height="620px" />
+
 ## One API: amostra mínima
 
 Go em binário único com frontend embutido; módulos pequenos: `router/`, `controller/`, `middleware/`, `model/`, `relay/`. Canal, token, multiplicadores e retry. As releases pararam na v0.6.10; para a evolução veja New API.

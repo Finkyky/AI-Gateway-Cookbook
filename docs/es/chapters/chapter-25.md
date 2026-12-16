@@ -9,6 +9,8 @@ A las tres de la madrugada suena la alerta. Muchos reinician primero, pero reini
 
 Hay un orden aburrido y fiable: toma el `request_id` y mira el log (quién, modelo, canal, estado). Mira en qué etapa se paró. Decide si es cliente, gateway, upstream o configuración. Reproduce con un curl mínimo y compara con un token o canal sano.
 
+<DemoFrame src="/demos/troubleshooter.html" title="Demo interactiva · Capítulo 25" height="620px" />
+
 ## 401 y 403: ¿de quién es la culpa?
 
 | Síntoma | Causa probable | Acción |

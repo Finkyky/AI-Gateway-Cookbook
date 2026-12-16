@@ -17,6 +17,8 @@ description: 選定会ではみんな自分が知っているものを勧める�
 - チームの言語スタックと Kubernetes/運用スキルは。
 - MCP/Agent ゲートウェイ、SSO/SCIM は必要か。
 
+<DemoFrame src="/demos/selection-scorecard.html" title="インタラクティブデモ · 第 21 章" height="620px" />
+
 ## 3 つの選択肢のコスト
 
 | 選択肢 | 初期コスト | 長期コスト | リスク |

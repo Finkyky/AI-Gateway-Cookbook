@@ -17,6 +17,8 @@ Un gateway de IA es muy atractivo: tiene todas las claves upstream, pasa cada pr
 | Proveedor upstream | Respuestas maliciosas o raras | Validación, fallback, moderación |
 | Cadena de suministro | Plugins maliciosos, dependencias vulnerables | Sandbox, auditoría de dependencias, mínimo privilegio |
 
+<DemoFrame src="/demos/security-ssrf.html" title="Demo interactiva · Capítulo 13" height="620px" />
+
 ## Las claves se cuidan como una tarjeta bancaria
 
 Cifra las claves en reposo; la clave maestra va en variables de entorno o KMS, nunca en la base ni en Git. La UI muestra prefijo o huella; nada de descarga en claro. Exportar exige aprobación y auditoría.

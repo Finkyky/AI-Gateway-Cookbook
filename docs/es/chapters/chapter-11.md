@@ -10,6 +10,8 @@ Todo negocio de IA recibe este ticket. Si las cuentas son borrosas, el usuario n
 
 El gateway está en la entrada y ve modelo, entrada, salida y canal, así que es la cabina de peaje natural. Lo importante no es cobrar, es calcular bien.
 
+<DemoFrame src="/demos/billing.html" title="Demo interactiva · Capítulo 11" height="620px" />
+
 ## Fija las unidades
 
 No guardes dinero en float: un error decimal tiene a soporte ocupado toda la tarde. Lo común es un `quota` entero interno y convertir a moneda al mostrar.

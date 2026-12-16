@@ -13,6 +13,8 @@ Um gateway centraliza as chaves e facilita isso, desde que autenticação, autor
 
 **Autenticação** é “quem é você”, **autorização** é “o que pode fazer” e **multi-inquilino** é “não pode ver os dados dos outros”.
 
+<DemoFrame src="/demos/auth-rbac.html" title="Demo interativa · Capítulo 6" height="620px" />
+
 ## A chave do cliente não é a chave upstream
 
 Para o usuário vai um token cliente (`sk-...`); as chaves reais ficam dentro do gateway. Nunca misture. Do token cliente: mostre o texto só na criação e guarde hash e prefixo; vincule a usuário, grupo, expiração, cota, modelos permitidos e IPs; permita desativar e rotacionar; verifique por prefixo e hash com cache curto no caminho quente.

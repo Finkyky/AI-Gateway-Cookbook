@@ -9,6 +9,8 @@ The code works locally. Deploy to staging and the frontend stops receiving chara
 
 Deploying an AI gateway often goes wrong not in business code but in the “minor ops details”: proxies, timeouts, upgrades.
 
+<DemoFrame src="/demos/streaming-lab.html" title="Interactive demo · Chapter 18" height="620px" />
+
 ## The simplest Docker Compose
 
 ```yaml

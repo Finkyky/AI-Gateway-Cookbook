@@ -7,6 +7,8 @@ description: "Não admire o diagrama bonito. Veja como as requisições fluem, o
 
 As mesmas peças mudam conforme o negócio. Ao ler um caso, leve três perguntas: como as requisições fluem? Onde vive o estado? Como a falha recua?
 
+<DemoFrame src="/demos/case-studies.html" title="Demo interativa · Capítulo 22" height="620px" />
+
 ## 1. Entrada interna unificada
 
 Cada departamento chama seu modelo e ninguém explica a fatura. O gateway centraliza, conecta SSO/OIDC, define orçamento, audita e mascara dados sensíveis. Aliases evitam decorar nomes de provedor. Importam orçamento e permissões; meça custo por pessoa, uso, erros e TTFT.

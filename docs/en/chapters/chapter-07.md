@@ -11,6 +11,8 @@ If your only limit is “60 requests per minute”, that request passed with fly
 
 So an AI gateway has to watch several dimensions at once: requests per minute (RPM), requests per second (RPS), tokens per minute (TPM), in-flight concurrency, daily/monthly allowances, and a money cap (budget). It also needs per-channel and per-key limits so one upstream account cannot be hammered.
 
+<DemoFrame src="/demos/rate-limit.html" title="Interactive demo · Chapter 7" height="620px" />
+
 ## Algorithms: pick what fits
 
 Fixed window is simplest but can let twice the traffic through at the boundary. Sliding window is more accurate and uses more memory. Token bucket allows bursts with a controlled average rate. Leaky bucket drains at a constant rate and protects slow downstreams. A concurrency semaphore caps in-flight calls, which long streaming connections need most. A quota account deducts tokens or money cumulatively for plans and budgets.

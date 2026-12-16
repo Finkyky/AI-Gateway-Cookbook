@@ -11,6 +11,8 @@ El gateway mínimo del capítulo 16 va bien para ti. Un amigo lo prueba un día 
 
 Todas son normales. Un prototipo resuelve «reenviar»; un producto resuelve «compartir con seguridad, cobrar y no despertarte a las 3». No reescribas todo: completa módulos.
 
+<DemoFrame src="/demos/production-checklist.html" title="Demo interactiva · Capítulo 17" height="620px" />
+
 ## Usuarios y tokens
 
 Sustituye `CLIENT_KEY` por tokens en base de datos (capítulo 6): usuario, grupo, expiración, cuota, modelos permitidos, IP. Primero el bucle mínimo: crear usuario → crear token → llamar → registrar uso. Muestra el texto una vez y guarda hash; desactivar debe limpiar la caché.

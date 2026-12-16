@@ -9,6 +9,8 @@ description: 模型原來只會說，現在還長出了手。誰來管它拿哪�
 
 能力一上來，風險也跟著上來。使用者只是在聊天框裡輸入了一段話，背後模型可能呼叫了刪除資料的工具；一個網頁裡藏了句惡意指令，模型可能乖乖把內部資料發到外部。以前閘道器只擔心“模型說什麼”，現在還得管“模型能碰什麼”。
 
+<DemoFrame src="/demos/mcp-tools.html" title="互動示範 · 第 14 章" height="620px" />
+
 ## MCP 是幹什麼的
 
 MCP（Model Context Protocol）給模型客戶端提供了一套統一方式，去連線工具伺服器暴露的 tools、resources 和 prompts。傳輸上常見 stdio 和 HTTP 兩種。

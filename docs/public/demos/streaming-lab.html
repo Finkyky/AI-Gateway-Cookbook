@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>流式转发与代理缓冲</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 流式响应</p>
+      <h1 data-i18n="title">流式转发与代理缓冲</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="buffering" /> <span data-i18n="bufferingLabel">proxy_buffering 开启</span></label>
+      <label class="check"><input type="checkbox" id="shortTimeout" /> <span data-i18n="timeoutLabel">把超时设为 1 秒（模拟 proxy_read_timeout 太短）</span></label>
+      <button type="button" class="btn primary" id="sendBtn" data-i18n="send">发送流式请求</button>
+      <button type="button" class="btn" id="cancelBtn" data-i18n="cancel">客户端断开</button>
+    </div>
+    <p class="muted" data-i18n="hint">关闭代理缓冲，流式内容会逐块到达；开启缓冲则会等整段结束才一次性吐出。超时太短则会半路截断。</p>
+    <div class="stat-row">
+      <div class="stat"><b id="ttft">—</b><span data-i18n="ttftLabel">首字时间 TTFT</span></div>
+      <div class="stat"><b id="total">—</b><span data-i18n="totalLabel">总耗时</span></div>
+      <div class="stat"><b id="chunks">0</b><span data-i18n="chunksLabel">已送达块数</span></div>
+    </div>
+    <h2 data-i18n="outputLabel">客户端收到的内容</h2>
+    <div class="result" id="output" style="min-height:70px;font-weight:500"></div>
+    <div class="log" id="log" style="margin-top:10px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 15 / 18 章', title: '流式转发与代理缓冲',
+        bufferingLabel: 'proxy_buffering 开启', timeoutLabel: '把超时设为 1 秒（模拟 proxy_read_timeout 太短）',
+        send: '发送流式请求', cancel: '客户端断开',
+        hint: '关闭代理缓冲，流式内容会逐块到达；开启缓冲则会等整段结束才一次性吐出。超时太短则会半路截断。',
+        ttftLabel: '首字时间 TTFT', totalLabel: '总耗时', chunksLabel: '已送达块数', outputLabel: '客户端收到的内容',
+        logStart: '上游开始流式返回 12 个相关块，总耗时约 2 秒…',
+        logChunk: '收到第 {n} 块（上游累计 {ms}ms）',
+        logBuffered: '代理缓冲开启：客户端一直没收到数据，直到流结束才一次性收到 12 块',
+        logTimeout: '超时 1000ms：连接在上游完成前被截断，客户端收到不完整流',
+        logCancel: '客户端断开：已取消上游请求并释放并发槽位',
+        logDone: '流式转发完成：TTFT {ttft}ms，总耗时 {total}ms',
+        sample: 'AI 网关把鉴权、限流、路由、号池和计费串成一条流水线，然后用流式响应把模型输出尽快送回客户端。',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapters 15 & 18', title: 'Streaming passthrough and proxy buffering',
+        bufferingLabel: 'proxy_buffering ON', timeoutLabel: 'Set timeout to 1s (short proxy_read_timeout)',
+        send: 'Send streaming request', cancel: 'Client disconnects',
+        hint: 'With proxy buffering off, chunks arrive as they are produced; with it on, the whole stream is held and dumped at once. A short timeout cuts it midway.',
+        ttftLabel: 'Time to first token', totalLabel: 'Total time', chunksLabel: 'Chunks delivered', outputLabel: 'What the client receives',
+        logStart: 'Upstream starts streaming 12 chunks over about 2 seconds…',
+        logChunk: 'Chunk #{n} received (upstream at {ms}ms)',
+        logBuffered: 'Proxy buffering ON: client sees nothing until the stream ends, then all 12 chunks arrive at once',
+        logTimeout: 'Timeout at 1000ms: connection cut before upstream finishes; client gets a broken stream',
+        logCancel: 'Client disconnected: upstream request cancelled and concurrency slot released',
+        logDone: 'Stream finished: TTFT {ttft}ms, total {total}ms',
+        sample: 'An AI gateway pipes auth, rate limits, routing, key pools, and billing together, then streams model output back as early as possible.',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 15 / 18 章', title: '串流轉發與代理緩衝',
+        bufferingLabel: 'proxy_buffering 開啟', timeoutLabel: '把逾時設為 1 秒（模擬 proxy_read_timeout 太短）',
+        send: '發送串流請求', cancel: '用戶端中斷',
+        hint: '關閉代理緩衝，串流內容會逐塊抵達；開啟緩衝則會等整段結束才一次吐出。逾時太短則會中途截斷。',
+        ttftLabel: '首字時間 TTFT', totalLabel: '總耗時', chunksLabel: '已送達塊數', outputLabel: '用戶端收到的內容',
+        logStart: '上游開始串流回傳 12 個區塊，總耗時約 2 秒…',
+        logChunk: '收到第 {n} 塊（上游累計 {ms}ms）',
+        logBuffered: '代理緩衝開啟：用戶端一直沒收到資料，直到串流結束才一次收到 12 塊',
+        logTimeout: '逾時 1000ms：連線在上游完成前被截斷，用戶端收到不完整串流',
+        logCancel: '用戶端中斷：已取消上游請求並釋放並發槽位',
+        logDone: '串流轉發完成：TTFT {ttft}ms，總耗時 {total}ms',
+        sample: 'AI 閘道器把驗證、限流、路由、號池和計費串成一條流水線，再用串流回應把模型輸出盡快送回用戶端。',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 15 / 18 章', title: 'ストリーミング転送とプロキシバッファリング',
+        bufferingLabel: 'proxy_buffering 有効', timeoutLabel: 'タイムアウトを 1 秒に（proxy_read_timeout が短すぎる想定）',
+        send: 'ストリームリクエスト送信', cancel: 'クライアント切断',
+        hint: 'バッファリングを切るとチャンクは届いた順に到着。有効だと終了まで溜めて一気に返します。タイムアウトが短いと途中で切れます。',
+        ttftLabel: 'TTFT（初回トークン）', totalLabel: '合計時間', chunksLabel: '受信チャンク', outputLabel: 'クライアントが受け取る内容',
+        logStart: '上流が 12 チャンクを約 2 秒かけてストリーミング開始…',
+        logChunk: 'チャンク #{n} を受信（上流 {ms}ms 時点）',
+        logBuffered: 'プロキシバッファ有効：流れ終わるまで何も届かず、最後に 12 チャンクを一括受信',
+        logTimeout: '1000ms でタイムアウト：上流完了前に切断され、不完全なストリームになる',
+        logCancel: 'クライアント切断：上流リクエストをキャンセルし並列スロットを解放',
+        logDone: 'ストリーム完了：TTFT {ttft}ms、合計 {total}ms',
+        sample: 'AI ゲートウェイは認証、レート制限、ルーティング、キープール、課金を一つのパイプラインにまとめ、モデル出力をできるだけ早くストリームで返します。',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제15 / 18장', title: '스트리밍 전달과 프록시 버퍼링',
+        bufferingLabel: 'proxy_buffering 켜짐', timeoutLabel: '타임아웃을 1초로(proxy_read_timeout이 너무 짧음)',
+        send: '스트리밍 요청 보내기', cancel: '클라이언트 연결 끊기',
+        hint: '버퍼링을 끄면 청크가 도착하는 대로 전달되고, 켜면 끝까지 모았다가 한 번에 보냅니다. 타임아웃이 짧으면 중간에 끊깁니다.',
+        ttftLabel: '첫 토큰 시간 TTFT', totalLabel: '총 시간', chunksLabel: '전달된 청크', outputLabel: '클라이언트가 받은 내용',
+        logStart: '업스트림이 약 2초 동안 12개 청크를 스트리밍하기 시작…',
+        logChunk: '청크 #{n} 수신(업스트림 {ms}ms)',
+        logBuffered: '프록시 버퍼링 켜짐: 스트림이 끝날 때까지 아무것도 오지 않다가 12개 청크가 한꺼번에 도착',
+        logTimeout: '1000ms 타임아웃: 업스트림 완료 전에 연결이 끊겨 불완전한 스트림 수신',
+        logCancel: '클라이언트 연결 끊김: 업스트림 요청 취소 및 동시성 슬롯 해제',
+        logDone: '스트림 완료: TTFT {ttft}ms, 총 {total}ms',
+        sample: 'AI 게이트웨이는 인증, 속도 제한, 라우팅, 키 풀, 과금을 한 파이프라인으로 묶고 모델 출력을 최대한 빨리 스트림으로 돌려보냅니다.',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulos 15 y 18', title: 'Streaming y buffering del proxy',
+        bufferingLabel: 'proxy_buffering activado', timeoutLabel: 'Timeout a 1s (proxy_read_timeout demasiado corto)',
+        send: 'Enviar petición en streaming', cancel: 'El cliente se desconecta',
+        hint: 'Con buffering off los chunks llegan en cuanto se producen; con buffering on se retiene todo y sale de golpe. Un timeout corto corta a mitad.',
+        ttftLabel: 'Tiempo al primer token', totalLabel: 'Tiempo total', chunksLabel: 'Chunks entregados', outputLabel: 'Lo que recibe el cliente',
+        logStart: 'El upstream empieza a enviar 12 chunks en unos 2 segundos…',
+        logChunk: 'Chunk #{n} recibido (upstream en {ms}ms)',
+        logBuffered: 'Buffering ON: el cliente no ve nada hasta el final; entonces llegan los 12 chunks de golpe',
+        logTimeout: 'Timeout a 1000ms: conexión cortada antes de terminar; flujo incompleto',
+        logCancel: 'Cliente desconectado: se cancela el upstream y se libera el slot de concurrencia',
+        logDone: 'Stream completado: TTFT {ttft}ms, total {total}ms',
+        sample: 'Un gateway de IA encadena auth, límites, routing, pools y cobro, y devuelve la salida del modelo en streaming lo antes posible.',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulos 15 e 18', title: 'Streaming e buffering do proxy',
+        bufferingLabel: 'proxy_buffering ligado', timeoutLabel: 'Timeout para 1s (proxy_read_timeout curto demais)',
+        send: 'Enviar requisição em streaming', cancel: 'Cliente desconecta',
+        hint: 'Com buffering desligado os chunks chegam na hora; ligado, tudo fica retido e sai de uma vez. Timeout curto corta no meio.',
+        ttftLabel: 'Tempo até o primeiro token', totalLabel: 'Tempo total', chunksLabel: 'Chunks entregues', outputLabel: 'O que o cliente recebe',
+        logStart: 'O upstream começa a enviar 12 chunks em cerca de 2 segundos…',
+        logChunk: 'Chunk #{n} recebido (upstream em {ms}ms)',
+        logBuffered: 'Buffering ON: o cliente não vê nada até o fim; aí os 12 chunks chegam de uma vez',
+        logTimeout: 'Timeout em 1000ms: conexão cortada antes de terminar; stream incompleto',
+        logCancel: 'Cliente desconectou: upstream cancelado e slot de concorrência liberado',
+        logDone: 'Stream concluído: TTFT {ttft}ms, total {total}ms',
+        sample: 'Um gateway de IA encadeia auth, limites, roteamento, pools e cobrança, e devolve a saída do modelo em streaming o quanto antes.',
+      },
+    };
+
+    const CHUNKS = ['AI ', '网关', '把鉴权、', '限流、', '路由、', '号池', '和计费', '串成', '一条', '流水线，', '然后', '流式返回。'];
+    const state = { runId: 0, delivered: 0, timers: [] };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => renderStatic() });
+    const $ = (id) => document.getElementById(id);
+
+    function renderStatic() {
+      if (state.runId === 0) {
+        $('log').innerHTML = '<span class="dim">—</span>';
+      }
+    }
+
+    function setStats(ttft, total) {
+      $('ttft').textContent = ttft == null ? '—' : ttft + 'ms';
+      $('total').textContent = total == null ? '—' : total + 'ms';
+      $('chunks').textContent = state.delivered;
+    }
+
+    function addLog(text, tone) {
+      const div = document.createElement('div');
+      if (tone) div.className = tone;
+      div.textContent = text;
+      $('log').appendChild(div);
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+
+    function cancelRun(silent) {
+      state.runId += 1;
+      if (!silent) {
+        $('log').innerHTML = '';
+        addLog(kit.t('logCancel'), 'warn');
+      }
+      state.delivered = 0;
+      setStats(null, null);
+    }
+
+    $('sendBtn').addEventListener('click', async () => {
+      state.runId += 1;
+      const runId = state.runId;
+      const buffering = $('buffering').checked;
+      const shortTimeout = $('shortTimeout').checked;
+      const timeoutMs = 1000;
+      const chunkInterval = 170; // 12 chunks ≈ 2s
+      state.delivered = 0;
+      $('output').textContent = '';
+      $('output').className = 'result';
+      $('log').innerHTML = '';
+      addLog(kit.t('logStart'));
+      setStats(null, null);
+      const started = performance.now();
+      let ttft = null;
+      let held = '';
+      let cut = false;
+
+      for (let i = 0; i < CHUNKS.length; i++) {
+        await new Promise((resolve) => setTimeout(resolve, chunkInterval));
+        if (state.runId !== runId) return;
+        const elapsed = Math.round(performance.now() - started);
+        if (shortTimeout && elapsed >= timeoutMs) {
+          cut = true;
+          addLog(kit.t('logTimeout'), 'bad');
+          $('output').className = 'result bad';
+          if (!buffering) $('output').textContent = held || '…';
+          setStats(ttft, elapsed);
+          return;
+        }
+        held += CHUNKS[i];
+        if (!buffering) {
+          if (ttft == null) ttft = elapsed;
+          $('output').textContent = held;
+          state.delivered = i + 1;
+          setStats(ttft, elapsed);
+        }
+        addLog(kit.t('logChunk', { n: i + 1, ms: elapsed }), 'dim');
+      }
+      const totalMs = Math.round(performance.now() - started);
+      if (state.runId !== runId) return;
+      if (buffering) {
+        state.delivered = CHUNKS.length;
+        $('output').textContent = held;
+        ttft = totalMs;
+        addLog(kit.t('logBuffered'), 'warn');
+      } else {
+        state.delivered = CHUNKS.length;
+      }
+      $('output').className = 'result ' + (buffering ? 'warn' : 'ok');
+      setStats(ttft, totalMs);
+      addLog(kit.t('logDone', { ttft, total: totalMs }), 'ok');
+    });
+
+    $('cancelBtn').addEventListener('click', () => {
+      if (!$('output').textContent) return;
+      cancelRun(false);
+      $('output').className = 'result warn';
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

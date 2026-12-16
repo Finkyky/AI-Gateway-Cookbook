@@ -10,6 +10,8 @@ Todo negócio de IA recebe esse ticket. Se as contas são borradas, o usuário n
 
 O gateway fica na entrada e vê modelo, entrada, saída e canal, então é a praça de pedágio natural. O importante não é cobrar, é calcular certo.
 
+<DemoFrame src="/demos/billing.html" title="Demo interativa · Capítulo 11" height="620px" />
+
 ## Fixe as unidades
 
 Não guarde dinheiro em float: um erro decimal deixa o suporte ocupado a tarde toda. O comum é um `quota` inteiro interno e converter para moeda só na exibição.

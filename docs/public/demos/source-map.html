@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>源码导读：调用链地图</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 20 章</p>
+      <h1 data-i18n="title">源码导读：调用链地图</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls" id="projectSeg"></div>
+    <p class="muted" data-i18n="hint">选一个项目，沿着一次请求看它经过的关键模块；点击任意模块查看文件或组件名。</p>
+    <div class="cards" id="stages" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));"></div>
+    <div class="result" id="detail"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 20 章', title: '源码导读：调用链地图',
+        hint: '选一个项目，沿着一次请求看它经过的关键模块；点击任意模块查看文件或组件名。',
+        projectLabel: '项目', stage1: '入口 / 路由', stage2: '配置 / 鉴权', stage3: '选路 / 调度', stage4: '上游 / 池', stage5: '计费 / 日志',
+        detail: '{project} · {stage} → {module}', detailEmpty: '点击任意模块查看细节。',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 20', title: 'Source-reading map: follow one call chain',
+        hint: 'Pick a project, trace one request through its key modules, and click any stage to see the file or component.',
+        projectLabel: 'Project', stage1: 'Entry / router', stage2: 'Config / auth', stage3: 'Routing / scheduling', stage4: 'Upstream / pool', stage5: 'Billing / logs',
+        detail: '{project} · {stage} → {module}', detailEmpty: 'Click any stage to inspect it.',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 20 章', title: '原始碼導讀：呼叫鏈地圖',
+        hint: '選一個專案，沿著一次請求看它經過的關鍵模組；點擊任意模組查看檔案或元件名。',
+        projectLabel: '專案', stage1: '入口 / 路由', stage2: '設定 / 驗證', stage3: '選路 / 排程', stage4: '上游 / 池', stage5: '計費 / 日誌',
+        detail: '{project} · {stage} → {module}', detailEmpty: '點擊任意模組查看細節。',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 20 章', title: 'ソース読解：コールチェーンマップ',
+        hint: 'プロジェクトを選び、1 リクエストが通る主要モジュールをたどります。クリックでファイル名やコンポーネントを表示。',
+        projectLabel: 'プロジェクト', stage1: '入口 / ルーター', stage2: '設定 / 認証', stage3: 'ルーティング / 調度', stage4: '上流 / プール', stage5: '課金 / ログ',
+        detail: '{project} · {stage} → {module}', detailEmpty: 'モジュールをクリックして確認。',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제20장', title: '소스 읽기: 호출 체인 지도',
+        hint: '프로젝트를 고르고 요청 하나가 거치는 핵심 모듈을 따라갑니다. 클릭하면 파일이나 컴포넌트 이름이 보입니다.',
+        projectLabel: '프로젝트', stage1: '진입 / 라우터', stage2: '설정 / 인증', stage3: '라우팅 / 스케줄링', stage4: '업스트림 / 풀', stage5: '과금 / 로그',
+        detail: '{project} · {stage} → {module}', detailEmpty: '모듈을 클릭해 확인하세요.',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 20', title: 'Lectura de código: mapa de una cadena de llamada',
+        hint: 'Elige un proyecto, sigue una petición por sus módulos clave y pulsa una etapa para ver el archivo o componente.',
+        projectLabel: 'Proyecto', stage1: 'Entrada / router', stage2: 'Config / auth', stage3: 'Ruta / scheduling', stage4: 'Upstream / pool', stage5: 'Cobro / logs',
+        detail: '{project} · {stage} → {module}', detailEmpty: 'Pulsa una etapa para ver el detalle.',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 20', title: 'Leitura de código: mapa de uma cadeia de chamada',
+        hint: 'Escolha um projeto, siga uma requisição pelos módulos-chave e clique numa etapa para ver o arquivo ou componente.',
+        projectLabel: 'Projeto', stage1: 'Entrada / router', stage2: 'Config / auth', stage3: 'Rota / agendamento', stage4: 'Upstream / pool', stage5: 'Cobrança / logs',
+        detail: '{project} · {stage} → {module}', detailEmpty: 'Clique numa etapa para ver o detalhe.',
+      },
+    };
+
+    const PROJECTS = {
+      'New API': ['router/relay-router.go', 'middleware/distributor.go', 'service/channel_select.go', 'relay/channel/*', 'service/billing_session.go'],
+      'Sub2API': ['handler/gateway.go', 'service/auth.go', 'gateway/scheduler', 'ConcurrencyService', 'service/billing'],
+      'Rainway': ['Dashboard', 'AI Gateway API', 'Conf Agent → BFE', 'BFE / EPP', 'Log Reader → Kafka'],
+      'One API': ['router/relay-router.go', 'middleware/auth.go', 'controller/relay.go', 'model/channel.go', 'relay/relay-text.go'],
+      'LiteLLM': ['proxy_server.py', 'auth / virtual keys', 'router.py', 'provider adapters', 'spend tracking'],
+    };
+    const STAGE_KEYS = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5'];
+    const state = { project: 'New API', stage: -1 };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      $('projectSeg').innerHTML = Object.keys(PROJECTS).map((name) =>
+        `<button type="button" class="btn${state.project === name ? ' primary' : ''}" data-project="${kit.esc(name)}">${kit.esc(name)}</button>`,
+      ).join('');
+      const stages = PROJECTS[state.project];
+      $('stages').innerHTML = stages.map((module, index) =>
+        `<button type="button" class="card clickable${state.stage === index ? ' active' : ''}" data-stage="${index}">
+          <div class="name">${index + 1}. ${kit.esc(kit.t(STAGE_KEYS[index]))}</div>
+          <div class="meta">${kit.esc(module)}</div>
+        </button>`,
+      ).join('');
+      const detailEl = $('detail');
+      if (state.stage >= 0) {
+        detailEl.className = 'result ok';
+        detailEl.textContent = kit.t('detail', {
+          project: state.project,
+          stage: kit.t(STAGE_KEYS[state.stage]),
+          module: stages[state.stage],
+        });
+      } else {
+        detailEl.className = 'result';
+        detailEl.textContent = kit.t('detailEmpty');
+      }
+    }
+
+    $('projectSeg').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-project]');
+      if (!btn) return;
+      state.project = btn.dataset.project;
+      state.stage = -1;
+      render();
+    });
+    $('stages').addEventListener('click', (event) => {
+      const card = event.target.closest('button[data-stage]');
+      if (!card) return;
+      state.stage = Number(card.dataset.stage);
+      render();
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

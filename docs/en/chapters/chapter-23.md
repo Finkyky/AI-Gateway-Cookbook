@@ -7,6 +7,8 @@ description: Users do not care how brilliant your gateway architecture is—only
 
 For users, the console is only a few things: sign up, get a token, top up, check usage, and find help when something breaks. If those feel painful, strong tech will not retain anyone.
 
+<DemoFrame src="/demos/ops-console.html" title="Interactive demo · Chapter 23" height="620px" />
+
 ## From signup to login
 
 Email/username plus verification code or password is the baseline; third-party OAuth depends on audience—GitHub, Gitee, Feishu, WeChat. The admin console should support OIDC/OAuth and 2FA/Passkey. Login endpoints need rate limits, captcha/Turnstile, session expiry, and login audit—admin credential stuffing is not rare.

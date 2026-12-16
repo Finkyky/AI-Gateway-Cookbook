@@ -9,6 +9,8 @@ Un libro técnico que termina sin hablar de cumplimiento está incompleto.
 
 Un gateway potente ayuda a gestionar muchas API keys propias; también puede usarse para compartir cuentas, revender cuota y evadir controles del proveedor. La tecnología no elige lado, pero quien escribe y quien construye deben conocer la línea.
 
+<DemoFrame src="/demos/compliance-check.html" title="Demo interactiva · Capítulo 26" height="620px" />
+
 ## De dónde salen las credenciales
 
 Fuentes legítimas son pocas: API keys y suscripciones registradas y pagadas por ti o tu organización; reventa, agencia o acuerdo empresarial permitidos explícitamente; canales autorizados.

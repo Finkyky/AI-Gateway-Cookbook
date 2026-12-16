@@ -17,6 +17,8 @@ description: 선택 회의에서는 모두 자기에게 익숙한 것을 추천�
 - 팀 언어 스택과 Kubernetes/운영 역량은?
 - MCP/에이전트 게이트웨이, SSO/SCIM이 필요한가?
 
+<DemoFrame src="/demos/selection-scorecard.html" title="인터랙티브 데모 · 제21장" height="620px" />
+
 ## 세 갈래의 비용
 
 | 선택 | 초기 비용 | 장기 비용 | 위험 |

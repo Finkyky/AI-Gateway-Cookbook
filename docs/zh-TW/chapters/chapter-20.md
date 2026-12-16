@@ -11,6 +11,8 @@ description: 開啟一個上萬行的倉庫，從哪兒看起？沿著呼叫鏈�
 
 下面挑幾個有代表性的專案，說說去哪兒看。
 
+<DemoFrame src="/demos/source-map.html" title="互動示範 · 第 20 章" height="620px" />
+
 ## One API：極簡樣板
 
 Go 單二進位制，前端嵌在裡面，模組少而直：`router/`、`controller/`、`middleware/`、`model/`、`relay/`。核心就是渠道、令牌、分組倍率和失敗重試。適合先看“一個小中轉站最簡單能長什麼樣”。注意它版本停在 v0.6.10，更多演進要看 New API。

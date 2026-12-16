@@ -7,6 +7,8 @@ description: "O usuário não liga para sua arquitetura; liga para saldo, tokens
 
 Para o usuário, o console é só algumas coisas: cadastrar, obter token, recarregar, ver consumo e pedir ajuda. Se isso não flui, a melhor tecnologia não retém ninguém.
 
+<DemoFrame src="/demos/ops-console.html" title="Demo interativa · Capítulo 23" height="620px" />
+
 ## Do cadastro ao login
 
 Email/usuário com código ou senha. OAuth de terceiros conforme público: GitHub, Gitee, Feishu, WeChat. O console de admin deveria ter OIDC/OAuth e 2FA/Passkey. O login precisa de limite de tentativas, captcha/Turnstile, expiração de sessão e auditoria; credential stuffing em admin não é raro.

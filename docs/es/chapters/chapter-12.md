@@ -10,6 +10,8 @@ El de guardia abre los logs y encuentra una línea: `200 OK`, 42 segundos. Las m
 
 Eso es falta de observabilidad. Un gateway debe responder: **qué pasa ahora, por qué va lento y adónde va el dinero.** Hacen falta logs, métricas y trazas.
 
+<DemoFrame src="/demos/observability.html" title="Demo interactiva · Capítulo 12" height="620px" />
+
 ## Qué registrar como mínimo
 
 Peticiones, éxito, clases de error (cliente, gateway, upstream, límite); tokens por entrada/salida/caché y por modelo/tenant/canal; latencia separada en TTFT, total, upstream y gateway; coste por petición y acumulado; salud del pool (claves enfriando, tasa de fallo).

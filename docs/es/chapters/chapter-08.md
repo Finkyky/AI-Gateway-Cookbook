@@ -9,6 +9,8 @@ Supón que un modelo lo sirven tres proveedores: A es el más barato pero a vece
 
 El enrutamiento no es magia: buscar un destino barato, rápido y difícil de fallar para cada petición.
 
+<DemoFrame src="/demos/routing.html" title="Demo interactiva · Capítulo 8" height="620px" />
+
 ## Alinea los nombres
 
 El cliente dice `my-chat`, pero detrás puede ser un modelo de OpenAI o otro de Anthropic. Expón un alias estable y guarda el mapa por dentro. La ganancia es concreta: cambiar de proveedor, el modelo por defecto, hacer canary o fallback es editar una tabla.

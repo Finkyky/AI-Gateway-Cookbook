@@ -13,6 +13,8 @@ Gateways work the same way. They come in two layers: the **control plane** decid
 
 The control plane is the console, database, and config management: channels, keys, model mappings, users, pricing, routing rules. The data plane is the part that actually carries traffic: auth, rate limits, routing, forwarding, streaming, pre-consume, logging. Separating them pays off immediately: the control plane can be slow to change; the data plane must scale horizontally and stay as stateless as possible, with state in the database and Redis instead of process memory.
 
+<DemoFrame src="/demos/architecture-map.html" title="Interactive demo · Chapter 3" height="620px" />
+
 ## The path of one request
 
 ```text

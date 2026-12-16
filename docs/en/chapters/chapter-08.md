@@ -9,6 +9,8 @@ Say one model is served by three providers: A is cheapest but queues sometimes, 
 
 That is routing. Nothing mystical—it is finding each request a landing spot that is cheap, fast, and unlikely to fail.
 
+<DemoFrame src="/demos/routing.html" title="Interactive demo · Chapter 8" height="620px" />
+
 ## Align the names first
 
 The client says `my-chat`; behind it might be one OpenAI model or another Anthropic model. Expose a stable alias and keep a mapping table inside:

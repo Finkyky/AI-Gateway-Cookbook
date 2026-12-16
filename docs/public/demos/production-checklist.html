@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>从玩具到产品：上线准备清单</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 17 章</p>
+      <h1 data-i18n="title">从玩具到产品：上线准备清单</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <p class="muted" data-i18n="hint">把原型变成能给别人用的产品，看看这几块补上了多少。每勾一项，成熟度就往前走一步。</p>
+    <div class="stat-row">
+      <div class="stat"><b id="score">0 / 6</b><span data-i18n="scoreLabel">准备度</span></div>
+      <div class="stat"><b id="stage">MVP</b><span data-i18n="stageLabel">当前阶段</span></div>
+    </div>
+    <div class="meter" id="meter"><i></i></div>
+    <div class="cards" id="items" style="margin-top:12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
+    <div class="controls" style="margin-top:12px; margin-bottom:0">
+      <button type="button" class="btn" id="resetBtn" data-i18n="reset">重置</button>
+    </div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 17 章', title: '从玩具到产品：上线准备清单',
+        hint: '把原型变成能给别人用的产品，看看这几块补上了多少。每勾一项，成熟度就往前走一步。',
+        scoreLabel: '准备度', stageLabel: '当前阶段', reset: '重置',
+        stageMvp: 'MVP / 原型', stageBeta: '内部 Beta', stageProd: '可上线生产',
+        item1: '用户与令牌：哈希存储、过期、禁用、审计', item2: '号池与健康：状态机、冷却、自动恢复',
+        item3: '计费闭环：预扣、结算、退款、幂等', item4: '后台与热加载：操作可回滚、版本可追踪',
+        item5: '异步日志与告警：不拖慢主链路', item6: '多节点与 Redis：会话/配置/密钥共享',
+        itemHint: '点击卡片勾选 / 取消',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 17', title: 'From toy to product: launch readiness checklist',
+        hint: 'To turn a prototype into a product others can use, see how many of these blocks are in place. Each check moves maturity forward.',
+        scoreLabel: 'Readiness', stageLabel: 'Stage', reset: 'Reset',
+        stageMvp: 'MVP / prototype', stageBeta: 'Internal beta', stageProd: 'Production-ready',
+        item1: 'Users & tokens: hashed storage, expiry, revocation, audit', item2: 'Key pool & health: state machine, cooldown, recovery',
+        item3: 'Billing loop: pre-consume, settle, refund, idempotency', item4: 'Console & hot reload: rollback and config versioning',
+        item5: 'Async logs & alerts: without slowing the hot path', item6: 'Multi-node & Redis: shared sessions/config/encryption keys',
+        itemHint: 'Click a card to toggle it',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 17 章', title: '從玩具到產品：上線準備清單',
+        hint: '把原型變成能給別人用的產品，看看這幾塊補上了多少。每勾一項，成熟度就往前走一步。',
+        scoreLabel: '準備度', stageLabel: '目前階段', reset: '重設',
+        stageMvp: 'MVP / 原型', stageBeta: '內部 Beta', stageProd: '可上線生產',
+        item1: '使用者與權杖：雜湊儲存、過期、停用、稽核', item2: '號池與健康：狀態機、冷卻、自動恢復',
+        item3: '計費閉環：預扣、結算、退款、冪等', item4: '後台與熱載入：操作可回滾、版本可追蹤',
+        item5: '非同步日誌與告警：不拖慢主鏈路', item6: '多節點與 Redis：工作階段/設定/金鑰共享',
+        itemHint: '點擊卡片勾選 / 取消',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 17 章', title: 'おもちゃから製品へ：ローンチ準備チェックリスト',
+        hint: 'プロトタイプを他人が使える製品にするには、このブロックがどれだけ揃っているか確認します。チェックするほど成熟度が上がります。',
+        scoreLabel: '準備度', stageLabel: '現在の段階', reset: 'リセット',
+        stageMvp: 'MVP / プロトタイプ', stageBeta: '社内ベータ', stageProd: '本番リリース可能',
+        item1: 'ユーザーとトークン：ハッシュ保存、期限、無効化、監査', item2: 'キープールと健全性：状態遷移、クールダウン、自動復帰',
+        item3: '課金ループ：事前確保、精算、返金、冪等性', item4: '管理画面とホットリロード：ロールバックと版管理',
+        item5: '非同期ログとアラート：ホットパスを遅らせない', item6: 'マルチノードと Redis：セッション/設定/暗号鍵を共有',
+        itemHint: 'カードをクリックして切替',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제17장', title: '장난감에서 제품으로: 출시 준비 체크리스트',
+        hint: '프로토타입을 남이 쓸 수 있는 제품으로 만들려면 이 블록들이 얼마나 갖춰졌는지 보세요. 체크할수록 성숙도가 올라갑니다.',
+        scoreLabel: '준비도', stageLabel: '현재 단계', reset: '초기화',
+        stageMvp: 'MVP / 프로토타입', stageBeta: '내부 베타', stageProd: '프로덕션 준비 완료',
+        item1: '사용자·토큰: 해시 저장, 만료, 비활성화, 감사', item2: '키 풀·건강: 상태 머신, 쿨다운, 자동 복구',
+        item3: '과금 루프: 선차감, 정산, 환불, 멱등성', item4: '콘솔·핫 리로드: 롤백과 버전 추적',
+        item5: '비동기 로그·알림: 핫 패스를 늦추지 않음', item6: '멀티노드·Redis: 세션/설정/암호화 키 공유',
+        itemHint: '카드를 눌러 전환',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 17', title: 'De juguete a producto: checklist de lanzamiento',
+        hint: 'Para convertir un prototipo en un producto que otros puedan usar, mira cuántos bloques están listos. Cada check sube la madurez.',
+        scoreLabel: 'Preparación', stageLabel: 'Etapa', reset: 'Reiniciar',
+        stageMvp: 'MVP / prototipo', stageBeta: 'Beta interna', stageProd: 'Listo para producción',
+        item1: 'Usuarios y tokens: hash, caducidad, revocación, auditoría', item2: 'Pool de claves y salud: máquina de estados, enfriamiento, recuperación',
+        item3: 'Bucle de cobro: pre-consumo, liquidación, reembolso, idempotencia', item4: 'Consola y hot reload: rollback y versionado de config',
+        item5: 'Logs y alertas asíncronos: sin frenar el camino caliente', item6: 'Multinodo y Redis: sesiones/config/claves de cifrado compartidas',
+        itemHint: 'Pulsa una tarjeta para marcar o desmarcar',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 17', title: 'De brinquedo a produto: checklist de lançamento',
+        hint: 'Para transformar um protótipo em produto que outros possam usar, veja quantos blocos estão prontos. Cada check aumenta a maturidade.',
+        scoreLabel: 'Prontidão', stageLabel: 'Etapa', reset: 'Redefinir',
+        stageMvp: 'MVP / protótipo', stageBeta: 'Beta interno', stageProd: 'Pronto para produção',
+        item1: 'Usuários e tokens: hash, expiração, revogação, auditoria', item2: 'Pool de chaves e saúde: máquina de estados, resfriamento, recuperação',
+        item3: 'Ciclo de cobrança: pré-cobrança, liquidação, reembolso, idempotência', item4: 'Console e hot reload: rollback e versionamento de config',
+        item5: 'Logs e alertas assíncronos: sem atrasar o caminho quente', item6: 'Multinó e Redis: sessões/config/chaves de criptografia compartilhadas',
+        itemHint: 'Clique num cartão para marcar ou desmarcar',
+      },
+    };
+
+    const ITEM_KEYS = ['item1', 'item2', 'item3', 'item4', 'item5', 'item6'];
+    const checked = new Set();
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const count = checked.size;
+      $('score').textContent = `${count} / ${ITEM_KEYS.length}`;
+      $('score').nextElementSibling.textContent = kit.t('scoreLabel');
+      $('stage').textContent = kit.t(count <= 2 ? 'stageMvp' : count <= 4 ? 'stageBeta' : 'stageProd');
+      $('stage').nextElementSibling.textContent = kit.t('stageLabel');
+      const meter = $('meter');
+      meter.className = 'meter ' + (count <= 2 ? 'bad' : count <= 4 ? 'warn' : 'ok');
+      meter.firstElementChild.style.width = Math.round((count / ITEM_KEYS.length) * 100) + '%';
+      $('items').innerHTML = ITEM_KEYS.map((key) => {
+        const on = checked.has(key);
+        return `<button type="button" class="card clickable${on ? ' ok' : ''}" data-key="${key}" title="${kit.esc(kit.t('itemHint'))}">
+          <div class="name">${on ? '✓ ' : '○ '}${kit.esc(kit.t(key))}</div>
+        </button>`;
+      }).join('');
+    }
+
+    $('items').addEventListener('click', (event) => {
+      const card = event.target.closest('button[data-key]');
+      if (!card) return;
+      const key = card.dataset.key;
+      if (checked.has(key)) checked.delete(key);
+      else checked.add(key);
+      render();
+    });
+    $('resetBtn').addEventListener('click', () => { checked.clear(); render(); });
+
+    kit.start();
+  </script>
+</body>
+</html>

@@ -9,6 +9,8 @@ A technical book that stops here without touching compliance is incomplete.
 
 A capable gateway can help a company manage its own many API keys—or be used to share accounts, resell quota, and bypass provider risk controls. Technology does not pick sides for you, but both writers and product builders need to know where the line is.
 
+<DemoFrame src="/demos/compliance-check.html" title="Interactive demo · Chapter 26" height="620px" />
+
 ## First, where did your credentials come from?
 
 Legitimate sources are few: API keys and subscription accounts registered and paid for by you or your organization; resale, agency, or enterprise agreements explicitly permitted by the provider; authorized channels.

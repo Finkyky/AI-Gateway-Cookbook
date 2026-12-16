@@ -17,6 +17,8 @@ description: 选型会上每个人都在推荐自己熟悉的东西。先写清�
 - 团队是什么语言栈，有没有 Kubernetes 和运维能力？
 - 需不需要 MCP/Agent 网关、SSO/SCIM？
 
+<DemoFrame src="/demos/selection-scorecard.html" title="互动演示 · 第 21 章" height="620px" />
+
 ## 三种路线的账
 
 | 方案 | 前期成本 | 长期成本 | 风险 |

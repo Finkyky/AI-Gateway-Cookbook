@@ -24,6 +24,8 @@ Let's translate the ones you'll trip over first:
 | Affinity | Pinning a user or session to the same channel/key (sticky sessions) |
 | MCP | Model Context Protocol for letting models call external tools and data |
 
+<DemoFrame src="/demos/ecosystem-map.html" title="Interactive demo · Chapter 4" height="620px" />
+
 ## The projects fall into several camps
 
 People love putting LiteLLM, New API, and Cloudflare into one comparison table, then feel more confused afterward—because they are not the same kind of thing.

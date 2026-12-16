@@ -13,6 +13,8 @@ A gateway makes this manageable by pulling all the keys into one place—provide
 
 **Authentication** is “who are you”, **authorization** is “what may you do”, and **multi-tenancy** is “you cannot see anyone else's data.”
 
+<DemoFrame src="/demos/auth-rbac.html" title="Interactive demo · Chapter 6" height="620px" />
+
 ## The caller's key is not the upstream key
 
 The credential a gateway gives to users is a client token like `sk-...`; the real upstream keys stay hidden inside the gateway. Never mix them up. For client tokens:

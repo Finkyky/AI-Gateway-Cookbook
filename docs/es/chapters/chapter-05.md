@@ -12,6 +12,8 @@ Seguro ya tuviste esta conversación:
 
 Ese es el coste real de las diferencias de protocolo. El gateway las encierra en un solo lugar para que el código de negocio no cambie con cada proveedor.
 
+<DemoFrame src="/demos/protocol-adapter.html" title="Demo interactiva · Capítulo 5" height="620px" />
+
 ## Un traductor por proveedor
 
 El gateway define un formato unificado y escribe un adaptador por proveedor:

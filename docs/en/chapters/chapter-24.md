@@ -9,6 +9,8 @@ Your boss asks how much AI cost this month. You open a provider dashboard and se
 
 A gateway leaves a record of every call. But seeing the bill is only step one: reconciliation makes sure the math is right, attribution tells you who spent it, and routing, caching, and cleaning up waste are what actually save money.
 
+<DemoFrame src="/demos/cost-calculator.html" title="Interactive demo · Chapter 24" height="620px" />
+
 ## Learn to price one request first
 
 Three useful measures:

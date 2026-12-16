@@ -15,6 +15,8 @@ O cache existe para isso. Mas sob a palavra “cache” há três coisas bem dif
 | Cache semântico | Resposta para perguntas parecidas | Gateway + busca vetorial | Pula upstream no acerto |
 | Prompt cache upstream | Cálculo de prefixos de entrada | Provedor | Desconta a parte em cache |
 
+<DemoFrame src="/demos/cache.html" title="Demo interativa · Capítulo 10" height="620px" />
+
 ## Cache exato: defina “idêntica” com cuidado
 
 “Idêntica” não é óbvio: mesmo texto com system prompt, temperatura ou ferramentas diferentes pode gerar outra resposta. A chave deve incluir:

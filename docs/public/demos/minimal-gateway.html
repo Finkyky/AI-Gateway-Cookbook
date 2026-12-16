@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>最小网关：100 行代码跑通鉴权与流式</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 16 章</p>
+      <h1 data-i18n="title">最小网关请求模拟</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="grid three">
+      <div class="field">
+        <label for="path" data-i18n="pathLabel">请求路径</label>
+        <select id="path">
+          <option value="good">/v1/chat/completions</option>
+          <option value="bad">/v1/models</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="auth" data-i18n="authLabel">Authorization 头</label>
+        <select id="auth">
+          <option value="good">Bearer sk-gw-demo</option>
+          <option value="bad">Bearer sk-wrong</option>
+          <option value="missing" data-i18n="optMissing">（不带）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="streamLabel">响应方式</label>
+        <label class="check" style="padding-top:8px"><input type="checkbox" id="stream" checked /> <span>stream: true</span></label>
+      </div>
+    </div>
+    <div class="controls" style="margin-bottom:0">
+      <button type="button" class="btn primary" id="sendBtn" data-i18n="send">发送请求</button>
+    </div>
+    <p class="muted" data-i18n="hint" style="margin-top:10px">上游 Key 在网关内部替换；对客户端只认 sk-gw-demo，错误路径返回 404，鉴权失败返回 401。</p>
+  </section>
+
+  <section class="panel">
+    <div class="stat-row">
+      <div class="stat"><b id="status">—</b><span data-i18n="statusLabel">HTTP 状态</span></div>
+      <div class="stat"><b id="contentType">—</b><span>Content-Type</span></div>
+    </div>
+    <h2 data-i18n="bodyLabel">响应内容</h2>
+    <pre class="code" id="body">—</pre>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 16 章', title: '最小网关请求模拟',
+        pathLabel: '请求路径', authLabel: 'Authorization 头', optMissing: '（不带）', streamLabel: '响应方式', send: '发送请求',
+        hint: '上游 Key 在网关内部替换；对客户端只认 sk-gw-demo，错误路径返回 404，鉴权失败返回 401。',
+        statusLabel: 'HTTP 状态', bodyLabel: '响应内容',
+        res404: 'not found', res401: 'unauthorized', resJson: '{\n  "choices": [{"message": {"content": "AI gateway works!"}}]\n}',
+        streamChunk1: 'data: {"choices":[{"delta":{"content":"AI "}}]}\n\n',
+        streamChunk2: 'data: {"choices":[{"delta":{"content":"gateway "}}]}\n\n',
+        streamChunk3: 'data: {"choices":[{"delta":{"content":"works!"}}]}\n\n',
+        streamDone: 'data: [DONE]',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 16', title: 'Minimal gateway request simulator',
+        pathLabel: 'Request path', authLabel: 'Authorization header', optMissing: '(missing)', streamLabel: 'Response mode', send: 'Send request',
+        hint: 'The upstream key is swapped inside the gateway; clients only know sk-gw-demo. Wrong path returns 404, bad auth returns 401.',
+        statusLabel: 'HTTP status', bodyLabel: 'Response body',
+        res404: 'not found', res401: 'unauthorized', resJson: '{\n  "choices": [{"message": {"content": "AI gateway works!"}}]\n}',
+        streamChunk1: 'data: {"choices":[{"delta":{"content":"AI "}}]}\n\n',
+        streamChunk2: 'data: {"choices":[{"delta":{"content":"gateway "}}]}\n\n',
+        streamChunk3: 'data: {"choices":[{"delta":{"content":"works!"}}]}\n\n',
+        streamDone: 'data: [DONE]',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 16 章', title: '最小閘道器請求模擬',
+        pathLabel: '請求路徑', authLabel: 'Authorization 標頭', optMissing: '（不帶）', streamLabel: '回應方式', send: '發送請求',
+        hint: '上游 Key 在閘道器內部替換；對用戶端只認 sk-gw-demo，錯誤路徑回傳 404，驗證失敗回傳 401。',
+        statusLabel: 'HTTP 狀態', bodyLabel: '回應內容',
+        res404: 'not found', res401: 'unauthorized', resJson: '{\n  "choices": [{"message": {"content": "AI gateway works!"}}]\n}',
+        streamChunk1: 'data: {"choices":[{"delta":{"content":"AI "}}]}\n\n',
+        streamChunk2: 'data: {"choices":[{"delta":{"content":"gateway "}}]}\n\n',
+        streamChunk3: 'data: {"choices":[{"delta":{"content":"works!"}}]}\n\n',
+        streamDone: 'data: [DONE]',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 16 章', title: '最小ゲートウェイのリクエストシミュレーター',
+        pathLabel: 'リクエストパス', authLabel: 'Authorization ヘッダー', optMissing: '（なし）', streamLabel: '応答方式', send: 'リクエスト送信',
+        hint: '上流キーはゲートウェイ内で差し替え。クライアントは sk-gw-demo だけを知り、誤ったパスは 404、認証失敗は 401。',
+        statusLabel: 'HTTP ステータス', bodyLabel: '応答内容',
+        res404: 'not found', res401: 'unauthorized', resJson: '{\n  "choices": [{"message": {"content": "AI gateway works!"}}]\n}',
+        streamChunk1: 'data: {"choices":[{"delta":{"content":"AI "}}]}\n\n',
+        streamChunk2: 'data: {"choices":[{"delta":{"content":"gateway "}}]}\n\n',
+        streamChunk3: 'data: {"choices":[{"delta":{"content":"works!"}}]}\n\n',
+        streamDone: 'data: [DONE]',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제16장', title: '최소 게이트웨이 요청 시뮬레이터',
+        pathLabel: '요청 경로', authLabel: 'Authorization 헤더', optMissing: '(없음)', streamLabel: '응답 방식', send: '요청 보내기',
+        hint: '업스트림 키는 게이트웨이 내부에서 교체됩니다. 클라이언트는 sk-gw-demo만 알며, 잘못된 경로는 404, 인증 실패는 401입니다.',
+        statusLabel: 'HTTP 상태', bodyLabel: '응답 본문',
+        res404: 'not found', res401: 'unauthorized', resJson: '{\n  "choices": [{"message": {"content": "AI gateway works!"}}]\n}',
+        streamChunk1: 'data: {"choices":[{"delta":{"content":"AI "}}]}\n\n',
+        streamChunk2: 'data: {"choices":[{"delta":{"content":"gateway "}}]}\n\n',
+        streamChunk3: 'data: {"choices":[{"delta":{"content":"works!"}}]}\n\n',
+        streamDone: 'data: [DONE]',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 16', title: 'Simulador de peticiones al gateway mínimo',
+        pathLabel: 'Ruta de la petición', authLabel: 'Cabecera Authorization', optMissing: '(sin cabecera)', streamLabel: 'Modo de respuesta', send: 'Enviar petición',
+        hint: 'La clave upstream se sustituye dentro del gateway; el cliente solo conoce sk-gw-demo. Ruta incorrecta → 404, auth mala → 401.',
+        statusLabel: 'Estado HTTP', bodyLabel: 'Cuerpo de respuesta',
+        res404: 'not found', res401: 'unauthorized', resJson: '{\n  "choices": [{"message": {"content": "AI gateway works!"}}]\n}',
+        streamChunk1: 'data: {"choices":[{"delta":{"content":"AI "}}]}\n\n',
+        streamChunk2: 'data: {"choices":[{"delta":{"content":"gateway "}}]}\n\n',
+        streamChunk3: 'data: {"choices":[{"delta":{"content":"works!"}}]}\n\n',
+        streamDone: 'data: [DONE]',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 16', title: 'Simulador de requisições do gateway mínimo',
+        pathLabel: 'Caminho da requisição', authLabel: 'Cabeçalho Authorization', optMissing: '(ausente)', streamLabel: 'Modo de resposta', send: 'Enviar requisição',
+        hint: 'A chave upstream é trocada dentro do gateway; o cliente só conhece sk-gw-demo. Caminho errado → 404, auth ruim → 401.',
+        statusLabel: 'Status HTTP', bodyLabel: 'Corpo da resposta',
+        res404: 'not found', res401: 'unauthorized', resJson: '{\n  "choices": [{"message": {"content": "AI gateway works!"}}]\n}',
+        streamChunk1: 'data: {"choices":[{"delta":{"content":"AI "}}]}\n\n',
+        streamChunk2: 'data: {"choices":[{"delta":{"content":"gateway "}}]}\n\n',
+        streamChunk3: 'data: {"choices":[{"delta":{"content":"works!"}}]}\n\n',
+        streamDone: 'data: [DONE]',
+      },
+    };
+
+    const state = { runId: 0 };
+    const kit = demoKit.mount({ pack: PACK, onChange: () => {} });
+    const $ = (id) => document.getElementById(id);
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function setResponse(status, contentType, body) {
+      $('status').textContent = status;
+      $('contentType').textContent = contentType;
+      $('body').textContent = body;
+    }
+
+    $('sendBtn').addEventListener('click', async () => {
+      state.runId += 1;
+      const runId = state.runId;
+      if ($('path').value !== 'good') {
+        setResponse('404', 'text/plain', kit.t('res404'));
+        return;
+      }
+      if ($('auth').value !== 'good') {
+        setResponse('401', 'text/plain', kit.t('res401'));
+        return;
+      }
+      if (!$('stream').checked) {
+        setResponse('200', 'application/json', kit.t('resJson'));
+        return;
+      }
+      $('status').textContent = '200';
+      $('contentType').textContent = 'text/event-stream';
+      $('body').textContent = '';
+      for (const key of ['streamChunk1', 'streamChunk2', 'streamChunk3', 'streamDone']) {
+        await sleep(260);
+        if (state.runId !== runId) return;
+        $('body').textContent += kit.t(key) + '\n';
+      }
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

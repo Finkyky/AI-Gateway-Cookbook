@@ -24,6 +24,8 @@ description: 把黑話翻譯成人話，再看看市面上這些專案各自站�
 | Affinity / 親和 | 讓某個使用者或會話固定落在同一個渠道/Key 上，也叫粘性會話 |
 | MCP | 讓模型呼叫外部工具和資料的協議 |
 
+<DemoFrame src="/demos/ecosystem-map.html" title="互動示範 · 第 4 章" height="620px" />
+
 ## 市面上的專案，其實分幾派
 
 很多人拿一個表格把 LiteLLM、New API、Cloudflare 放在一起比，比完更迷糊，因為它們根本不是同一種東西。

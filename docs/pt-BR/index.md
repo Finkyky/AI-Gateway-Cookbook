@@ -27,7 +27,7 @@ features:
   - title: Demos interativas
     details: Visualizações em HTML/CSS/JS puro com cenários que você pode trocar.
   - title: Multilíngue
-    details: Mantido em conjunto em chinês, inglês, chinês tradicional, japonês, coreano, espanhol e português.
+    details: As sete edições são mantidas em paralelo e cada capítulo inclui uma demo interativa multilíngue.
   - title: Feito para GitHub
     details: Capítulos em Markdown; VitePress gera um site estático para GitHub Pages.
 ---

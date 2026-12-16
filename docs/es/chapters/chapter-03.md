@@ -13,6 +13,8 @@ El gateway funciona igual. Tiene dos capas: el **plano de control** decide cómo
 
 El plano de control es la consola, la base de datos y la gestión de configuración: canales, claves, mapeo de modelos, usuarios, precios y reglas. El plano de datos es lo que realmente carga tráfico: autenticación, límites, enrutamiento, reenvío, streaming, reserva y logs. Separarlos permite que configurar sea lento y que el plano de datos escale horizontalmente casi sin estado. El estado va a la base de datos y Redis, no a la memoria del proceso.
 
+<DemoFrame src="/demos/architecture-map.html" title="Demo interactiva · Capítulo 3" height="620px" />
+
 ## El camino de una petición
 
 ```text

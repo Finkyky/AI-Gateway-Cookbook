@@ -9,6 +9,8 @@ Suponha que um modelo é servido por três provedores: A é o mais barato mas à
 
 Roteamento não é mágica: é achar um destino barato, rápido e difícil de falhar para cada requisição.
 
+<DemoFrame src="/demos/routing.html" title="Demo interativa · Capítulo 8" height="620px" />
+
 ## Alinhe os nomes
 
 O cliente diz `my-chat`, mas por trás pode ser um modelo da OpenAI ou outro da Anthropic. Exponha um alias estável e guarde o mapa por dentro. O ganho é concreto: trocar de provedor, mudar o modelo padrão, fazer canary ou fallback é editar uma tabela.

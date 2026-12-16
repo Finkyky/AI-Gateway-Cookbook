@@ -9,6 +9,8 @@ Tests unitarios y de integración pasan; staging se recorrió. Veinte minutos de
 
 Antes de lanzar, explota tú los puntos que imagines. Un gateway falla en sitios conocidos: campos de protocolo desalineados, un céntimo de cobro, stream cortado, Redis caído, pool entero muerto.
 
+<DemoFrame src="/demos/test-matrix.html" title="Demo interactiva · Capítulo 19" height="620px" />
+
 ## No pruebes solo el camino feliz
 
 Unitarios para funciones puras: parsing SSE, conversión JSON, fórmulas de cobro, selección ponderada. Ahí viven los bordes y son fáciles de escribir.

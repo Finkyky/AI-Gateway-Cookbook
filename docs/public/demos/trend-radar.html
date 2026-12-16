@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>趋势雷达：什么会变成标配</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 27 章</p>
+      <h1 data-i18n="title">趋势雷达：什么会变成标配</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <p class="muted" data-i18n="hint">拖动年份，看看哪些能力会从差异化卖点变成人人都有的标配。绿色是标配，蓝色是还在拉开差距的方向。</p>
+    <div class="controls">
+      <span class="label" data-i18n="yearLabel">年份</span>
+      <input type="range" id="year" min="2024" max="2027" value="2026" step="1" style="max-width:260px" />
+      <span class="kbd" id="yearVal">2026</span>
+      <span class="chip ok" id="baseCount">0</span>
+      <span class="chip active" id="diffCount">0</span>
+    </div>
+    <div class="cards" id="items" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 27 章', title: '趋势雷达：什么会变成标配',
+        hint: '拖动年份，看看哪些能力会从差异化卖点变成人人都有的标配。绿色是标配，蓝色是还在拉开差距的方向。',
+        yearLabel: '年份', baselineLabel: '已变成标配', nextLabel: '仍在拉开差距',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 27', title: 'Trend radar: what becomes table stakes',
+        hint: 'Drag the year to see which capabilities turn from differentiators into table stakes. Green = baseline, blue = still differentiating.',
+        yearLabel: 'Year', baselineLabel: 'Now table stakes', nextLabel: 'Still differentiating',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 27 章', title: '趨勢雷達：什麼會變成標配',
+        hint: '拖動年份，看看哪些能力會從差異化賣點變成每個人都有的標配。綠色是標配，藍色是還在拉開差距的方向。',
+        yearLabel: '年份', baselineLabel: '已變成標配', nextLabel: '仍在拉開差距',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 27 章', title: 'トレンドレーダー：何が標準になるか',
+        hint: '年を動かして、差別化要素がどこから標準機能になるかを見ましょう。緑＝標準、青＝まだ差がつく領域。',
+        yearLabel: '年', baselineLabel: '標準になった', nextLabel: 'まだ差別化できる',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제27장', title: '트렌드 레이더: 무엇이 기본이 되는가',
+        hint: '연도를 움직여 차별화 기능이 언제 기본 기능이 되는지 보세요. 초록=기본, 파랑=아직 차별화 가능.',
+        yearLabel: '연도', baselineLabel: '이미 기본', nextLabel: '아직 차별화 가능',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 27', title: 'Radar de tendencias: qué se vuelve estándar',
+        hint: 'Mueve el año para ver qué capacidades pasan de diferencial a básico. Verde = básico, azul = aún diferencia.',
+        yearLabel: 'Año', baselineLabel: 'Ya es básico', nextLabel: 'Aún diferencia',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 27', title: 'Radar de tendências: o que vira padrão',
+        hint: 'Mova o ano para ver quais recursos deixam de ser diferencial e viram básicos. Verde = básico, azul = ainda diferencia.',
+        yearLabel: 'Ano', baselineLabel: 'Já é básico', nextLabel: 'Ainda diferencia',
+      },
+    };
+
+    const CAPABILITIES = [
+      { name: 'OpenAI-compatible API', year: 2024 },
+      { name: 'Multi-provider adapters', year: 2024 },
+      { name: 'Rate limits & budgets', year: 2025 },
+      { name: 'Exact cache + weighted routing', year: 2025 },
+      { name: 'Cost attribution & reconciliation', year: 2026 },
+      { name: 'MCP tool permissions', year: 2026 },
+      { name: 'Control/data plane split', year: 2026 },
+      { name: 'Agent identity & A2A governance', year: 2027 },
+      { name: 'Semantic / learned routing', year: 2027 },
+      { name: 'Edge + data residency gateway', year: 2027 },
+    ];
+    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const year = Number($('year').value);
+      $('yearVal').textContent = year;
+      const base = CAPABILITIES.filter((item) => item.year <= year);
+      const next = CAPABILITIES.filter((item) => item.year > year);
+      $('baseCount').textContent = `${base.length} · ${kit.t('baselineLabel')}`;
+      $('diffCount').textContent = `${next.length} · ${kit.t('nextLabel')}`;
+      $('items').innerHTML = [...base.map((item) => ({ ...item, baseline: true })), ...next.map((item) => ({ ...item, baseline: false }))]
+        .map((item) => `<div class="card ${item.baseline ? 'ok' : 'active'}">
+          <div class="name">${kit.esc(item.name)}</div>
+          <div class="meta">${kit.esc(item.baseline ? kit.t('baselineLabel') : kit.t('nextLabel'))} · ${item.year}</div>
+        </div>`).join('');
+    }
+
+    $('year').addEventListener('input', render);
+    kit.start();
+  </script>
+</body>
+</html>

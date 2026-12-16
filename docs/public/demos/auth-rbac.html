@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>令牌鉴权与权限检查</title>
+  <link rel="stylesheet" href="demo-kit.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 6 章</p>
+      <h1 data-i18n="title">令牌鉴权与权限检查</h1>
+    </div>
+    <div class="seg" id="langSeg"></div>
+  </header>
+
+  <section class="panel">
+    <div class="controls"><span class="kbd">POST /v1/chat/completions</span><span class="kbd">Authorization: Bearer sk-client-…</span></div>
+    <div class="grid two">
+      <div class="field">
+        <label for="tokenState" data-i18n="tokenLabel">令牌状态</label>
+        <select id="tokenState">
+          <option value="active" data-i18n="optActive">有效</option>
+          <option value="revoked" data-i18n="optRevoked">已吊销</option>
+          <option value="expired" data-i18n="optExpired">已过期</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="model" data-i18n="modelLabel">请求模型</label>
+        <select id="model">
+          <option value="mini">gpt-4.1-mini</option>
+          <option value="full">gpt-4.1</option>
+        </select>
+      </div>
+    </div>
+    <div class="controls" style="margin-bottom:0">
+      <label class="check"><input type="checkbox" id="modelAllowed" checked /> <span data-i18n="allowedLabel">模型在令牌允许列表内</span></label>
+      <label class="check"><input type="checkbox" id="ipAllowed" checked /> <span data-i18n="ipLabel">来源 IP 在白名单内</span></label>
+      <button type="button" class="btn primary" id="sendBtn" data-i18n="send">发送请求</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="stat-row">
+      <div class="stat"><b id="statusCode">—</b><span data-i18n="httpStatus">HTTP 状态</span></div>
+      <div class="stat"><b id="tenantShown">tenant-a</b><span data-i18n="tenantLabel">租户隔离维度</span></div>
+      <div class="stat"><b id="keyShown">upstream-***</b><span data-i18n="upstreamLabel">上游 Key</span></div>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="log" id="log" style="margin-top:10px"></div>
+  </section>
+
+  <script src="demo-i18n.js"></script>
+  <script src="demo-kit.js"></script>
+  <script>
+    const PACK = {
+      zh: {
+        eyebrow: '互动演示 · 第 6 章', title: '令牌鉴权与权限检查',
+        tokenLabel: '令牌状态', optActive: '有效', optRevoked: '已吊销', optExpired: '已过期',
+        modelLabel: '请求模型', allowedLabel: '模型在令牌允许列表内', ipLabel: '来源 IP 在白名单内',
+        send: '发送请求', httpStatus: 'HTTP 状态', tenantLabel: '租户隔离维度', upstreamLabel: '上游 Key',
+        res200: '200 OK：令牌有效，模型与 IP 均通过，转发到上游。',
+        res401Revoked: '401 Unauthorized：令牌已吊销；网关直接拒绝，不触碰上游。',
+        res401Expired: '401 Unauthorized：令牌已过期；应重新签发或刷新。',
+        res403Model: '403 Forbidden：令牌不允许调用该模型。',
+        res403Ip: '403 Forbidden：来源 IP 不在白名单内。',
+        logPass: '鉴权通过：tenant-a / token_7f2a / model={model} / ip={ip}',
+        logReject: '鉴权拒绝：{reason}；未转发上游，未扣额度',
+      },
+      en: {
+        eyebrow: 'Interactive demo · Chapter 6', title: 'Token auth and permission checks',
+        tokenLabel: 'Token state', optActive: 'Active', optRevoked: 'Revoked', optExpired: 'Expired',
+        modelLabel: 'Requested model', allowedLabel: 'Model is in the token allowlist', ipLabel: 'Source IP is allowlisted',
+        send: 'Send request', httpStatus: 'HTTP status', tenantLabel: 'Tenant isolation key', upstreamLabel: 'Upstream key',
+        res200: '200 OK: token is valid, model and IP are allowed; forwarding upstream.',
+        res401Revoked: '401 Unauthorized: token was revoked; rejected at the gateway without touching upstream.',
+        res401Expired: '401 Unauthorized: token has expired; issue or refresh it.',
+        res403Model: '403 Forbidden: this token may not call that model.',
+        res403Ip: '403 Forbidden: source IP is not in the allowlist.',
+        logPass: 'Auth passed: tenant-a / token_7f2a / model={model} / ip={ip}',
+        logReject: 'Auth rejected: {reason}; no upstream call, no quota consumed',
+      },
+      'zh-TW': {
+        eyebrow: '互動示範 · 第 6 章', title: '權杖驗證與權限檢查',
+        tokenLabel: '權杖狀態', optActive: '有效', optRevoked: '已撤銷', optExpired: '已過期',
+        modelLabel: '請求模型', allowedLabel: '模型在權杖允許清單內', ipLabel: '來源 IP 在白名單內',
+        send: '發送請求', httpStatus: 'HTTP 狀態', tenantLabel: '租戶隔離維度', upstreamLabel: '上游 Key',
+        res200: '200 OK：權杖有效，模型與 IP 皆通過，轉發到上游。',
+        res401Revoked: '401 Unauthorized：權杖已撤銷；閘道器直接拒絕，不觸碰上游。',
+        res401Expired: '401 Unauthorized：權杖已過期；應重新簽發或刷新。',
+        res403Model: '403 Forbidden：此權杖不允許呼叫該模型。',
+        res403Ip: '403 Forbidden：來源 IP 不在白名單內。',
+        logPass: '驗證通過：tenant-a / token_7f2a / model={model} / ip={ip}',
+        logReject: '驗證拒絕：{reason}；未轉發上游，未扣額度',
+      },
+      ja: {
+        eyebrow: 'インタラクティブデモ · 第 6 章', title: 'トークン認証と権限チェック',
+        tokenLabel: 'トークン状態', optActive: '有効', optRevoked: '失効済み', optExpired: '期限切れ',
+        modelLabel: 'リクエストモデル', allowedLabel: 'モデルはトークンの許可リスト内', ipLabel: '送信元 IP は許可リスト内',
+        send: 'リクエスト送信', httpStatus: 'HTTP ステータス', tenantLabel: 'テナント分離キー', upstreamLabel: '上流キー',
+        res200: '200 OK：トークン有効、モデルと IP も許可済み。上流へ転送します。',
+        res401Revoked: '401 Unauthorized：トークンは失効済み。ゲートウェイで拒否し上流へは行きません。',
+        res401Expired: '401 Unauthorized：トークン期限切れ。再発行または更新が必要です。',
+        res403Model: '403 Forbidden：このトークンはそのモデルを呼べません。',
+        res403Ip: '403 Forbidden：送信元 IP は許可リストにありません。',
+        logPass: '認証成功：tenant-a / token_7f2a / model={model} / ip={ip}',
+        logReject: '認証拒否：{reason}。上流呼び出しなし、クォータ消費なし',
+      },
+      ko: {
+        eyebrow: '인터랙티브 데모 · 제6장', title: '토큰 인증과 권한 검사',
+        tokenLabel: '토큰 상태', optActive: '유효', optRevoked: '폐기됨', optExpired: '만료됨',
+        modelLabel: '요청 모델', allowedLabel: '모델이 토큰 허용 목록에 있음', ipLabel: '출처 IP가 허용 목록에 있음',
+        send: '요청 보내기', httpStatus: 'HTTP 상태', tenantLabel: '테넌트 격리 키', upstreamLabel: '업스트림 키',
+        res200: '200 OK: 토큰 유효, 모델과 IP 모두 허용. 업스트림으로 전달합니다.',
+        res401Revoked: '401 Unauthorized: 폐기된 토큰입니다. 게이트웨이에서 거부하며 업스트림을 호출하지 않습니다.',
+        res401Expired: '401 Unauthorized: 토큰이 만료되었습니다. 재발급하거나 갱신해야 합니다.',
+        res403Model: '403 Forbidden: 이 토큰은 해당 모델을 호출할 수 없습니다.',
+        res403Ip: '403 Forbidden: 출처 IP가 허용 목록에 없습니다.',
+        logPass: '인증 통과: tenant-a / token_7f2a / model={model} / ip={ip}',
+        logReject: '인증 거부: {reason}; 업스트림 호출 없음, 할당량 차감 없음',
+      },
+      es: {
+        eyebrow: 'Demo interactiva · Capítulo 6', title: 'Auth de tokens y comprobación de permisos',
+        tokenLabel: 'Estado del token', optActive: 'Activo', optRevoked: 'Revocado', optExpired: 'Caducado',
+        modelLabel: 'Modelo solicitado', allowedLabel: 'El modelo está en la allowlist del token', ipLabel: 'La IP de origen está en la allowlist',
+        send: 'Enviar petición', httpStatus: 'Estado HTTP', tenantLabel: 'Clave de aislamiento', upstreamLabel: 'Clave upstream',
+        res200: '200 OK: token válido, modelo e IP permitidos; reenviando al upstream.',
+        res401Revoked: '401 Unauthorized: token revocado; rechazado en el gateway sin tocar upstream.',
+        res401Expired: '401 Unauthorized: token caducado; hay que emitir o renovar uno.',
+        res403Model: '403 Forbidden: este token no puede llamar a ese modelo.',
+        res403Ip: '403 Forbidden: la IP de origen no está en la allowlist.',
+        logPass: 'Auth OK: tenant-a / token_7f2a / model={model} / ip={ip}',
+        logReject: 'Auth rechazada: {reason}; sin llamada upstream y sin consumir cuota',
+      },
+      'pt-BR': {
+        eyebrow: 'Demo interativa · Capítulo 6', title: 'Auth de tokens e checagem de permissões',
+        tokenLabel: 'Estado do token', optActive: 'Ativo', optRevoked: 'Revogado', optExpired: 'Expirado',
+        modelLabel: 'Modelo solicitado', allowedLabel: 'O modelo está na allowlist do token', ipLabel: 'O IP de origem está na allowlist',
+        send: 'Enviar requisição', httpStatus: 'Status HTTP', tenantLabel: 'Chave de isolamento', upstreamLabel: 'Chave upstream',
+        res200: '200 OK: token válido, modelo e IP permitidos; repassando ao upstream.',
+        res401Revoked: '401 Unauthorized: token revogado; rejeitado no gateway sem tocar o upstream.',
+        res401Expired: '401 Unauthorized: token expirado; emitir ou renovar.',
+        res403Model: '403 Forbidden: este token não pode chamar esse modelo.',
+        res403Ip: '403 Forbidden: o IP de origem não está na allowlist.',
+        logPass: 'Auth ok: tenant-a / token_7f2a / model={model} / ip={ip}',
+        logReject: 'Auth recusada: {reason}; sem chamada upstream e sem consumir cota',
+      },
+    };
+
+    const kit = demoKit.mount({ pack: PACK, onChange: () => {} });
+    const $ = (id) => document.getElementById(id);
+    const logEl = $('log');
+    const resultEl = $('result');
+    const logs = [];
+
+    function setResult(status, text, tone) {
+      $('statusCode').textContent = status;
+      resultEl.className = 'result ' + tone;
+      resultEl.textContent = text;
+      logs.push({ text, tone });
+      logEl.innerHTML = logs.map((entry) => `<div class="${entry.tone}">${kit.esc(entry.text)}</div>`).join('');
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    $('sendBtn').addEventListener('click', () => {
+      const tokenState = $('tokenState').value;
+      const model = $('model').value;
+      const ip = $('ipAllowed').checked ? '203.0.113.9' : '10.0.0.7';
+      if (tokenState === 'revoked') {
+        const text = kit.t('res401Revoked');
+        setResult('401', text, 'bad');
+        logs.push({ text: kit.t('logReject', { reason: 'revoked' }), tone: 'dim' });
+      } else if (tokenState === 'expired') {
+        const text = kit.t('res401Expired');
+        setResult('401', text, 'bad');
+        logs.push({ text: kit.t('logReject', { reason: 'expired' }), tone: 'dim' });
+      } else if (!$('modelAllowed').checked) {
+        const text = kit.t('res403Model');
+        setResult('403', text, 'bad');
+        logs.push({ text: kit.t('logReject', { reason: 'model' }), tone: 'dim' });
+      } else if (!$('ipAllowed').checked) {
+        const text = kit.t('res403Ip');
+        setResult('403', text, 'bad');
+        logs.push({ text: kit.t('logReject', { reason: 'ip' }), tone: 'dim' });
+      } else {
+        const text = kit.t('res200');
+        setResult('200', text, 'ok');
+        logs.push({ text: kit.t('logPass', { model, ip }), tone: 'dim' });
+      }
+      logEl.innerHTML = logs.map((entry) => `<div class="${entry.tone}">${kit.esc(entry.text)}</div>`).join('');
+      logEl.scrollTop = logEl.scrollHeight;
+    });
+
+    kit.start();
+  </script>
+</body>
+</html>

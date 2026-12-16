@@ -9,6 +9,8 @@ Antes o modelo só “falava”. Agora “faz”: consulta bancos, envia e-mails
 
 Com a capacidade sobe o risco. Uma mensagem no chat pode levar o modelo a chamar uma ferramenta de exclusão; uma instrução escondida numa página pode vazar dados internos. O gateway precisa governar não só o que o modelo diz, mas o que ele pode tocar.
 
+<DemoFrame src="/demos/mcp-tools.html" title="Demo interativa · Capítulo 14" height="620px" />
+
 ## O que é MCP
 
 MCP (Model Context Protocol) é um protocolo comum para clientes de modelo se conectarem a servidores que expõem ferramentas, recursos e prompts. Os transportes usuais são stdio e HTTP.

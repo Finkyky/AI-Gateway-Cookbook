@@ -9,6 +9,8 @@ Models used to only “say” things. Now they “do” things: query databases,
 
 Capability brings risk. A user types something into a chat box and the model behind it calls a delete-data tool; a malicious line hidden in a web page and the model happily ships internal data outside. Gateways used to worry about what a model says; now they must govern what it can touch.
 
+<DemoFrame src="/demos/mcp-tools.html" title="Interactive demo · Chapter 14" height="620px" />
+
 ## What MCP is for
 
 MCP (Model Context Protocol) gives model clients a standard way to connect to tool servers exposing tools, resources, and prompts. Common transports are stdio and HTTP.

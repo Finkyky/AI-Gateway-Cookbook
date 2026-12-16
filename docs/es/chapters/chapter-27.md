@@ -9,6 +9,8 @@ Hace unos años «gateway» sonaba a Nginx reenviando HTTP. Hoy un gateway de IA
 
 ¿A dónde va? Sin hype, unas líneas sólidas.
 
+<DemoFrame src="/demos/trend-radar.html" title="Demo interactiva · Capítulo 27" height="620px" />
+
 ## De capa de reenvío a plano de control
 
 Al inicio solo entregaba peticiones al modelo. Lo siguiente es parecerse al plano de control de IA de la empresa: qué petición va a qué modelo, qué herramientas se permiten, cuánto presupuesto queda por equipo y cómo frenar un problema de cumplimiento al instante. El reenvío es solo una capacidad base.

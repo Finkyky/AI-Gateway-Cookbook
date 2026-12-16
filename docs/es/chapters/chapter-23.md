@@ -7,6 +7,8 @@ description: "Al usuario no le importa tu arquitectura; le importan saldo, token
 
 Para el usuario, la consola es solo unas cosas: registrarse, obtener token, recargar, ver consumo y pedir ayuda. Si eso no fluye, la mejor tecnología no retiene a nadie.
 
+<DemoFrame src="/demos/ops-console.html" title="Demo interactiva · Capítulo 23" height="620px" />
+
 ## De registro a login
 
 Email/usuario con código o contraseña. OAuth de terceros según público: GitHub, Gitee, Feishu, WeChat. La consola de admin debería tener OIDC/OAuth y 2FA/Passkey. El login necesita límite de intentos, captcha/Turnstile, expiración de sesión y auditoría; el credential stuffing en admin no es raro.

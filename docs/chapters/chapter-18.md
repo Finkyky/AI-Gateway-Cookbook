@@ -9,6 +9,8 @@ description: 第一次上线，流式响应变成了“等十秒一起出来”�
 
 部署 AI 网关，坑经常不在业务代码，而在代理、超时、升级这些“运维小事”上。
 
+<DemoFrame src="/demos/streaming-lab.html" title="互动演示 · 第 18 章" height="620px" />
+
 ## 最简单的 Docker Compose
 
 ```yaml

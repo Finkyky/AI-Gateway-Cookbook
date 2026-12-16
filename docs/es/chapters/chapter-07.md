@@ -11,6 +11,8 @@ Si tu único límite es «60 peticiones por minuto», esa petición pasó sin pr
 
 Por eso un gateway debe mirar varios ejes a la vez: RPM, RPS, TPM, concurrencia, cupo diario/mensual y tope de dinero (presupuesto). También límites por canal y por clave para no tumbar una cuenta upstream.
 
+<DemoFrame src="/demos/rate-limit.html" title="Demo interactiva · Capítulo 7" height="620px" />
+
 ## Algoritmos: elige lo que encaja
 
 La ventana fija es lo más simple, pero en el borde puede dejar pasar el doble. La ventana deslizante es más exacta y usa más memoria. El token bucket permite ráfagas con tasa media controlada. El leaky bucket protege downstreams lentos. El semáforo de concurrencia limita llamadas en vuelo, clave para streaming largo. La cuenta de cuota descuenta tokens o dinero acumulados.
