@@ -72,209 +72,171 @@ Classify errors: 401/403 disables a key, 429 cools it down, 5xx/timeouts degrade
 
 New API uses ability tables with priority tiers, weighted random, multi-key rotation, channel affinity, retries, and auto-disable. Sub2API feels more like an account scheduler: sticky sessions, per-user/account concurrency, 401 removed from scheduling, 403 treated as entitlement failure, 429 cooled. Rainway AI Gateway puts scheduling into EPP and control-plane config, supporting multi-cluster, multi-key weighted routing, model pricing/RMB quotas, and routing fallback.
 
-## Deep dive: HiRoute, from channel routing to stage-level model routing
+## HiRoute: When is a stronger model worth the cost?
 
-The previous sections answer one question: for a fixed model, which channel and key should serve this request, and how do we retreat when something fails? HiRoute pushes the question one level up: **inside one long-running task, does this stage deserve the expensive primary model at all?**
+A customer says you charged them twice. You ask an AI assistant for help:
 
-HiRoute is a local smart routing engine open-sourced by [higress-group/HiRoute](https://github.com/higress-group/HiRoute) (Apache-2.0, implemented in Rust). It sits between your agent (Codex, Claude Code, Qoder, Pi, OpenCode, and others) and model services, without changing how you work. It decides whether the current stage goes to the regular/economical model group or the primary group. The notes below connect its public guides with the actual source files: mechanism, boundaries, and details worth borrowing.
+1. “Put the charges for this order in a table, oldest first.”
+2. “The log shows two entries. Did we log one charge twice, or did we actually charge the customer twice?”
 
-### 1. A different question: classic routing vs stage-level model selection
+Your usual model can probably put the table together. The second question takes more work: you need to match payment transactions against retry logs. That's when a stronger reasoning model may be worth the extra cost.
 
-Classic gateway routing takes channel health, priority, weight, price, and latency, and outputs a channel/key. HiRoute takes a task timeline and outputs a model group for this stage.
+Channel routing picks a provider for a given model. [HiRoute](https://github.com/higress-group/HiRoute) can also pick the model for each step.
 
-Its canonical split is: **bulk research and organization go to an economical model; a few critical judgments go to the primary model.** In the public Astra × Qwen case, at the same acceptance standard, API-equivalent whole-task cost dropped from about $1.95–$1.99 to $0.15–$0.16 (roughly 90% lower; a single-case estimate, not a universal promise). In another long task, Qwen was assessed as not competent halfway through, and the system automatically handed context and implementation to Astra; it finished with 343 acceptance checks passing.
+For example, put your everyday models in the **regular group** and your stronger reasoning models in the **primary group**. HiRoute picks a group each time you send a message. If the agent reads logs and looks up payments during that turn, it usually sticks with that choice.
 
-The takeaway for gateway designers: **routing does not have to mean only "distribute one model across providers". It can also mean "map different stages of one task to models with different capability levels".** They are complementary, not substitutes. HiRoute chooses the model group; a traditional gateway can still handle channels, keys, limits, billing, and failover inside that group.
+### One row is missing
 
-### 2. Four routing modes, with different product semantics
+Suppose the assistant left a charge out of the table. Your next request is “Convert that table to CSV.” Even a perfect conversion leaves you one row short.
 
-The source models this as `MaterializedRouteV1` ([`crates/gateway/src/planning/types.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/types.rs)):
+Now try “I checked a new table against the payment records. Convert this one to CSV.” The old mistake no longer matters.
 
-| Mode | How it chooses | Best for |
+The task is just as easy either way. What changes is **whether you still depend on the last answer**. HiRoute can ask a routing model three questions in a single call:
+
+| Question | In this case | Demo label |
 |---|---|---|
-| Fixed model (`Fixed` / `Custom`) | Try configured candidates in order, skipping candidates lacking capabilities or temporarily unavailable | Predictable order, or the same model through different subscriptions/APIs |
-| Difficulty routing (`SmartSaving`) | A decision model or local heuristic rules judge task difficulty, then pick Regular or Primary | Lots of routine work plus a few complex judgments |
-| Custom branches (`Branches`) | First classify the task category (for example writing vs review), then pick Regular/Primary within it | Different task types need different model groups |
-| Free first (`FreeFirst`) | Try free candidates in a fixed order; stop at exhaustion or optionally fall back to primary | Use free quota first while keeping a fallback |
+| How likely is this task to be easy? | Converting to CSV is straightforward. | Simple probability |
+| How well did the last answer do? | It missed a charge, so it scores poorly. | Previous competence |
+| Does the mistake still matter? | Yes for the original table, no for the checked one. | Relevance |
 
-These modes only decide the group selection. Candidate order *inside* a group is a deterministic planner concern, described below.
+The routing model supplies the scores. HiRoute applies the rules. On the first turn, only difficulty matters. Later, if the last answer scored poorly and its mistake still matters, HiRoute picks the primary group even for an easy task. That's **low-score protection**.
 
-### 3. Three questions: split "difficulty" along the task timeline
+Switching models won't bring back the missing row. Give the new model the original payment records so it can check the table.
 
-Difficulty routing (and custom branches) can use a decision model. On every new user message, the decision model answers **three independent questions in one call**:
+### Try low-score protection in the demo
 
-1. **Previous: how did the last step go?** A competence score for the preceding actual execution stage, anchored by default at 0 / 0.5 / 1; it also feeds model-performance reports and trust suggestions.
-2. **Current: how hard is this step?** A simple probability describing how much reasoning and uncertainty the current user task requires—not the probability that a model answers correctly.
-3. **Next: will the last step's problem carry into the next step?** If the last stage scored below the competence floor and its problem still applies to the work ahead, low-score protection hands this turn to the primary model; if the problem no longer applies, protection is released.
+Select “HiRoute · Three questions” at the top of the chapter. Leave “Simple probability” and “Threshold” at `0.8`. Try the three presets. A score must be **below** `0.5` to count as low, but relevance only has to **reach** `0.5`.
 
-The first turn has no previous step, so only difficulty applies. The decision model **only answers**; thresholds, group choice, and execution stay in HiRoute, so routing can be retuned without rewriting prompts.
+| Preset | Previous competence | Relevance | Choice | Why |
+|---|---:|---:|---|---|
+| At the boundary | 0.500 | 0.500 | Regular group | The score meets the minimum. |
+| Trigger protection | 0.499 | 0.500 | Primary group | The score is low and the mistake matters. |
+| Release protection | 0.499 | 0.499 | Regular group | The mistake no longer matters. The task is easy. |
 
-The decision request receives bounded context: the complete current user content and allowed execution history (user content, accepted assistant text, ordered tool names, coarse outcomes). It excludes system/developer prompts, tool arguments, tool-result bodies, and execution-model credentials. A connection test sends synthetic input to check transport and required fields; it cannot prove judgment accuracy on your own tasks.
+Stay on the last preset and lower “Simple probability” from `0.800` to `0.799`. The primary group wins again, this time because the task falls short of the threshold for the regular group.
 
-### 4. The group-selection formula: boundaries matter
+Here, `0.8` estimates **how likely the task is to be easy**, not how likely a regular model is to get it right.
 
-The real group policy lives in [`crates/gateway/src/core_runtime/classification/group_policy.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs). Compressed into pseudocode:
+::: details What if a score is missing?
+
+- A missing score isn't a zero. HiRoute also ignores incomplete or expired scores and scores from a different task category, plan version or grading rubric.
+- A valid low score still triggers protection if relevance is unknown. Check “Relevance unknown” on the “Release protection” preset to see this.
+- With two groups, a missing or invalid simplicity estimate sends the task to the primary group. With one group there's no choice to make.
+- Trust sets only the threshold for the regular group: `Trial` 0.9, `Familiar` 0.8, `Trusted` 0.65, `Hands-off` 0.5. Even a manual threshold of `0` leaves protection in place. Trust doesn't change tool permissions or approvals.
+
+The routing model sees the current message and permitted history, including accepted answers, tool names and summaries of results. It doesn't see tool arguments or full results. If the charges appear only in the raw tool output, it may miss the omission.
+:::
+
+### Route locally without a model call
+
+The lab also lets you score the wording of a request using local rules:
+
+- “Organize this log.” Nothing matches. Score: `0`, regular group.
+- “Fix the concurrency issue in payment processing.” `concurrency` adds 2 points and `Fix` adds 1. That hits the cutoff of `3` for the primary group.
+
+You save a network call, but the rules only see text. “What is concurrency?” and “Investigate a concurrency bug in billing” share a keyword and may take very different amounts of work. The rules don't grade the last answer, so there's no low-score protection.
+
+::: details How do the local rules add up?
+
+| Clue in the request | Points |
+|---|---:|
+| Root cause analysis, concurrency, architecture design or similar | +2 |
+| Multiple files, multiple modules or the whole repository | +2 |
+| At least two numbered or bulleted requirements | +1 |
+| A request to implement, fix, debug or refactor | +1 |
+| A diff or stack trace | +1 |
+| 500–1,499 characters excluding whitespace | +1 |
+| 1,500 or more characters excluding whitespace | +2 |
+
+A match for a custom complexity phrase marks the task as complex immediately. “Continue” alone gives too little information, so the lab picks the primary group. In a live session, a tool call known to continue the same turn can keep the previous choice.
+
+The `3` points describe the current request. They have nothing to do with the score for the last answer.
+:::
+
+### Check capabilities before comparing prices
+
+Say the cheaper of two regular models only reads text. If the customer sends a screenshot, rule that model out before comparing prices. Check tool support, context length and streaming the same way.
+
+HiRoute can try the remaining models in the order you set, rank them by rating, or pick the cheapest one that meets a minimum rating. It sets the order up front. For example:
 
 ```text
-if the branch has only one group:
-    choose Regular (SingleGroup)
-if simple probability is missing/invalid:
-    choose Primary (DegreeUnavailable)
-base = simple probability >= threshold ? Regular(SimpleTask) : Primary(ComplexTask)
-
-if the previous score is fresh, complete, attributable, same category/revision/rubric,
-and score < competence floor:
-    if earlier problem relevance < 0.5:
-        release the historical constraint; return base   // Suppressed
-    if relevance is unavailable:
-        keep protection conservatively; return Primary   // RetainedUnavailable
-    return Primary (LowCompetence)
-return base
+Regular A → Regular B → Primary C
 ```
 
-The actual comparison in Rust is plain:
+If A times out before any answer reaches the user, HiRoute can try B. Only after exhausting the regular group does it try the primary group in the same branch. If the task called for the primary group from the start, it won't fall back to the regular group.
 
-```rust
-if probability < f64::from(judgment.degree.simple_threshold_millis) / 1000.0 {
-    outcome.decision.execution_group = ExecutionGroupV1::Primary;
-    outcome.decision.selection_reason = ModelGroupReasonV1::ComplexTask;
-} else {
-    outcome.decision.execution_group = ExecutionGroupV1::Regular;
-    outcome.decision.selection_reason = ModelGroupReasonV1::SimpleTask;
+**Once the user starts receiving the answer, don't switch models midstream.** Imagine A starts with “We charged you only” and B starts over with “We confirmed two charges.” The customer sees the two fragments stitched together.
+
+Record failed calls separately from poor answers. A timeout means there's no answer to grade, not that the model scored zero.
+
+::: details How do routing modes and ranking differ?
+
+The routing mode determines where to look for models:
+
+| Mode | How it works |
+|---|---|
+| Fixed / Custom | Follow the configured order without estimating difficulty. |
+| SmartSaving | Use a routing model or local rules to pick the regular or primary group. |
+| Custom branches | Pick a branch for the task, such as writing or review, then a group within it. |
+| FreeFirst | Try free models first, then stop or try the primary group as configured. |
+
+Ranking determines which model to try first within a group:
+
+- `Manual`: Follow the configured order.
+- `QualityFirst`: Rank rated models from highest to lowest. Break ties using cost, affinity and other factors.
+- `CheapestWithRatingGuard`: Set a reference rating and an allowed gap. With a reference of 90 and a gap of 5, a model rated 85 can compete on price. A model rated 84 or one with no rating can't.
+
+These are overall model ratings, not grades for the last answer. `ContextHold` can favor the last successful model to reuse context if it's still in the preferred group and meets the configuration, reasoning and capability requirements.
+:::
+
+### Did switching save money?
+
+Compare the **total cost of finishing the same job**. A price per million tokens leaves out the cost of classifying the task, reprocessing history after a switch and correcting mistakes.
+
+For the billing check, did you find every duplicate charge? Did you flag any legitimate ones? How much did it cost, and how long did it take? If you missed a charge, the job isn't done, however cheap each call was.
+
+For jobs that take only one or two calls, start with a single model as a baseline. If all you need is a backup provider during an outage, channel priority and fallback are enough.
+
+::: details What did HiRoute's experiments measure?
+
+- **Cost:** On one task with the same acceptance criteria, combining Astra and Qwen brought the estimated API-equivalent cost down from USD 1.95–1.99 to USD 0.15–0.16. One case can't predict your bill.
+- **Model reuse:** In a separate coding task, 35 of 40 requests kept the previous choice. Keeping a model can help reuse cached context. It doesn't mean there were 35 cache hits.
+- **Group selection:** On engineering examples reviewed after the fact, Jev 1.14 matched the intended routing policy 67.31% of the time with one question and 96.15% with three. This doesn't measure how often the code passed tests.
+
+For each request, log the task category, simplicity estimate, threshold, reason for the choice, model that actually answered and final cost. Keep past versions of the rules and model settings so you can explain why the same request took a different route later.
+:::
+
+### Local lab: Swap the original table for the checked one
+
+Run `node` at the repository root and paste this code. The task and the previous score stay the same. Only the relevance of the earlier mistake changes.
+
+```js
+const { decideGroup } = await import('./labs/model-routing/policy.mjs')
+const previous = { complete: true, sameScope: true, sameRevision: true, score: 0.2 }
+for (const [table, relevance] of [['Original table', 0.9], ['Checked table', 0.1]]) {
+  const result = decideGroup({ simpleProbability: 0.8, previous: { ...previous, relevance } })
+  console.log(table, result.group, result.reason)
 }
 ```
 
-Only after that does low-score protection run. It requires a fresh, complete, valid assessment bound to the preceding actual stage, with the same category, published plan revision, and rubric. Missing, partial, cross-category, or unattributable scores cannot trigger it.
-
-[`group_policy_tests.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) nails the boundaries:
-
-- Simple probability `0.8` with competence `0.5` → Regular; `0.799` → Primary; `0.8` with `0.499` → Primary low-score protection; missing probability → Primary.
-- With threshold `0`, probability `0` still selects Regular, but low-score protection applies independently.
-- Partial scores, other categories, changed revisions, or mismatched rubrics cannot trigger protection.
-- Every new user message re-decides; there is no "once upgraded, always primary" cursor. Single-group branches always choose Regular.
-- Earlier problem relevance `< 0.5` releases only the historical constraint; complex work remains Primary. Unavailable relevance retains protection.
-
-"Unrated is not zero; an old low score does not repeat; a previous Primary stage can trigger protection but never creates a third group." That is nearly the whole state machine.
-
-### 5. The pure-algorithm path: routing without any decision model
-
-HiRoute does not stop working when no decision model is connected. Difficulty routing can switch to **local heuristic rules**: no model call, no extra network latency, and no competence score.
-
-The implementation is `ComplexityV1::decide` in [`crates/gateway/src/planning/complexity.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs). It projects human text and structural signals, then scores them:
-
-| Signal | Points | Reason code |
-|---|---:|---|
-| Matches a user-configured complex phrase | immediate complex | `UserComplexPhrase` |
-| Deep reasoning terms (architecture/system design, concurrency/deadlock, performance optimization, security audit, root cause analysis, multi-objective trade-offs, etc.) | +2 | `DeepReasoning` |
-| Multiple file/module references, or phrases such as "entire repository/project-wide/cross-module" | +2 | `MultiFileScope` |
-| At least 2 numbered or list requirements | +1 | `MultiConstraint` |
-| Implementation verbs (implement, write code, fix, debug, refactor, test, review, patch…) | +1 | `ImplementationAction` |
-| A diff or stack trace/diagnostic | +1 | `FailureOrDiffStructure` |
-| Semantic text length 500–1499 non-whitespace characters | +1 | `HumanLengthMedium` |
-| Length ≥ 1500 | +2 | `HumanLengthLarge` |
-
-The threshold is fixed at `3` (`COMPLEXITY_THRESHOLD`): total `>= 3` selects Primary, otherwise Regular. The result keeps `complexity_score`, `threshold`, and `reason_codes`, so you can explain selection without a decision model.
-
-Details worth noticing:
-
-- A pure continuation ("continue", "go on", "同上") is marked `Unresolved` and conservatively handled; if native evidence proves the same task's tool continuation, it inherits the frozen decision instead.
-- It is local, deterministic, and has no external call cost—useful for bootstrapping or as fallback when the decision model times out or is unavailable. But it is coarse: wording and language changes affect matches, and it produces **no competence score, no low-score protection, no trust report**.
-- The strategy digest freezes rule revision, keywords, and phrase lists into the published configuration, so a later rule change does not reinterpret past decisions.
-
-### 6. Candidate ordering is a deterministic planner, not a coin flip
-
-After group selection, HiRoute does not call `rand()` over a list. A deterministic planner produces a **Frozen Candidate Ledger**. The module comment is explicit: the planner has no ports; it cannot read credentials, runtime state, network, wall clock, cooldowns, observations, or replay state. The runtime consumes only the frozen order ([`crates/gateway/src/planner.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs)).
-
-There are three in-group policies (`GroupPolicyV1`, [`crates/gateway/src/planning/ranking.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs)):
-
-| Group policy | Ordering and exclusions |
-|---|---|
-| `Manual` | Exact declared candidate order; no quality or cost reordering |
-| `QualityFirst` | Requires an overall score; highest score first, then cost, affinity, cost class (Free < Subscription < Paid < Unknown), compute scope, declared order, stable binding |
-| `CheapestWithRatingGuard` | Requires a quality anchor with a score; excludes unrated candidates and candidates below "anchor score - allowed gap"; sorts passing candidates by effective cost, then score, affinity, and the same deterministic tie-breakers |
-
-Before ordering, an eligibility pass excludes candidates on capability grounds: image/vision, tools, tool choice, context window, max output, streaming, reasoning profile, protocol/path, opaque state portability, paid budget quote, and more (`ExclusionReasonCodeV1`). Routing and capability filtering happen in the same frozen ledger.
-
-**ContextHold** is the routing analogue of sticky sessions. If the previous successful candidate is still in the current first group and its profile digest, reasoning profile, and request eligibility all match, the planner inserts it at the front with `ContextModelHold`; confirmed cache or affinity candidates receive `ConfirmedCacheHold` / `UnconfirmedAffinityTieBreak` reasons. The goal is to preserve model context and prompt cache.
-
-### 7. Failure relay: traverse the frozen order, retreat by classification
-
-After freezing, the executor walks a bounded cursor. From [`selection.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs) and [`attempt_outcome/mod.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs):
-
-1. **Try in order inside the group**: on candidate failure, first try the next exact key on the same candidate if permitted; otherwise advance to the next frozen candidate.
-2. **Regular → Primary**: exhausted regular candidates may relay to the same branch's primary group. A directly selected Primary tries only Primary candidates and **never downgrades** to Regular; a single-group branch fails once exhausted.
-3. **Attempt failures are not competence judgments**: a failed candidate call never creates a 0 score or low-score protection.
-4. **No switch after body commit**: once response delivery begins, HiRoute does not silently switch models mid-response. Only pre-commit failures may relay.
-
-Failure classes are granular: credential/quota failures may stay on the same binding and request the next key; binding overload, transient errors, and timeouts advance to the next candidate; protocol errors, permanent client errors, and post-commit failures do not randomly relay. It is the familiar 401/429/5xx/400 taxonomy applied to frozen candidates and credentials.
-
-### 8. Switching boundaries: savings not erased by cache loss
-
-HiRoute switches models only at clear boundaries:
-
-- Continuous tool calls within one turn normally reuse the frozen decision, rather than switching every step;
-- New user messages trigger a fresh decision;
-- Context compaction/rebuild can re-decide according to history continuity;
-- If the previous model remains available in the newly selected group, prefer it to reuse context and Prompt Cache.
-
-The official cache analysis makes the effect concrete: switching misses cache once, then subsequent calls hit again. In one 40-request coding task, 35 requests reused an existing decision. Switching toward a cheaper model often costs less even when the old prefix is processed again once; switching upward is paying for capability. Do not chase per-step optimality by switching between tool calls.
-
-### 9. Trust, observation, and public experiments
-
-**Trust** changes only routing, never agent permissions, tool approval, or sandboxing. In [`contracts/routing/trust-levels.v1.json`](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json), the named presets are:
-
-| Preset | simple probability threshold |
-|---|---:|
-| Trial | 0.9 |
-| Familiar (default) | 0.8 |
-| Trusted | 0.65 |
-| Hands-off | 0.5 |
-
-The product docs also list `Entrusted = 0` and accept exact custom values; applicable low-score protection still applies. The default competence floor is 0.5, and thresholds are stored as integer thousandths (0–1000) to avoid floating-point drift.
-
-Observations separate "why this group was selected" into checkable facts: task category, simple probability, threshold at that moment, selected group, reason, the actual model/candidate and position, and later assessment with coverage/completeness. Model-performance reports aggregate stage scores, regular share, and cost estimates; with enough evidence they suggest stepping trust up or down, and replay is available over the last 7 days of the active published version. **Published plans, connection revisions, and rubrics are frozen; drafts or later scores never rewrite past selection explanations.**
-
-The public experiment compared three-question routing with full-policy direct selection: engineering Jev 1.14 rose from 67.31% to 96.15%, OpenAI Decisions from 50.00% to 91.35%; mathematics Jev 1.14 from 54.86% to 100%, OpenAI Decisions from 65.97% to 88.89%. Read the caveats: this is a **post-hoc reviewed subset** measuring conformance to the stated routing policy, not task completion or realized savings; Jev and OpenAI calls were on different days; OpenAI results came from a research adapter, not the built-in connection.
-
-### 10. Source-reading map
-
-| File | What to read for |
-|---|---|
-| [`docs/code-map/decision-foundation.md`](https://github.com/higress-group/HiRoute/blob/main/docs/code-map/decision-foundation.md) | Official code map: who owns decisions, routing, and observation |
-| [`apps/website/content/guides/model-routing.en.md`](https://github.com/higress-group/HiRoute/blob/main/apps/website/content/guides/model-routing.en.md) | Product behavior, client limits, protection, relay rules |
-| [`crates/gateway/src/core_runtime/classification/group_policy.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs) | Group selection, boundaries, protection, applicability, observation |
-| [`crates/gateway/src/core_runtime/classification/group_policy_tests.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) | High-value boundary tests |
-| [`crates/gateway/src/planner.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs) | Deterministic planner, `select_groups`, `apply_context_hold`, reason ledger |
-| [`crates/gateway/src/planning/ranking.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs) | Manual / QualityFirst / CheapestWithRatingGuard ranking |
-| [`crates/gateway/src/planning/complexity.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs) | Pure local heuristic rules, word lists, structural features, threshold 3 |
-| [`crates/gateway/src/runtime/driver/selection.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs), [`attempt_outcome/mod.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs) | Candidate cursor, failure classes, pre-commit relay, key rotation |
-| [`contracts/routing/trust-levels.v1.json`](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json) | Trust threshold presets |
-| [`news/2026-10-04-astra-qwen.en.md`](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-04-astra-qwen.en.md), [`news/2026-10-14-routing-cache-cost.en.md`](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-14-routing-cache-cost.en.md) | Cost case study and cache analysis |
-
-### 11. When not to use it
-
-- **Very short tasks with only one or two calls per turn**: switching models gives little benefit and cache loss cannot amortize; fixed models are simpler.
-- **The decision model itself is unreliable**: misjudging simple vs complex may save pennies in the wrong place or escalate unnecessarily; evaluate offline on your own tasks first.
-- **Treating heuristics as quality evaluation**: heuristic rules only score whether the text *looks* complex; they produce no competence protection or trust report.
-- **One provider, just channel failover**: classic gateway priority, weights, and key pools suffice.
-- **Strict permission/audit requirements**: Trust does not alter permissions, approvals, or sandboxing; keep those in the agent and tool layers.
-
-### 12. Hands-on lab: reproduce the group policy and pure heuristic path locally
-
-The repository now includes [`labs/model-routing/`](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing), with no model API required:
-
-```bash
-node labs/model-routing/test.mjs
+```text
+Original table primary low_competence
+Checked table regular simple_task
 ```
 
-The lab implements four functions: `decideGroup` (thresholds, low-score protection, relevance, unavailable states), `heuristicDecision` (local terms + structural features + threshold 3 + continuation fallback), `groupOrder` (regular→primary relay, no primary downgrade), and `nextRelayStep` (pre-commit relay; credential/quota tries next key first). Tests mirror the source boundaries: 0.8/0.5, 0.799/0.499, zero threshold, partial/cross-category/old revision, relevance `< 0.5` and unavailable, single group, and pure heuristic rules.
+The [lab code](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/labs/model-routing/policy.mjs) uses the scores you supply. It doesn't read either table or call a model. Type `.exit`, then run `node labs/model-routing/test.mjs` to check [other boundary cases](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/labs/model-routing/test.mjs).
 
-Try this order:
+::: details Where to look in the source
 
-1. Run the tests, then read [`labs/model-routing/policy.mjs`](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing) side by side with `group_policy.rs` and `complexity.rs`.
-2. Add `Trial / Familiar / Trusted / Hands-off` presets to `decideGroup` with boundary tests.
-3. Make `heuristicDecision` rules configurable and test that changing rules changes scores without rewriting history.
-4. Extend `nextRelayStep` into a candidate loop that records a reason ledger and simulates regular-exhausted → primary relay.
+| Question | Reference |
+|---|---|
+| Which routing modes are available? | [Routing guide](https://github.com/higress-group/HiRoute/blob/main/apps/website/content/guides/model-routing.en.md) · [types.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/types.rs) |
+| When does protection apply? | [group_policy.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs) · [Boundary tests](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) · [Trust levels](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json) |
+| How do local rules assign points? | [complexity.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs) |
+| What sets the order and when can a model be reused? | [planner.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs) · [ranking.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs) |
+| Which failures allow a switch? | [selection.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs) · [attempt_outcome](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs) |
+| Where do the cost and cache figures come from? | [Case study](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-04-astra-qwen.en.md) · [Cache analysis](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-14-routing-cache-cost.en.md) |
+:::
 
 ## Two questions
 

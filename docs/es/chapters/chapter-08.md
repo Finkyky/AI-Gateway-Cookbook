@@ -61,203 +61,171 @@ Clasifica errores: 401/403 desactiva clave, 429 enfría, 5xx/timeout degrada can
 
 New API usa tabla de abilities, prioridades, aleatorio ponderado, múltiples claves, afinidad, retry y desactivación automática. Sub2API es más un scheduler de cuentas: sesiones pegajosas, concurrencia por usuario/cuenta, 401 fuera temporalmente, 403 fallo de permiso, 429 enfriamiento. Rainway AI Gateway lleva el scheduling a EPP y configuración del plano de control, con multiclúster, routing ponderado de claves, precio/RMB quota y fallback.
 
-## A fondo: HiRoute, del enrutamiento de canales al enrutamiento de modelos por etapa
+## HiRoute: ¿cuándo compensa usar un modelo más potente?
 
-Las secciones anteriores responden una pregunta: para un mismo modelo, ¿qué canal y qué clave deben atender la petición y cómo retirarse si algo falla? HiRoute sube un nivel: **dentro de una tarea larga, ¿merece esta etapa el modelo principal caro?**
+Un cliente dice que le has cobrado dos veces el mismo pedido. Le pides ayuda a la IA en dos pasos:
 
-HiRoute es un motor local de enrutamiento inteligente publicado bajo Apache-2.0 por [higress-group/HiRoute](https://github.com/higress-group/HiRoute) (implementado en Rust). Se coloca entre tu agente (Codex, Claude Code, Qoder, Pi, OpenCode, etc.) y los servicios de modelos, sin cambiar tu flujo de trabajo. Decide si esta etapa va al grupo regular/económico o al grupo principal. Lo siguiente conecta sus guías oficiales con los archivos fuente reales: mecanismo, límites y detalles que merecen copiarse.
+1. «Pon los cobros de este pedido en una tabla por orden cronológico».
+2. «En el registro hay dos entradas. ¿Anotamos dos veces el mismo cobro o cobramos dos veces al cliente?»
 
-### 1. Otra pregunta: enrutamiento clásico vs selección de modelo por etapa
+Para preparar la tabla suele bastar el modelo de siempre. Para saber cuántas veces se cobró el pedido hay que cotejar los movimientos de pago con el historial de reintentos. Ahí puede compensar pagar más por un modelo que razone mejor.
 
-El enrutamiento clásico toma salud del canal, prioridad, peso, precio y latencia, y devuelve un canal/clave. HiRoute toma la línea temporal de la tarea y devuelve un grupo de modelos para esta etapa.
+El enrutamiento por canales elige un proveedor para un modelo concreto. [HiRoute](https://github.com/higress-group/HiRoute) también permite elegir qué modelo usar en cada paso.
 
-Su reparto canónico: **la investigación y organización masiva va a un modelo económico; unas pocas decisiones críticas van al modelo principal.** En el caso público Astra × Qwen, con el mismo estándar de aceptación, el coste equivalente de API de toda la tarea bajó de unos $1.95–$1.99 a $0.15–$0.16 (≈90% menos; estimación de un solo caso, no promesa universal). En otra tarea larga, Qwen fue evaluado como no competente a mitad, el sistema pasó automáticamente el contexto y la implementación a Astra, y terminó aprobando 343 comprobaciones.
+Por ejemplo, coloca los modelos de uso diario en el **grupo normal** y los que destacan en razonamiento complejo en el **grupo principal**. Con cada mensaje nuevo, HiRoute elige un grupo según la dificultad de la tarea. Si el agente consulta los registros y los pagos en ese mismo turno, suele mantener la elección.
 
-Lección para diseño de gateways: **el enrutamiento no solo reparte un modelo entre proveedores; también puede asignar etapas de una tarea a modelos de distinta capacidad.** No son alternativas: HiRoute elige el grupo; dentro del grupo, un gateway clásico puede seguir gestionando canales, claves, límites, cobro y failover.
+### Falta una fila en la tabla
 
-### 2. Cuatro modos de enrutamiento
+Imagina que el modelo se ha dejado un cobro fuera de la tabla. Ahora le dices: «Convierte esa tabla a CSV». Por perfecta que sea la conversión, seguirá faltando un cobro.
 
-El código lo modela con `MaterializedRouteV1` ([`crates/gateway/src/planning/types.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/types.rs)):
+En cambio, si le dices «He cotejado otra tabla con los movimientos de pago. Convierte esta a CSV», la omisión anterior ya no afecta al resultado.
 
-| Modo | Cómo elige | Cuándo sirve |
+La tarea es igual de sencilla. Lo que cambia es **si dependes de la respuesta anterior**. En una sola llamada, HiRoute le hace tres preguntas al modelo encargado de evaluar la tarea:
+
+| Pregunta | En este caso | Nombre en la demo |
 |---|---|---|
-| Modelo fijo (`Fixed` / `Custom`) | Prueba candidatos en el orden configurado, saltando los que no tienen capacidad o están temporalmente fuera | Orden predecible, o mismo modelo vía distintas suscripciones/API |
-| Enrutamiento por dificultad (`SmartSaving`) | Un modelo de decisión o reglas heurísticas locales juzgan la dificultad y eligen Regular o Primary | Mucho trabajo rutinario y pocas decisiones complejas |
-| Ramas personalizadas (`Branches`) | Primero clasifica la categoría de tarea (escritura/revisión…), luego elige Regular/Primary dentro de la rama | Distintos tipos de tarea necesitan distintos grupos |
-| Primero gratis (`FreeFirst`) | Prueba candidatos gratuitos en orden fijo; al agotarse, para o cae a un grupo principal | Aprovechar cuota gratuita sin perder del todo el respaldo |
+| ¿Es fácil este paso? | Convertir a CSV es sencillo. | Probabilidad de tarea sencilla |
+| ¿Qué tal salió el paso anterior? | Faltaba un cobro, así que la puntuación es baja. | Competencia anterior |
+| ¿Sigue afectando el error? | Con la tabla original sí, con la revisada no. | Relevancia |
 
-Estos modos solo deciden la selección de grupo. El orden dentro del grupo lo calcula un Planner determinista, como se explica abajo.
+El modelo da las puntuaciones y HiRoute aplica las reglas. En el primer turno solo cuenta la dificultad. A partir del segundo, si la respuesta anterior obtuvo una puntuación baja y el error aún afecta a la tarea, HiRoute elige el grupo principal aunque el paso sea fácil. Es la **protección por puntuación baja**.
 
-### 3. Tres preguntas: dividir la dificultad en la línea temporal
+Cambiar de modelo no recupera la fila que falta. Para detectar la omisión, el nuevo modelo necesita consultar los movimientos originales.
 
-El enrutamiento por dificultad (y las ramas personalizadas) puede usar un modelo de decisión. En cada nuevo mensaje del usuario, el modelo de decisión responde **tres preguntas independientes en una sola llamada**:
+### Prueba la protección en la demo
 
-1. **¿Cómo fue el paso anterior? (competence score)** Puntúa la etapa real de ejecución anterior, con anclas 0 / 0.5 / 1 por defecto; también alimenta informes de rendimiento y sugerencias de confianza.
-2. **¿Qué tan difícil es este paso? (simple probability)** Probabilidad de que la tarea actual sea sencilla; no es la probabilidad de que el modelo acierte.
-3. **¿El problema anterior pasará al siguiente paso? (earlier problem relevance)** Si la etapa previa quedó bajo el suelo de competencia y el problema sigue aplicando al trabajo que viene, la protección por baja puntuación pasa el turno al modelo principal; si el problema ya no aplica, se libera la protección.
+Al principio del capítulo, elige «HiRoute · Tres preguntas». Deja «Probabilidad de tarea sencilla» y «Umbral» en `0.8` y prueba los tres ajustes. Una puntuación es baja si es **inferior a** `0.5`. Para que el error sea relevante **basta con llegar a** `0.5`.
 
-En el primer turno no hay paso previo: solo aplica la dificultad. El modelo de decisión **solo responde**; umbrales, elección de grupo y ejecución son de HiRoute, así que puedes reajustar la ruta sin reescribir prompts.
+| Ajuste | Competencia anterior | Relevancia | Elección | Motivo |
+|---|---:|---:|---|---|
+| En el límite | 0.500 | 0.500 | Grupo normal | La puntuación alcanza el mínimo. |
+| Activar protección | 0.499 | 0.500 | Grupo principal | La puntuación es baja y el error sigue afectando. |
+| Quitar protección | 0.499 | 0.499 | Grupo normal | El error ya no afecta y la tarea es sencilla. |
 
-La petición de decisión recibe contexto acotado: contenido actual completo del usuario e historial permitido (contenido de usuario, texto aceptado del asistente, nombres ordenados de herramientas y resultados gruesos). Excluye prompts system/developer, argumentos de herramientas, cuerpos de resultados y credenciales del modelo ejecutor. Probar la conexión con entrada sintética comprueba transporte y campos, no la precisión de juicio en tus tareas.
+Con el último ajuste, baja la probabilidad de `0.800` a `0.799`. Vuelve a salir el grupo principal. Esta vez la respuesta anterior no tiene nada que ver: la probabilidad ya no alcanza el umbral del grupo normal.
 
-### 4. Fórmula de selección de grupo: los bordes importan
+El `0.8` indica **la probabilidad de que la tarea sea sencilla** según el evaluador, no la de que el modelo del grupo normal acierte.
 
-La política real está en [`group_policy.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs). En pseudocódigo:
+::: details ¿Qué pasa si falta algún dato?
+
+- No tener puntuación no equivale a tener un cero. Tampoco cuentan las evaluaciones incompletas o caducadas, ni las que corresponden a otra categoría de tarea, versión del plan o criterio de evaluación.
+- Si la puntuación baja es válida pero se desconoce la relevancia, se mantiene la protección. En «Quitar protección», marca «Relevancia desconocida» para comprobarlo.
+- Si falta la probabilidad de que la tarea sea sencilla o el valor no es válido, entre dos grupos se elige el principal. Con uno solo no hay que elegir.
+- El nivel de confianza (Trust) solo ajusta el umbral del grupo normal: `Trial` 0.9, `Familiar` 0.8, `Trusted` 0.65 y `Hands-off` 0.5. Ni siquiera un umbral manual de `0` anula la protección. Los permisos de las herramientas y las aprobaciones no cambian.
+
+El evaluador ve el mensaje actual y la parte del historial que se permite compartir, incluidas las respuestas aceptadas, los nombres de las herramientas y los resúmenes de los resultados. No ve los argumentos ni el resultado íntegro de cada herramienta. Si los cobros solo figuran en ese resultado, puede que no detecte la omisión.
+:::
+
+### Elegir el grupo sin llamar a otro modelo
+
+También puedes puntuar el texto con reglas locales. El laboratorio reconoce palabras clave en inglés y chino simplificado. Para reproducir las puntuaciones, usa las frases en inglés:
+
+- `Organize this log.` («Organiza este registro»). No hay indicios de complejidad: `0` puntos, grupo normal.
+- `Fix the concurrency issue in payment processing.` («Corrige el problema de concurrencia en el procesamiento de pagos»). `concurrency` suma 2 puntos y `Fix` suma 1. Con `3` se alcanza el umbral del grupo principal.
+
+Te ahorras una llamada de red, pero las reglas solo ven el texto. «¿Qué es la concurrencia?» y «Averigua por qué la concurrencia provoca cobros duplicados» comparten una palabra clave, aunque el trabajo sea muy distinto. Como las reglas no evalúan la respuesta anterior, tampoco hay protección por puntuación baja.
+
+::: details ¿Cómo se suman los puntos?
+
+| Indicio en la petición | Puntos |
+|---|---:|
+| Análisis de la causa raíz, concurrencia, diseño de arquitectura o similar | +2 |
+| Varios archivos, varios módulos o todo el repositorio | +2 |
+| Al menos dos requisitos en una lista numerada o con viñetas | +1 |
+| Petición de implementar, corregir, depurar o refactorizar | +1 |
+| Diferencias de código o traza de pila | +1 |
+| De 500 a 1499 caracteres sin contar espacios en blanco | +1 |
+| 1500 caracteres o más sin contar espacios en blanco | +2 |
+
+Si el texto contiene una expresión que has definido como señal de complejidad, la tarea se clasifica directamente como compleja. `continue` («continúa») no da suficientes pistas y el laboratorio elige el grupo principal. En una sesión real, si se sabe que la llamada a una herramienta continúa el mismo turno, se puede mantener la elección anterior.
+
+Los `3` puntos describen la petición actual. No miden la calidad de la respuesta anterior.
+:::
+
+### Antes de comparar precios, comprueba qué puede hacer cada modelo
+
+El grupo normal tiene dos modelos. El barato solo lee texto y el otro también admite imágenes. Si el cliente envía una captura del pago, descarta el primero antes de comparar precios. Haz lo mismo con las llamadas a herramientas, la longitud del contexto y la transmisión en tiempo real.
+
+Puedes probar los candidatos que quedan en el orden configurado, dar prioridad a los mejor valorados o elegir el más barato entre los que alcancen una valoración mínima. HiRoute fija el orden de antemano para cada petición. Por ejemplo:
 
 ```text
-Si la rama tiene un solo grupo:
-    elegir Regular (SingleGroup)
-Si falta o es inválida la probabilidad simple:
-    elegir Primary (DegreeUnavailable)
-base = probabilidad simple >= umbral ? Regular(SimpleTask) : Primary(ComplexTask)
-
-Si la puntuación previa es fresca, completa, atribuible y de misma
-categoría/revisión/rúbrica, y score < competence floor:
-    Si la relevancia del problema anterior < 0.5:
-        liberar solo la restricción histórica; devolver base
-    Si la relevancia no está disponible:
-        conservar la protección; devolver Primary
-    devolver Primary (LowCompetence)
-devolver base
+Grupo normal A → Grupo normal B → Grupo principal C
 ```
 
-La comparación real en Rust es sencilla:
+Si A agota el tiempo de espera antes de enviar parte de la respuesta, se puede probar B. Solo cuando se agotan las opciones del grupo normal se pasa al principal de la misma rama. Si la tarea requería el grupo principal desde el principio, un fallo no la devuelve al normal.
 
-```rust
-if probability < f64::from(judgment.degree.simple_threshold_millis) / 1000.0 {
-    outcome.decision.execution_group = ExecutionGroupV1::Primary;
-    outcome.decision.selection_reason = ModelGroupReasonV1::ComplexTask;
-} else {
-    outcome.decision.execution_group = ExecutionGroupV1::Regular;
-    outcome.decision.selection_reason = ModelGroupReasonV1::SimpleTask;
+**Una vez que el usuario empieza a recibir la respuesta, no cambies de modelo a mitad de frase.** Si A empieza con «Solo se le ha cobrado» y B arranca de cero con «Hemos confirmado dos cobros», el cliente recibe los dos fragmentos seguidos.
+
+Registra por separado los fallos de las llamadas y la calidad de las respuestas. Si se agota el tiempo de espera, no hay respuesta que puntuar. No es un cero.
+
+::: details ¿En qué se distinguen el modo de enrutamiento y el orden de los candidatos?
+
+El modo determina dónde buscar modelos:
+
+| Modo | Cómo elige |
+|---|---|
+| Fixed / Custom | Sigue el orden configurado sin evaluar la dificultad. |
+| SmartSaving | Elige el grupo normal o el principal con un modelo evaluador o con reglas locales. |
+| Custom branches | Elige una rama según la tarea, como redacción o revisión, y luego un grupo dentro de ella. |
+| FreeFirst | Prueba primero los modelos gratuitos. Al agotarlos, se detiene o pasa al grupo principal según la configuración. |
+
+Dentro del grupo, el orden depende de otra opción:
+
+- `Manual`: sigue el orden configurado.
+- `QualityFirst`: ordena de mayor a menor solo los modelos con valoración global. En caso de empate, compara el coste, la afinidad y otros factores.
+- `CheapestWithRatingGuard`: fija una valoración de referencia y un margen. Con una referencia de 90 y un margen de 5, un modelo con 85 entra en la comparación de precios. Uno con 84 o sin valoración queda fuera.
+
+Aquí cuenta la valoración global del modelo, no la nota de la última respuesta. Si el último modelo que respondió con éxito sigue en el grupo preferido y cumple los requisitos de configuración, razonamiento y capacidades, `ContextHold` puede darle prioridad para reutilizar el contexto.
+:::
+
+### ¿Ha compensado el cambio?
+
+Compara el **coste total de terminar el mismo trabajo**. El precio por millón de tokens no te dice cuánto cuesta evaluar la dificultad, volver a procesar el historial al cambiar de modelo o corregir errores.
+
+En la conciliación de pagos, ¿detectaste todos los cobros duplicados? ¿Marcaste alguno legítimo por error? ¿Cuánto costó y cuánto tardó? Si falta un cobro, el trabajo sigue pendiente por muy barata que haya sido cada llamada.
+
+Si la tarea suele resolverse en una o dos llamadas, toma como referencia un único modelo fijo. Si solo necesitas otro proveedor en caso de caída, basta con configurar la prioridad de los canales y una ruta alternativa.
+
+::: details ¿Qué miden los experimentos publicados por HiRoute?
+
+- **Coste**: en una tarea con los mismos criterios de aceptación, combinar Astra y Qwen redujo el coste estimado equivalente en API de 1,95–1,99 a 0,15–0,16 dólares estadounidenses. Un caso aislado no permite predecir tu factura.
+- **Reutilización del modelo**: en otra tarea de programación se mantuvo la elección anterior en 35 de 40 peticiones. Eso facilita reutilizar la caché, pero no significa que hubiera 35 aciertos de caché.
+- **Selección del grupo**: en una revisión posterior de casos de ingeniería, Jev 1.14 coincidió con la política prevista el 67,31 % de las veces con una pregunta y el 96,15 % con tres. No es el porcentaje de código que superó las pruebas.
+
+Anota la categoría de la tarea, la probabilidad estimada, el umbral, el motivo de la elección, el modelo que respondió y el coste final. Conserva también las versiones anteriores de los modelos y las reglas para poder explicar por qué una misma petición siguió rutas distintas.
+:::
+
+### Práctica local: cambia la tabla original por la revisada
+
+Ejecuta `node` en la raíz del repositorio y pega este código. En ambos casos se trata de convertir el formato y la nota anterior es la misma. Solo cambia la relevancia del error.
+
+```js
+const { decideGroup } = await import('./labs/model-routing/policy.mjs')
+const previous = { complete: true, sameScope: true, sameRevision: true, score: 0.2 }
+for (const [table, relevance] of [['Tabla original', 0.9], ['Tabla revisada', 0.1]]) {
+  const result = decideGroup({ simpleProbability: 0.8, previous: { ...previous, relevance } })
+  console.log(table, result.group, result.reason)
 }
 ```
 
-Después entra la protección por baja puntuación. Exige una evaluación fresca, completa, válida, ligada a la etapa real previa y con misma categoría, revisión publicada y rúbrica. [`group_policy_tests.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) fija los bordes:
-
-- Probabilidad `0.8` y competencia `0.5` → Regular; `0.799` → Primary; `0.8` con `0.499` → Primary por baja competencia; probabilidad ausente → Primary.
-- Con umbral `0`, la probabilidad `0` sigue eligiendo Regular, pero la protección actúa por separado.
-- Evaluaciones parciales, de otra categoría, revisión vieja o rúbrica distinta no disparan protección.
-- Cada nuevo mensaje vuelve a decidir; no hay un cursor de "si subí a Primary, me quedo ahí". Una rama de un solo grupo elige siempre Regular.
-- Relevancia `< 0.5` solo libera la restricción histórica y el trabajo complejo sigue en Primary. Si la relevancia no está disponible, se conserva la protección.
-
-"Sin puntuar no es cero; una puntuación baja antigua no se repite; una etapa Primary previa puede disparar protección pero no crea un tercer grupo."
-
-### 5. La ruta de algoritmo puro: enrutar sin modelo de decisión
-
-HiRoute no deja de funcionar sin modelo de decisión. El enrutamiento por dificultad puede usar **reglas heurísticas locales**: sin llamada a modelo, sin latencia extra de red y sin competence score.
-
-La implementación es `ComplexityV1::decide` en [`complexity.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs). Proyecta el texto humano y extrae señales estructurales, y luego puntúa:
-
-| Señal | Puntos | Código de razón |
-|---|---:|---|
-| Coincide con frase compleja configurada por el usuario | complejo inmediato | `UserComplexPhrase` |
-| Términos de razonamiento profundo (diseño de arquitectura, concurrencia, interbloqueo, optimización de rendimiento, auditoría de seguridad, análisis de causa raíz, trade-offs…) | +2 | `DeepReasoning` |
-| Varias referencias a archivos/módulos, o "todo el repositorio/proyecto/cross-module" | +2 | `MultiFileScope` |
-| Al menos 2 requisitos numerados o en lista | +1 | `MultiConstraint` |
-| Verbos de implementación (implementar, arreglar, depurar, refactorizar, probar, revisar, parche…) | +1 | `ImplementationAction` |
-| Diff o traza de pila/diagnóstico | +1 | `FailureOrDiffStructure` |
-| Longitud de texto 500–1499 sin espacios | +1 | `HumanLengthMedium` |
-| Longitud ≥ 1500 | +2 | `HumanLengthLarge` |
-
-El umbral es fijo en `3` (`COMPLEXITY_THRESHOLD`): total `>= 3` elige Primary; si no, Regular. El resultado guarda `complexity_score`, `threshold` y `reason_codes`, así que puedes explicar la elección sin modelo de decisión.
-
-Detalles:
-
-- Una continuación pura ("continuar", "go on", etc.) se marca `Unresolved` y se trata de forma conservadora; si evidencia nativa demuestra que es la continuación de herramientas de la misma tarea, hereda la decisión congelada.
-- Es local, determinista y sin coste externo: útil para arrancar o como fallback si el modelo de decisión falla. Pero es tosco: cambios de idioma o redacción afectan las coincidencias y **no produce competence score, protección por baja puntuación ni informe de confianza**.
-- El digest de la estrategia congela versión de reglas, palabras clave y frases en la configuración publicada; cambiar reglas después no reinterpreta decisiones pasadas.
-
-### 6. El orden de candidatos es un Planner determinista, no un sorteo
-
-Tras elegir el grupo, HiRoute no llama a `rand()` sobre una lista. Un Planner determinista produce un **Frozen Candidate Ledger**. El comentario del módulo lo dice: no tiene puertos; no lee credenciales, estado de ejecución, red, reloj, enfriamientos, observación ni replay. El runtime solo consume el orden congelado ([`planner.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs)).
-
-Hay tres políticas dentro del grupo (`GroupPolicyV1`, [`ranking.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs)):
-
-| Política | Orden y exclusiones |
-|---|---|
-| `Manual` | Orden declarado exacto; sin reordenar por calidad o coste |
-| `QualityFirst` | Exige puntuación global; mayor puntuación primero, luego coste, afinidad, clase de coste (Free < Subscription < Paid < Unknown), alcance, orden declarado, binding estable |
-| `CheapestWithRatingGuard` | Exige un ancla de calidad con puntuación; excluye sin puntuar y por debajo de "ancla - margen permitido"; ordena los que pasan por coste efectivo, luego puntuación, afinidad y tie-breaks deterministas |
-
-Antes del orden hay un filtro de elegibilidad: visión/imagen, herramientas, tool choice, ventana de contexto, salida máxima, streaming, reasoning profile, protocolo/ruta, portabilidad de estado opaco, presupuesto de pago… (`ExclusionReasonCodeV1`). Enrutamiento y filtrado de capacidad ocurren en el mismo libro congelado.
-
-**ContextHold** es la versión de enrutamiento de la sesión pegajosa. Si el candidato exitoso anterior sigue en el primer grupo actual y coinciden profile digest, reasoning profile y elegibilidad, el Planner lo inserta al frente con `ContextModelHold`; los candidatos con caché confirmada o afinidad reciben `ConfirmedCacheHold` / `UnconfirmedAffinityTieBreak`. El objetivo es preservar contexto y prompt cache.
-
-### 7. Relay de fallos: recorrer el orden congelado y retirarse por clasificación
-
-Tras congelar, el ejecutor recorre un cursor acotado. De [`selection.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs) y [`attempt_outcome/mod.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs):
-
-1. **Probar en orden dentro del grupo**: si falla un candidato, primero se prueba la siguiente clave exacta del mismo candidato si se permite; luego se avanza al siguiente candidato congelado.
-2. **Regular → Primary**: al agotarse Regular se puede pasar al Primary de la misma rama. Un Primary elegido directamente solo prueba Primary y **nunca baja a Regular**; una rama de un solo grupo falla al agotarse.
-3. **Un fallo de intento no es juicio de competencia**: no crea puntuación 0 ni protección.
-4. **Sin cambio tras commit del cuerpo**: una vez empieza la entrega al cliente, no se cambia de modelo a mitad de respuesta. Solo pre-commit puede hacer relay.
-
-Las clases de fallo son granulares: credencial/cuota puede reintentar con otra clave en el mismo binding; sobrecarga, error transitorio y timeout avanzan al siguiente candidato; errores de protocolo, cliente permanente y post-commit no hacen relay aleatorio. Es la misma taxonomía 401/429/5xx/400 aplicada a candidatos congelados y credenciales.
-
-### 8. Límites de cambio: no gastar el ahorro en perder caché
-
-HiRoute solo cambia de modelo en límites claros:
-
-- Las llamadas continuas a herramientas dentro de un turno reutilizan la decisión congelada;
-- Un nuevo mensaje del usuario vuelve a decidir;
-- La compactación/reconstrucción de contexto puede volver a decidir según la continuidad del historial;
-- Si el modelo anterior sigue disponible en el grupo recién elegido, se prefiere para reutilizar contexto y Prompt Cache.
-
-El análisis oficial de caché lo concreta: el cambio falla la caché una vez y luego vuelve a acertar. En una tarea de código de 40 peticiones, 35 reutilizaron la decisión existente. Cambiar hacia un modelo más barato suele compensar aunque reprocese una vez el prefijo; cambiar hacia arriba es pagar por capacidad. No persigas la optimalidad por paso cambiando entre llamadas de herramientas.
-
-### 9. Confianza, observación y experimentos públicos
-
-**Trust** solo cambia el enrutamiento, nunca permisos del agente, aprobación de herramientas ni sandbox. Los presets en [`contracts/routing/trust-levels.v1.json`](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json):
-
-| Preset | umbral de simple probability |
-|---|---:|
-| Trial | 0.9 |
-| Familiar (por defecto) | 0.8 |
-| Trusted | 0.65 |
-| Hands-off | 0.5 |
-
-La documentación también lista `Entrusted = 0` y acepta valores exactos; la protección por baja puntuación aplica igual. El suelo de competencia por defecto es 0.5 y los umbrales se guardan en milésimas enteras (0–1000) para evitar deriva de coma flotante.
-
-La observación separa "por qué se eligió este grupo" en hechos verificables: categoría, probabilidad simple, umbral de ese momento, grupo elegido, razón, modelo/candidato real y posición, y evaluación posterior con cobertura/completitud. Los informes de rendimiento agregan puntuaciones, proporción de Regular y coste estimado; con evidencia suficiente sugieren subir o bajar confianza y permiten replay sobre los últimos 7 días de la versión activa. **Los planes publicados, revisiones de conexión y rúbricas están congelados; borradores o puntuaciones posteriores no reescriben explicaciones pasadas.**
-
-El experimento público comparó tres preguntas contra selección directa de política completa: ingeniería Jev 1.14 de 67.31% a 96.15%, OpenAI Decisions de 50.00% a 91.35%; matemáticas Jev de 54.86% a 100%, OpenAI Decisions de 65.97% a 88.89%. Ojo con el alcance: es un **subconjunto revisado a posteriori** que mide adherencia a la política declarada, no finalización de tareas ni ahorro real; las llamadas Jev/OpenAI no fueron el mismo día y OpenAI usó un adaptador de investigación, no la conexión integrada.
-
-### 10. Mapa de lectura de fuentes
-
-| Archivo | Qué leer |
-|---|---|
-| [`docs/code-map/decision-foundation.md`](https://github.com/higress-group/HiRoute/blob/main/docs/code-map/decision-foundation.md) | Mapa oficial de decisiones, routing y observación |
-| [`apps/website/content/guides/model-routing.en.md`](https://github.com/higress-group/HiRoute/blob/main/apps/website/content/guides/model-routing.en.md) | Comportamiento, límites de clientes, protección y relay |
-| [`group_policy.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs) / [`group_policy_tests.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) | Selección, bordes, protección y tests |
-| [`planner.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs) / [`ranking.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs) | Plan determinista, orden interno, ContextHold |
-| [`complexity.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs) | Heurístico local puro y umbral 3 |
-| [`selection.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs) / [`attempt_outcome/mod.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs) | Cursor de candidatos, clasificación, relay pre-commit |
-| [`trust-levels.v1.json`](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json) | Presets de confianza |
-| [`news/2026-10-04-astra-qwen.en.md`](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-04-astra-qwen.en.md) / [`2026-10-14-routing-cache-cost.en.md`](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-14-routing-cache-cost.en.md) | Caso de coste y análisis de caché |
-
-### 11. Cuándo no usarlo
-
-- **Tareas muy cortas con 1–2 llamadas por turno**: poco beneficio y la pérdida de caché no se amortiza; un modelo fijo es más simple.
-- **El modelo de decisión no es fiable**: juzgar mal simple/complejo puede ahorrar donde no se debe o escalar sin necesidad; evalúa offline con tus tareas.
-- **Confundir heurística con evaluación de calidad**: las reglas solo miran si el texto *parece* complejo; no producen protección ni informe de confianza.
-- **Un solo proveedor con failover de canales**: basta prioridad, peso y pool de claves del gateway clásico.
-- **Permisos/auditoría estrictos**: Trust no cambia permisos, aprobaciones ni sandbox; eso sigue en agente y herramientas.
-
-### 12. Laboratorio: reproducir la política de grupos y el algoritmo puro
-
-[`labs/model-routing/`](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing) no necesita API de modelos:
-
-```bash
-node labs/model-routing/test.mjs
+```text
+Tabla original primary low_competence
+Tabla revisada regular simple_task
 ```
 
-Implementa `decideGroup` (umbrales, protección, relevancia, no disponible), `heuristicDecision` (términos locales + features estructurales + umbral 3 + fallback de continuación), `groupOrder` (relay Regular→Primary, sin degradar Primary) y `nextRelayStep` (solo pre-commit; credencial/cuota primero otra clave). Los tests replican los bordes de `group_policy_tests.rs`: 0.8/0.5, 0.799/0.499, umbral 0, partial/otra categoría/revisión vieja, relevancia `< 0.5` y no disponible, grupo único y heurística pura.
+El [código de la práctica](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/labs/model-routing/policy.mjs) elige el grupo con las puntuaciones que le das. No lee las tablas ni llama a ningún modelo. Escribe `.exit` y ejecuta `node labs/model-routing/test.mjs` para comprobar [otros casos límite](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/labs/model-routing/test.mjs).
 
-1. Ejecuta los tests y compara `policy.mjs` con `group_policy.rs` y `complexity.rs`.
-2. Añade presets `Trial / Familiar / Trusted / Hands-off` a `decideGroup` con tests de borde.
-3. Haz configurable `heuristicDecision` y prueba que cambiar reglas cambia puntuaciones sin reescribir historial.
-4. Extiende `nextRelayStep` a un bucle de candidatos con reason ledger y simula Regular agotado → Primary.
+::: details Dónde buscar en el código fuente
+
+| Pregunta | Referencia |
+|---|---|
+| ¿Qué modos de enrutamiento hay? | [Guía de enrutamiento](https://github.com/higress-group/HiRoute/blob/main/apps/website/content/guides/model-routing.en.md) · [types.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/types.rs) |
+| ¿Cuándo se activa la protección? | [group_policy.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs) · [Pruebas de límites](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) · [Niveles de confianza](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json) |
+| ¿Cómo puntúan las reglas locales? | [complexity.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs) |
+| ¿Cómo se decide el orden y cuándo se reutiliza un modelo? | [planner.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs) · [ranking.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs) |
+| ¿Qué fallos permiten cambiar de modelo? | [selection.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs) · [attempt_outcome](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs) |
+| ¿De dónde salen los datos de coste y caché? | [Caso práctico](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-04-astra-qwen.en.md) · [Análisis de caché](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-14-routing-cache-cost.en.md) |
+:::
 
 ## Para pensar
 
