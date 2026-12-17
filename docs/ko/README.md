@@ -6,6 +6,8 @@
 
 **키워드**: AI 게이트웨이 · LLM 게이트웨이 · AI Gateway · LLM Gateway · Key Pool · 멀티모델 라우팅 · OpenAI 호환 · Anthropic · Gemini · New API · Sub2API · LiteLLM · 속도 제한 · 과금 · 관측성
 
+> 처음 오셨나요? **[시작 가이드](https://finkyky.github.io/AI-Gateway-Cookbook/ko/guide)** 에서 샤오관 길잡이가 목표에 맞는 가장 짧은 읽기 경로와 데모를 안내합니다.
+
 > **AI 게이트웨이 = 통합 액세스 + 라우팅과 키 풀 + 과금과 관측성**. 27장과 부록으로 프로토콜 변환, 인증, 속도 제한, 라우팅과 키 풀, 캐시, 과금, 관측성, 보안과 컴플라이언스, 소스 읽기, 실전 사례까지 다룬다.
 
 - 온라인 읽기: https://finkyky.github.io/AI-Gateway-Cookbook/ko/

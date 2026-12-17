@@ -4,19 +4,22 @@ hero:
   name: AI 网关 Cookbook
   text: 从统一接口到号池调度
   tagline: 一本写给工程师的 AI 网关实战 Cookbook。小白能看懂，老手能查到源码级细节。
+  image:
+    src: /brand/mascot.svg
+    alt: 小关，AI Gateway Cookbook 机器人助教
   actions:
     - theme: brand
       text: 开始阅读
       link: /chapters/chapter-01
+    - theme: alt
+      text: 新手指引
+      link: /guide
     - theme: alt
       text: 互动演示
       link: /demos
     - theme: alt
       text: 下载 PDF
       link: /download
-    - theme: alt
-      text: English
-      link: /en/
 features:
   - title: 由总到分
     details: 先建立全局架构图，再逐个拆开路由、限流、号池、计费、观测等模块。
@@ -31,6 +34,8 @@ features:
   - title: 面向 GitHub 写作
     details: 每章都是 Markdown，VitePress 构建为静态网站，可直接托管到 GitHub Pages。
 ---
+
+<GuideAssistant compact />
 
 ## 本书目前在做什么
 

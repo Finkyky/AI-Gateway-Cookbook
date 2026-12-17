@@ -103,7 +103,8 @@ export default defineConfig({
   },
   transformHead: transformSeoHead,
   head: [
-    ['meta', { name: 'theme-color', content: '#3c6ef0' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+    ['meta', { name: 'theme-color', content: '#2f5bd8' }],
     ['meta', { name: 'keywords', content: 'AI 网关, LLM 网关, AI Gateway, LLM Gateway, Key Pool, 号池, 多模型路由, API 网关, OpenAI 兼容, Anthropic, Gemini, New API, Sub2API, LiteLLM, AI Gateway Cookbook' }],
     ['meta', { name: 'author', content: 'Finkyky' }],
     ['meta', { name: 'robots', content: 'index,follow' }],
@@ -117,6 +118,7 @@ export default defineConfig({
     ['meta', { name: 'twitter:image', content: `${SITE_URL}og.png` }],
   ],
   themeConfig: {
+    logo: '/logo.svg',
     search: {
       provider: 'local',
     },
@@ -130,6 +132,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: '首页', link: '/' },
+          { text: '新手指引', link: '/guide' },
           { text: '章节', link: '/chapters/chapter-01' },
           { text: '互动演示', link: '/demos' },
           { text: 'PDF 下载', link: '/download' },
@@ -165,6 +168,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Home', link: '/en/' },
+          { text: 'Guide', link: '/en/guide' },
           { text: 'Chapters', link: '/en/chapters/chapter-01' },
           { text: 'Demos', link: '/en/demos' },
           { text: 'PDF', link: '/en/download' },
@@ -185,6 +189,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: '首頁', link: '/zh-TW/' },
+          { text: '新手指引', link: '/zh-TW/guide' },
           { text: '章節', link: '/zh-TW/chapters/chapter-01' },
           { text: '互動示範', link: '/zh-TW/demos' },
           { text: 'PDF 下載', link: '/zh-TW/download' },
@@ -211,6 +216,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'ホーム', link: '/ja/' },
+          { text: 'はじめての方へ', link: '/ja/guide' },
           { text: '章節', link: '/ja/chapters/chapter-01' },
           { text: 'デモ', link: '/ja/demos' },
           { text: 'PDF', link: '/ja/download' },
@@ -237,6 +243,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: '홈', link: '/ko/' },
+          { text: '시작 가이드', link: '/ko/guide' },
           { text: '챕터', link: '/ko/chapters/chapter-01' },
           { text: '데모', link: '/ko/demos' },
           { text: 'PDF', link: '/ko/download' },
@@ -263,6 +270,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Inicio', link: '/es/' },
+          { text: 'Primeros pasos', link: '/es/guide' },
           { text: 'Capítulos', link: '/es/chapters/chapter-01' },
           { text: 'Demos', link: '/es/demos' },
           { text: 'PDF', link: '/es/download' },
@@ -289,6 +297,7 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Início', link: '/pt-BR/' },
+          { text: 'Primeiros passos', link: '/pt-BR/guide' },
           { text: 'Capítulos', link: '/pt-BR/chapters/chapter-01' },
           { text: 'Demos', link: '/pt-BR/demos' },
           { text: 'PDF', link: '/pt-BR/download' },

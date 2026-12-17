@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 480" role="img" aria-label="小关，AI Gateway Cookbook 机器人助教">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b7bf5"/>
+      <stop offset="1" stop-color="#2450c4"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf6"/>
+      <stop offset="1" stop-color="#eee9dc"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="210" cy="444" rx="132" ry="20" fill="#142033" opacity="0.12"/>
+
+  <!-- antenna -->
+  <path d="M210 112V72" stroke="#142033" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="210" cy="56" r="17" fill="#f6b545"/>
+  <circle cx="205" cy="51" r="5" fill="#fff7e2" opacity="0.9"/>
+  <path d="M238 48c8 7 13 16 15 26" fill="none" stroke="#2f5bd8" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+  <path d="M252 36c12 11 20 25 23 40" fill="none" stroke="#2f5bd8" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+
+  <!-- head shell -->
+  <rect x="92" y="104" width="236" height="180" rx="62" fill="url(#shell)"/>
+  <rect x="106" y="118" width="208" height="152" rx="48" fill="none" stroke="#fff" stroke-opacity="0.18" stroke-width="3"/>
+
+  <!-- side nodes -->
+  <rect x="66" y="166" width="28" height="62" rx="14" fill="#142033"/>
+  <rect x="326" y="166" width="28" height="62" rx="14" fill="#142033"/>
+  <circle cx="80" cy="197" r="6" fill="#f6b545"/>
+  <circle cx="340" cy="197" r="6" fill="#f6b545"/>
+
+  <!-- face plate -->
+  <rect x="122" y="136" width="176" height="112" rx="38" fill="url(#visor)"/>
+  <path d="M151 188c9-12 23-12 32 0" fill="none" stroke="#142033" stroke-width="10" stroke-linecap="round"/>
+  <path d="M237 188c9-12 23-12 32 0" fill="none" stroke="#142033" stroke-width="10" stroke-linecap="round"/>
+  <path d="M188 215c13 12 31 12 44 0" fill="none" stroke="#142033" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="150" cy="216" r="10" fill="#f6b545" opacity="0.38"/>
+  <circle cx="270" cy="216" r="10" fill="#f6b545" opacity="0.38"/>
+
+  <!-- body -->
+  <path d="M136 294c0-20 16-36 36-36h76c20 0 36 16 36 36v84c0 22-18 40-40 40h-68c-22 0-40-18-40-40v-84z" fill="url(#shell)"/>
+  <rect x="156" y="300" width="108" height="70" rx="18" fill="#f7f4ec"/>
+  <!-- chest flow mark -->
+  <circle cx="183" cy="335" r="9" fill="#2f5bd8"/>
+  <path d="M197 335h34" stroke="#142033" stroke-width="6" stroke-linecap="round"/>
+  <path d="M229 327l10 8-10 8" fill="none" stroke="#142033" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="247" cy="335" r="9" fill="#f6b545"/>
+
+  <!-- left arm (waving) -->
+  <path d="M142 318c-30-16-52-42-62-76" fill="none" stroke="#2f5bd8" stroke-width="32" stroke-linecap="round"/>
+  <circle cx="76" cy="228" r="24" fill="#f7f4ec" stroke="#c9c1b0" stroke-width="3"/>
+  <path d="M64 220c8-4 16-4 24 0M66 233c7 3 14 3 21 0" fill="none" stroke="#142033" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- right arm holding golden key -->
+  <path d="M278 318c30-4 54 8 72 32" fill="none" stroke="#2f5bd8" stroke-width="32" stroke-linecap="round"/>
+  <g transform="rotate(32 362 354)">
+    <circle cx="384" cy="338" r="15" fill="none" stroke="#d97706" stroke-width="9"/>
+    <path d="M383 352v38" stroke="#d97706" stroke-width="9" stroke-linecap="round"/>
+    <path d="M383 375h12M383 387h10" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <circle cx="362" cy="354" r="23" fill="#f7f4ec" stroke="#c9c1b0" stroke-width="3"/>
+  <path d="M352 348c7-4 14-4 21 0M352 360c7 3 14 3 20 0" fill="none" stroke="#142033" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- feet -->
+  <rect x="166" y="400" width="34" height="38" rx="17" fill="#142033"/>
+  <rect x="220" y="400" width="34" height="38" rx="17" fill="#142033"/>
+  <rect x="160" y="427" width="46" height="16" rx="8" fill="#0d1524"/>
+  <rect x="214" y="427" width="46" height="16" rx="8" fill="#0d1524"/>
+
+  <!-- little amber spark near book chest -->
+  <path d="M316 282l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#f6b545" opacity="0.9"/>
+</svg>

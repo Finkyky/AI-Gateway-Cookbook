@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added the AI Gateway Cookbook logo and Xiao Guan, a robot guide mascot.
+- Added localized getting-started pages in all 7 languages with a deterministic local guide: choose a goal or enter a keyword to get a recommended chapter path and matching demos.
+- Added the guide to the homepage hero, navigation, and README; refreshed the social preview image with the new brand assets.
+
 ## v1.3.0 (2026-12-16)
 
 - Added 22 new interactive demos (25 total) and embedded a matching demo in every chapter across all 7 language editions; `check:i18n` now verifies per-chapter demo coverage and demo files.

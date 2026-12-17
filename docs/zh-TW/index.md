@@ -4,19 +4,22 @@ hero:
   name: AI 閘道器 Cookbook
   text: 從統一介面到號池排程
   tagline: 一本寫給工程師的 AI 閘道器實戰 Cookbook。小白能看懂，老手能查到原始碼級細節。
+  image:
+    src: /brand/mascot.svg
+    alt: 小關，AI Gateway Cookbook 機器人助教
   actions:
     - theme: brand
       text: 開始閱讀
       link: /zh-TW/chapters/chapter-01
+    - theme: alt
+      text: 新手指引
+      link: /zh-TW/guide
     - theme: alt
       text: 互動演示
       link: /zh-TW/demos
     - theme: alt
       text: 下載 PDF
       link: /zh-TW/download
-    - theme: alt
-      text: English
-      link: /en/
 features:
   - title: 由總到分
     details: 先建立全域性架構圖，再逐個拆開路由、限流、號池、計費、觀測等模組。
@@ -31,6 +34,8 @@ features:
   - title: 面向 GitHub 寫作
     details: 每章都是 Markdown，VitePress 構建為靜態網站，可直接託管到 GitHub Pages。
 ---
+
+<GuideAssistant compact />
 
 ## 本書目前在做什麼
 

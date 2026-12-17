@@ -4,19 +4,22 @@ hero:
   name: AI Gateway Cookbook
   text: De APIs unificadas aos pools de chaves
   tagline: Um cookbook prático de gateways de IA para engenheiros. Acessível para iniciantes, profundo para experientes.
+  image:
+    src: /brand/mascot.svg
+    alt: Xiao Guan, o robô-guia do AI Gateway Cookbook
   actions:
     - theme: brand
       text: Começar a ler
       link: /pt-BR/chapters/chapter-01
+    - theme: alt
+      text: Primeiros passos
+      link: /pt-BR/guide
     - theme: alt
       text: Demos interativas
       link: /pt-BR/demos
     - theme: alt
       text: Baixar PDF
       link: /pt-BR/download
-    - theme: alt
-      text: English
-      link: /en/
 features:
   - title: Do geral ao específico
     details: Primeiro o mapa da arquitetura; depois roteamento, limites, key pools, cobrança e observabilidade.
@@ -31,6 +34,8 @@ features:
   - title: Feito para GitHub
     details: Capítulos em Markdown; VitePress gera um site estático para GitHub Pages.
 ---
+
+<GuideAssistant compact />
 
 ## Sobre o que é este livro
 
