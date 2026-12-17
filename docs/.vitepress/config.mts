@@ -24,7 +24,7 @@ const SITE_KEYWORDS = [
   'LiteLLM', 'HiRoute', 'AI Gateway Cookbook',
 ]
 const SITE_URL_ORIGIN = SITE_URL.replace(/\/$/, '')
-const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || ''
+const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || 'kFzs_D7ybTuEkz0APddgAB28Aw_ERBWJVWEmzEk1hgM'
 const BING_SITE_VERIFICATION = process.env.BING_SITE_VERIFICATION || ''
 
 function pagePathFor(relPath: string) {
