@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.0 (2026-12-17)
+
+- Expanded Chapter 8 in all 7 languages with a deep dive into HiRoute: stage-level model routing, the three-question decision model, threshold and low-score protection boundaries, pure local heuristic rules, deterministic planning and group ranking, `ContextHold`, pre-commit failure relay, cache-aware switching boundaries, trust presets, public experiments, and a source-reading map.
+- Added the sixth hands-on lab, `labs/model-routing/`, with 13 automated tests (35 lab checks total) reproducing HiRoute-style group selection, low-score protection, relevance suppression, pure heuristic rules, and candidate relay; `npm run test:labs` and the README lab tables now include it.
+- Added hands-on pointers in the Chapter 8 deep dive and updated the root/English READMEs and `labs/README.md` to describe six labs.
+
 ## v1.4.0 (2026-12-17)
 
 - Added the AI Gateway Cookbook logo and Xiao Guan, a robot guide mascot.

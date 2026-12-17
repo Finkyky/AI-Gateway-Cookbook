@@ -1,7 +1,7 @@
 {
   "name": "ai-gateway-cookbook",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "preview": "vitepress preview docs",
     "pdf": "node scripts/build-pdf.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "test:labs": "node labs/minimal-gateway/test.mjs && node labs/protocol-adapter/test.mjs && node labs/rate-limit/test.mjs && node labs/key-pool/test.mjs && node labs/billing/test.mjs"
+    "test:labs": "node labs/minimal-gateway/test.mjs && node labs/protocol-adapter/test.mjs && node labs/rate-limit/test.mjs && node labs/key-pool/test.mjs && node labs/billing/test.mjs && node labs/model-routing/test.mjs"
   },
   "devDependencies": {
     "markdown-it": "^15.1.0",
