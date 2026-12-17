@@ -40,7 +40,7 @@
 
 > 🌐 Or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** ([中文](https://finkyky.github.io/AI-Gateway-Cookbook/)) — language switch, dark mode, local search, chapter navigation, and interactive demos; rebuilt automatically on every push to `main`.
 >
-> Current version: [v1.4.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.4.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
+> Current version: [v1.5.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.5.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
 
 Chapter sources for all seven languages live under `docs/` (`chapters/`, `en/chapters/`, `zh-TW/chapters/`, `ja/chapters/`, `ko/chapters/`, `es/chapters/`, `pt-BR/chapters/`). Every chapter embeds its matching interactive demo ([full demo catalog](https://finkyky.github.io/AI-Gateway-Cookbook/demos)); demo sources are in [`../public/demos/`](../public/demos).
 
@@ -95,7 +95,7 @@ All seven editions are aligned chapter by chapter. Want to contribute another la
 
 ## 🧪 Hands-on labs
 
-The [`labs/`](../labs) directory contains five Node.js labs that need no real model API key. Each lab has its own README and automated tests:
+The [`labs/`](../labs) directory contains six Node.js labs that need no real model API key. Each lab has its own README and automated tests:
 
 ```bash
 npm run test:labs
@@ -108,6 +108,7 @@ npm run test:labs
 | [`labs/rate-limit/`](../labs/rate-limit) | Chapter 7 | Sliding window, token bucket, Redis Lua |
 | [`labs/key-pool/`](../labs/key-pool) | Chapter 9 | Key state machine, weighted selection, cooldown, disable |
 | [`labs/billing/`](../labs/billing) | Chapter 11 | Pre-consume, settle, refund, idempotency |
+| [`labs/model-routing/`](../labs/model-routing) | Chapter 8 | HiRoute-style three-question group selection, pure heuristic rules, low-score protection, and candidate relay |
 
 ## 💻 Run locally
 
@@ -127,7 +128,7 @@ Open `http://localhost:5173`. Requires Node.js 20+.
 | `npm run preview` | Preview the production build |
 | `npm run pdf` | Regenerate all seven PDF editions into `docs/public/downloads/` (requires Chrome/Edge locally; `CHROME_PATH` overrides) |
 | `npm run check:i18n` | Verify folders, chapters, appendices, and per-chapter demos across all seven languages |
-| `npm run test:labs` | Run the five hands-on lab test suites |
+| `npm run test:labs` | Run the six hands-on lab test suites |
 
 ```text
 docs/

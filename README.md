@@ -40,7 +40,7 @@
 
 > 🌐 也可 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（[English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)）——支持多语言切换、深色模式、本地搜索、章节导航和互动演示，每次 push 到 `main` 自动重新构建。
 >
-> 当前版本：[v1.4.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.4.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
+> 当前版本：[v1.5.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.5.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
 
 七种语言的正文源码分别在 `docs/chapters/`、`docs/en/chapters/`、`docs/zh-TW/chapters/`、`docs/ja/chapters/`、`docs/ko/chapters/`、`docs/es/chapters/`、`docs/pt-BR/chapters/`；每章都嵌入了对应的互动演示（[完整演示目录](https://finkyky.github.io/AI-Gateway-Cookbook/demos)），演示源码在 [`docs/public/demos/`](docs/public/demos)。
 
@@ -95,7 +95,7 @@
 
 ## 🧪 动手实验室
 
-仓库里的 [`labs/`](labs) 提供 5 个不需要真实模型 Key 的 Node.js 实验，对应书里的核心机制。每个目录都有独立 README 和自动化测试：
+仓库里的 [`labs/`](labs) 提供 6 个不需要真实模型 Key 的 Node.js 实验，对应书里的核心机制。每个目录都有独立 README 和自动化测试：
 
 ```bash
 npm run test:labs
@@ -108,6 +108,7 @@ npm run test:labs
 | [`labs/rate-limit/`](labs/rate-limit) | 第 7 章 | 滑动窗口、令牌桶和 Redis Lua |
 | [`labs/key-pool/`](labs/key-pool) | 第 9 章 | Key 状态机、加权选择、冷却和禁用 |
 | [`labs/billing/`](labs/billing) | 第 11 章 | 预扣、结算、退款和幂等 |
+| [`labs/model-routing/`](labs/model-routing) | 第 8 章 | HiRoute 风格的三问选组、纯启发式规则、低分保护与候选接力 |
 
 ## 💻 本地运行与构建
 
@@ -127,7 +128,7 @@ npm run dev
 | `npm run preview` | 预览构建产物 |
 | `npm run pdf` | 重新生成七种语言 PDF 到 `docs/public/downloads/`（需要本机 Chrome/Edge，可用 `CHROME_PATH` 指定） |
 | `npm run check:i18n` | 检查七种语言目录、章节、附录和每章演示是否齐全 |
-| `npm run test:labs` | 跑 5 个动手实验室的 Node.js 测试 |
+| `npm run test:labs` | 跑 6 个动手实验室的 Node.js 测试 |
 
 ```text
 docs/
