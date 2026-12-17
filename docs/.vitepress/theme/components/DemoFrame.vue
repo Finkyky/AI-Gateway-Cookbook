@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 
 const props = withDefaults(defineProps<{
@@ -18,7 +18,24 @@ const frameSrc = computed(() => {
   const sep = base.includes('?') ? '&' : '?'
   return `${base}${sep}lang=${encodeURIComponent(lang.value)}`
 })
-const heightStyle = computed(() => ({ height: props.height }))
+const frame = ref<HTMLIFrameElement>()
+const measuredHeight = ref('')
+let observer: ResizeObserver | undefined
+
+function fitDemo() {
+  observer?.disconnect()
+  const body = frame.value?.contentDocument?.body
+  if (!body?.firstElementChild || !window.ResizeObserver) return
+  observer = new ResizeObserver(() => {
+    const height = Math.ceil(body.getBoundingClientRect().height)
+    if (height) measuredHeight.value = `${height}px`
+  })
+  observer.observe(body)
+}
+
+onMounted(fitDemo)
+onBeforeUnmount(() => observer?.disconnect())
+
 const openLabels: Record<string, string> = {
   zh: '新窗口打开演示 ↗',
   'zh-TW': '在新視窗開啟示範 ↗',
@@ -47,10 +64,12 @@ const openLabel = computed(() => {
       </a>
     </div>
     <iframe
+      ref="frame"
       :src="frameSrc"
       :title="title"
-      :style="heightStyle"
+      :style="{ height: measuredHeight || height }"
       loading="lazy"
+      @load="fitDemo"
     />
     <figcaption v-if="caption || $slots.default" class="demo-frame__caption">
       <slot>{{ caption }}</slot>

@@ -296,9 +296,9 @@ function buildSidebar(localeDir, urlPrefix, partLabels, appendixLabel) {
 
 export default defineConfig({
   base,
+  srcExclude: ['**/README.md'],
   cleanUrls: true,
   lastUpdated: true,
-  ignoreDeadLinks: true,
   sitemap: {
     hostname: SITE_URL,
     transformItems: transformSitemapItems,

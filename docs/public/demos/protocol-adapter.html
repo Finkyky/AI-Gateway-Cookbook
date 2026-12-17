@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>同一句话，三种协议</title>
+  <title>同一句话，四种协议</title>
   <meta name="description" content="AI 网关协议转换互动演示：同一句话在 OpenAI Chat、Responses、Anthropic 与 Gemini 之间实时映射。" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <link rel="canonical" href="https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="AI Gateway Cookbook" />
   <meta property="og:url" content="https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html" />
-  <meta property="og:title" content="同一句话，三种协议" />
+  <meta property="og:title" content="同一句话，四种协议" />
   <meta property="og:description" content="AI 网关协议转换互动演示：同一句话在 OpenAI Chat、Responses、Anthropic 与 Gemini 之间实时映射。" />
   <meta property="og:image" content="https://finkyky.github.io/AI-Gateway-Cookbook/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="同一句话，三种协议" />
+  <meta name="twitter:title" content="同一句话，四种协议" />
   <meta name="twitter:description" content="AI 网关协议转换互动演示：同一句话在 OpenAI Chat、Responses、Anthropic 与 Gemini 之间实时映射。" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html#webpage","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html","name":"同一句话，三种协议","description":"AI 网关协议转换互动演示：同一句话在 OpenAI Chat、Responses、Anthropic 与 Gemini 之间实时映射。","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#website"},"primaryImageOfPage":"https://finkyky.github.io/AI-Gateway-Cookbook/og.png"},{"@type":"LearningResource","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html#demo","name":"同一句话，三种协议","description":"AI 网关协议转换互动演示：同一句话在 OpenAI Chat、Responses、Anthropic 与 Gemini 之间实时映射。","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#book"},"learningResourceType":"Interactive demo","educationalLevel":"Engineering","isAccessibleForFree":true},{"@type":"BreadcrumbList","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://finkyky.github.io/AI-Gateway-Cookbook/"},{"@type":"ListItem","position":2,"name":"互动演示","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos"},{"@type":"ListItem","position":3,"name":"同一句话，三种协议","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html#webpage","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html","name":"同一句话，四种协议","description":"AI 网关协议转换互动演示：同一句话在 OpenAI Chat、Responses、Anthropic 与 Gemini 之间实时映射。","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#website"},"primaryImageOfPage":"https://finkyky.github.io/AI-Gateway-Cookbook/og.png"},{"@type":"LearningResource","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html#demo","name":"同一句话，四种协议","description":"AI 网关协议转换互动演示：同一句话在 OpenAI Chat、Responses、Anthropic 与 Gemini 之间实时映射。","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#book"},"learningResourceType":"Interactive demo","educationalLevel":"Engineering","isAccessibleForFree":true},{"@type":"BreadcrumbList","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://finkyky.github.io/AI-Gateway-Cookbook/"},{"@type":"ListItem","position":2,"name":"互动演示","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos"},{"@type":"ListItem","position":3,"name":"同一句话，四种协议","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/protocol-adapter.html"}]}]}</script>
+  <link rel="stylesheet" href="demo-exercise.css" />
   <style>
     :root {
       --bg: #f5f7fb;
@@ -158,7 +159,7 @@
   <header class="top">
     <div>
       <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 2 章</p>
-      <h1 data-i18n="title">同一句话，三种协议</h1>
+      <h1 data-i18n="title">同一句话，四种协议</h1>
     </div>
     <div class="seg" id="langSeg">
       <button class="active" data-setlang="zh">中文</button>
@@ -211,7 +212,7 @@
     const UI = {
       zh: {
         eyebrow: '互动演示 · 第 2 章',
-        title: '同一句话，三种协议',
+        title: '同一句话，四种协议',
         systemLabel: '系统提示词',
         promptLabel: '用户问题',
         hint: '修改上面的内容，右侧请求体会实时变化。',
@@ -390,6 +391,7 @@
 
       lang = nextLang;
       document.documentElement.dataset.lang = lang;
+      window.demoShowExercise(lang);
       document.documentElement.lang = ((window.DEMO_LANGS || []).find((item) => item.code === lang) || {}).htmlLang || 'en';
       document.title = UI[lang].title;
       document.querySelectorAll('[data-i18n]').forEach((el) => {

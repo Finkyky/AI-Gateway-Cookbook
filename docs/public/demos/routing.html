@@ -4,30 +4,68 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>路由与优先级模拟</title>
-  <meta name="description" content="AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和与故障降级。" />
+  <meta name="description" content="AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和、故障降级与 HiRoute 三问选组。" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <link rel="canonical" href="https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="AI Gateway Cookbook" />
   <meta property="og:url" content="https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html" />
   <meta property="og:title" content="路由与优先级模拟" />
-  <meta property="og:description" content="AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和与故障降级。" />
+  <meta property="og:description" content="AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和、故障降级与 HiRoute 三问选组。" />
   <meta property="og:image" content="https://finkyky.github.io/AI-Gateway-Cookbook/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="路由与优先级模拟" />
-  <meta name="twitter:description" content="AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和与故障降级。" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html#webpage","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html","name":"路由与优先级模拟","description":"AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和与故障降级。","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#website"},"primaryImageOfPage":"https://finkyky.github.io/AI-Gateway-Cookbook/og.png"},{"@type":"LearningResource","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html#demo","name":"路由与优先级模拟","description":"AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和与故障降级。","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#book"},"learningResourceType":"Interactive demo","educationalLevel":"Engineering","isAccessibleForFree":true},{"@type":"BreadcrumbList","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://finkyky.github.io/AI-Gateway-Cookbook/"},{"@type":"ListItem","position":2,"name":"互动演示","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos"},{"@type":"ListItem","position":3,"name":"路由与优先级模拟","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html"}]}]}</script>
+  <meta name="twitter:description" content="AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和、故障降级与 HiRoute 三问选组。" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html#webpage","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html","name":"路由与优先级模拟","description":"AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和、故障降级与 HiRoute 三问选组。","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#website"},"primaryImageOfPage":"https://finkyky.github.io/AI-Gateway-Cookbook/og.png"},{"@type":"LearningResource","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html#demo","name":"路由与优先级模拟","description":"AI 网关路由与负载均衡互动演示：优先级分层、加权随机、粘性亲和、故障降级与 HiRoute 三问选组。","url":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html","inLanguage":"zh-CN","isPartOf":{"@id":"https://finkyky.github.io/AI-Gateway-Cookbook/#book"},"learningResourceType":"Interactive demo","educationalLevel":"Engineering","isAccessibleForFree":true},{"@type":"BreadcrumbList","@id":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://finkyky.github.io/AI-Gateway-Cookbook/"},{"@type":"ListItem","position":2,"name":"互动演示","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos"},{"@type":"ListItem","position":3,"name":"路由与优先级模拟","item":"https://finkyky.github.io/AI-Gateway-Cookbook/demos/routing.html"}]}]}</script>
   <link rel="stylesheet" href="demo-kit.css" />
 </head>
 <body>
   <header class="top">
     <div>
       <p class="eyebrow" data-i18n="eyebrow">互动演示 · 第 8 章</p>
-      <h1 data-i18n="title">优先级分层 + 加权随机 + 粘性亲和</h1>
+      <h1 data-i18n="title">渠道分流与 HiRoute 三问选组</h1>
     </div>
     <div class="seg" id="langSeg"></div>
   </header>
 
+  <div class="controls">
+    <button type="button" class="btn primary" id="channelsBtn" aria-pressed="true" data-i18n="channelMode">渠道分流</button>
+    <button type="button" class="btn" id="groupsBtn" aria-pressed="false" data-i18n="groupMode">HiRoute 三问选组</button>
+  </div>
+
+  <section class="panel" id="groups" hidden>
+    <p class="muted" data-i18n="scope"></p>
+    <div class="grid two">
+      <div class="field">
+        <label for="simple"><span data-i18n="simple"></span> · <output id="simpleValue" for="simple"></output></label>
+        <input type="range" id="simple" min="0" max="1" step="0.001" value="0.8" />
+      </div>
+      <div class="field">
+        <label for="threshold"><span data-i18n="threshold"></span> · <output id="thresholdValue" for="threshold"></output></label>
+        <input type="range" id="threshold" min="0" max="1" step="0.001" value="0.8" />
+      </div>
+      <div class="field">
+        <label for="score"><span data-i18n="score"></span> · <output id="scoreValue" for="score"></output></label>
+        <input type="range" id="score" min="0" max="1" step="0.001" value="0.5" />
+      </div>
+      <div class="field">
+        <label for="relevance"><span data-i18n="relevance"></span> · <output id="relevanceValue" for="relevance"></output></label>
+        <input type="range" id="relevance" min="0" max="1" step="0.001" value="0.5" />
+      </div>
+    </div>
+    <div class="controls">
+      <label><input type="checkbox" id="unknown" /> <span data-i18n="unknown"></span></label>
+      <button type="button" class="btn" id="boundary" data-i18n="boundary"></button>
+      <button type="button" class="btn" id="protect" data-i18n="protect"></button>
+      <button type="button" class="btn" id="release" data-i18n="release"></button>
+    </div>
+    <div role="status">
+      <div class="pipeline" id="steps"></div>
+      <div class="result" id="decision"></div>
+    </div>
+  </section>
+
+  <div id="distribution">
   <section class="panel">
     <div class="controls">
       <button type="button" class="btn primary" id="sendOne" data-i18n="sendOne">发送 1 个请求</button>
@@ -41,16 +79,34 @@
 
   <section class="panel">
     <div class="cards" id="channels" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));"></div>
-    <div class="result" id="last"></div>
+    <div class="result" id="last" role="status"></div>
     <div class="log" id="log" style="margin-top:10px"></div>
   </section>
 
+  </div>
   <script src="demo-i18n.js"></script>
   <script src="demo-kit.js"></script>
   <script>
     const PACK = {
       zh: {
-        eyebrow: '互动演示 · 第 8 章', title: '优先级分层 + 加权随机 + 粘性亲和',
+        eyebrow: '互动演示 · 第 8 章', title: '渠道分流与 HiRoute 三问选组',
+        channelMode: '渠道分流',
+        groupMode: 'HiRoute 三问选组',
+        scope: '这是独立的模型选组实验。假设上轮评分完整、有效且来自同一任务。先选预设，再用方向键微调 0.001。',
+        simple: '简单概率',
+        threshold: '简单阈值',
+        score: '上轮胜任分',
+        relevance: '问题相关性',
+        unknown: '相关性未知',
+        boundary: '刚好达标',
+        protect: '触发保护',
+        release: '解除保护',
+        regular: '常规组',
+        primary: '主力组',
+        base: '胜任分达标，按简单概率选组。',
+        suppressed: '问题不再相关，忽略历史低分，按简单概率选组。',
+        retained: '相关性未知，保留低分保护。',
+        applied: '问题仍相关，低分保护生效。',
         sendOne: '发送 1 个请求', sendTen: '连续发 10 个', reset: '重置',
         stickyLabel: '开启粘性会话', failPrimary: '主力层故障（A/B 均 503）',
         hint: '先在同优先级里按权重抽签；整层不可用时才降到下一优先级。粘性会话会固定在同一个渠道。',
@@ -62,7 +118,24 @@
         logFailover: '优先级 1 全部不可用 → 尝试优先级 2',
       },
       en: {
-        eyebrow: 'Interactive demo · Chapter 8', title: 'Priority tiers + weighted random + sticky affinity',
+        eyebrow: 'Interactive demo · Chapter 8', title: 'Channel routing and HiRoute group selection',
+        channelMode: 'Channel routing',
+        groupMode: 'HiRoute · Three questions',
+        scope: 'Separate model selection exercise. Assume a fresh, complete score for the same task. Pick a preset, then use arrow keys for steps of 0.001.',
+        simple: 'Simple probability',
+        threshold: 'Threshold',
+        score: 'Previous competence',
+        relevance: 'Relevance',
+        unknown: 'Relevance unknown',
+        boundary: 'At the boundary',
+        protect: 'Trigger protection',
+        release: 'Release protection',
+        regular: 'Regular group',
+        primary: 'Primary group',
+        base: 'Score meets the floor. Use the simplicity threshold.',
+        suppressed: 'Unrelated problem. Ignore the low score and use the threshold.',
+        retained: 'Unknown relevance. Keep protection.',
+        applied: 'Related problem. Low score triggers protection.',
         sendOne: 'Send 1 request', sendTen: 'Send 10 in a row', reset: 'Reset',
         stickyLabel: 'Enable sticky session', failPrimary: 'Primary tier down (A/B both 503)',
         hint: 'Draw by weight inside the same priority; only drop to the next tier when the whole tier fails. Sticky sessions pin one channel.',
@@ -74,7 +147,24 @@
         logFailover: 'All priority-1 channels unavailable → trying priority 2',
       },
       'zh-TW': {
-        eyebrow: '互動示範 · 第 8 章', title: '優先級分層 + 加權隨機 + 黏性親和',
+        eyebrow: '互動示範 · 第 8 章', title: '渠道分流與 HiRoute 三問選組',
+        channelMode: '渠道分流',
+        groupMode: 'HiRoute 三問選組',
+        scope: '這是獨立的模型選組實驗。假設上輪評分完整、有效且來自同一任務。先選預設，再用方向鍵微調 0.001。',
+        simple: '簡單機率',
+        threshold: '簡單門檻',
+        score: '上輪勝任分',
+        relevance: '問題相關性',
+        unknown: '相關性未知',
+        boundary: '剛好達標',
+        protect: '觸發保護',
+        release: '解除保護',
+        regular: '常規組',
+        primary: '主力組',
+        base: '勝任分達標，按簡單機率選組。',
+        suppressed: '問題不再相關，忽略歷史低分，按簡單機率選組。',
+        retained: '相關性未知，保留低分保護。',
+        applied: '問題仍相關，低分保護生效。',
         sendOne: '發送 1 個請求', sendTen: '連續發 10 個', reset: '重設',
         stickyLabel: '開啟黏性工作階段', failPrimary: '主力層故障（A/B 均 503）',
         hint: '先在同優先級裡按權重抽籤；整層不可用時才降到下一優先級。黏性工作階段會固定在同一個渠道。',
@@ -86,7 +176,24 @@
         logFailover: '優先級 1 全部不可用 → 嘗試優先級 2',
       },
       ja: {
-        eyebrow: 'インタラクティブデモ · 第 8 章', title: '優先度層 + 重み付きランダム + スティッキー',
+        eyebrow: 'インタラクティブデモ · 第 8 章', title: 'チャネル分配と HiRoute グループ選択',
+        channelMode: 'チャネル配分',
+        groupMode: 'HiRoute・3つの問い',
+        scope: '独立したモデル選択の実験です。同じタスクの完全で有効なスコアを想定。例を選び、矢印キーで 0.001 ずつ調整します。',
+        simple: '簡単な確率',
+        threshold: 'しきい値',
+        score: '前回の評価',
+        relevance: '関連度',
+        unknown: '関連度不明',
+        boundary: '境界値',
+        protect: '保護を発動',
+        release: '保護を解除',
+        regular: '通常グループ',
+        primary: '主力グループ',
+        base: '評価は合格。確率で選択。',
+        suppressed: '関連が薄いため、低評価を無視して確率で選択。',
+        retained: '関連度不明のため保護を維持。',
+        applied: '関連があるため低評価保護を適用。',
         sendOne: '1 リクエスト送信', sendTen: '10 回連続送信', reset: 'リセット',
         stickyLabel: 'スティッキーセッションを有効化', failPrimary: '主力層障害（A/B とも 503）',
         hint: '同じ優先度内で重みにより抽選。層全体が使えない時だけ次の優先度へ。スティッキーは同じチャネルに固定します。',
@@ -98,7 +205,24 @@
         logFailover: '優先度 1 が全て利用不可 → 優先度 2 を試行',
       },
       ko: {
-        eyebrow: '인터랙티브 데모 · 제8장', title: '우선순위 계층 + 가중 랜덤 + 고정 세션',
+        eyebrow: '인터랙티브 데모 · 제8장', title: '채널 분배와 HiRoute 그룹 선택',
+        channelMode: '채널 분배',
+        groupMode: 'HiRoute · 세 가지 질문',
+        scope: '별도의 모델 선택 실험입니다. 같은 작업의 유효하고 완전한 점수를 가정합니다. 예시를 고르고 화살표 키로 0.001씩 조정하세요.',
+        simple: '단순할 확률',
+        threshold: '기준값',
+        score: '이전 수행 점수',
+        relevance: '관련성',
+        unknown: '관련성 미상',
+        boundary: '경계값',
+        protect: '보호 적용',
+        release: '보호 해제',
+        regular: '일반 그룹',
+        primary: '주력 그룹',
+        base: '기준 점수를 충족해 확률로 선택합니다.',
+        suppressed: '관련성이 낮아 이전 점수를 무시하고 확률로 선택합니다.',
+        retained: '관련성을 몰라 보호를 유지합니다.',
+        applied: '관련성이 있어 낮은 점수에 따른 보호를 적용합니다.',
         sendOne: '요청 1개 보내기', sendTen: '10개 연속 보내기', reset: '초기화',
         stickyLabel: '고정 세션 사용', failPrimary: '주 계층 장애(A/B 모두 503)',
         hint: '같은 우선순위 안에서 가중치로 뽑고, 계층 전체가 안 될 때만 다음 우선순위로 내려갑니다. 고정 세션은 한 채널에 붙습니다.',
@@ -110,7 +234,24 @@
         logFailover: '우선순위 1 전부 불가 → 우선순위 2 시도',
       },
       es: {
-        eyebrow: 'Demo interactiva · Capítulo 8', title: 'Prioridades + azar ponderado + afinidad pegajosa',
+        eyebrow: 'Demo interactiva · Capítulo 8', title: 'Canales y selección de grupo con HiRoute',
+        channelMode: 'Canales',
+        groupMode: 'HiRoute · Tres preguntas',
+        scope: 'Ejercicio independiente de selección de modelo. Se supone una puntuación completa y reciente de la misma tarea. Elige un ejemplo y ajusta con las flechas de 0,001 en 0,001.',
+        simple: 'Probabilidad de tarea sencilla',
+        threshold: 'Umbral',
+        score: 'Competencia anterior',
+        relevance: 'Relevancia',
+        unknown: 'Relevancia desconocida',
+        boundary: 'En el límite',
+        protect: 'Activar protección',
+        release: 'Quitar protección',
+        regular: 'Grupo normal',
+        primary: 'Grupo principal',
+        base: 'Puntuación suficiente. Decide la probabilidad.',
+        suppressed: 'Sin relación. Se ignora la nota baja y decide la probabilidad.',
+        retained: 'Relevancia desconocida. Se mantiene la protección.',
+        applied: 'Problema relacionado. La nota baja activa la protección.',
         sendOne: 'Enviar 1 petición', sendTen: 'Enviar 10 seguidas', reset: 'Reiniciar',
         stickyLabel: 'Activar sesión pegajosa', failPrimary: 'Capa principal caída (A/B dan 503)',
         hint: 'Se sortea por peso dentro de la misma prioridad; solo se baja de capa si toda falla. La sesión pegajosa fija un canal.',
@@ -122,7 +263,24 @@
         logFailover: 'Toda la prioridad 1 no está disponible → probando prioridad 2',
       },
       'pt-BR': {
-        eyebrow: 'Demo interativa · Capítulo 8', title: 'Prioridades + sorteio ponderado + afinidade pegajosa',
+        eyebrow: 'Demo interativa · Capítulo 8', title: 'Canais e seleção de grupo com HiRoute',
+        channelMode: 'Canais',
+        groupMode: 'HiRoute · Três perguntas',
+        scope: 'Exercício independente de seleção de modelo. Supõe uma avaliação completa e recente da mesma tarefa. Escolha um exemplo e ajuste com as setas em passos de 0,001.',
+        simple: 'Probabilidade de tarefa simples',
+        threshold: 'Limiar',
+        score: 'Competência anterior',
+        relevance: 'Relevância',
+        unknown: 'Relevância desconhecida',
+        boundary: 'No limite',
+        protect: 'Ativar proteção',
+        release: 'Remover proteção',
+        regular: 'Grupo normal',
+        primary: 'Grupo principal',
+        base: 'Nota suficiente. A probabilidade decide.',
+        suppressed: 'Sem relação. A nota baixa é ignorada e a probabilidade decide.',
+        retained: 'Relevância desconhecida. A proteção é mantida.',
+        applied: 'Problema relacionado. A nota baixa ativa a proteção.',
         sendOne: 'Enviar 1 requisição', sendTen: 'Enviar 10 seguidas', reset: 'Redefinir',
         stickyLabel: 'Ativar sessão pegajosa', failPrimary: 'Camada principal fora (A/B retornam 503)',
         hint: 'Sorteia por peso dentro da mesma prioridade; só desce de camada se toda ela falhar. A sessão pegajosa fixa um canal.',
@@ -144,6 +302,50 @@
     const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
     const $ = (id) => document.getElementById(id);
 
+    function showGroups(active) {
+      $('distribution').hidden = active;
+      $('groups').hidden = !active;
+      for (const id of ['channelsBtn', 'groupsBtn']) {
+        const selected = (id === 'groupsBtn') === active;
+        $(id).classList.toggle('primary', selected);
+        $(id).setAttribute('aria-pressed', String(selected));
+      }
+    }
+
+    function renderGroups() {
+      const unknown = $('unknown').checked;
+      $('relevance').disabled = unknown;
+      for (const id of ['simple', 'threshold', 'score', 'relevance']) {
+        $(id + 'Value').value = $(id).disabled ? '—' : $(id).valueAsNumber.toFixed(3);
+      }
+      const simple = $('simple').valueAsNumber >= $('threshold').valueAsNumber;
+      const low = $('score').valueAsNumber < 0.5;
+      const released = low && !unknown && $('relevance').valueAsNumber < 0.5;
+      const regular = simple && (!low || released);
+      const steps = [
+        `${kit.t('simple')} ${simple ? '≥' : '<'} ${$('thresholdValue').value}`,
+        `${kit.t('score')} ${low ? '<' : '≥'} 0.500`,
+      ];
+      if (low) steps.push(unknown ? kit.t('unknown') : `${kit.t('relevance')} ${released ? '<' : '≥'} 0.500`);
+      $('steps').innerHTML = steps.map(step => `<span class="step">${kit.esc(step)}</span>`).join(' → ');
+      const reason = !low ? 'base' : released ? 'suppressed' : unknown ? 'retained' : 'applied';
+      $('decision').className = 'result ' + (regular ? 'ok' : 'warn');
+      $('decision').textContent = `${kit.t(regular ? 'regular' : 'primary')} · ${kit.t(reason)}`;
+    }
+
+    $('channelsBtn').onclick = () => showGroups(false);
+    $('groupsBtn').onclick = () => showGroups(true);
+    $('groups').addEventListener('input', renderGroups);
+    for (const id of ['boundary', 'protect', 'release']) {
+      $(id).onclick = () => {
+        $('simple').value = $('threshold').value = '0.8';
+        $('score').value = id === 'boundary' ? '0.5' : '0.499';
+        $('relevance').value = id === 'release' ? '0.499' : '0.5';
+        $('unknown').checked = false;
+        renderGroups();
+      };
+    }
+
     function channelStatus(ch) {
       return state.failPrimary && ch.prio === 1 ? 'degraded' : 'healthy';
     }
@@ -160,49 +362,31 @@
 
     function choose() {
       const healthy = CHANNELS.filter((ch) => channelStatus(ch) === 'healthy');
-      if (state.sticky) {
-        if (state.stickyChannel) {
-          const pinned = healthy.find((ch) => ch.id === state.stickyChannel);
-          if (pinned) return { ch: pinned, kind: 'sticky' };
-          state.logs.push(kit.t('logClearAffinity', { channel: state.stickyChannel }));
-          state.stickyChannel = null;
-        } else {
-          const minPrio = Math.min(...healthy.map((ch) => ch.prio));
-          const picked = pickWeighted(healthy.filter((ch) => ch.prio === minPrio));
-          state.stickyChannel = picked.id;
-          return { ch: picked, kind: 'pick' };
-        }
+      if (state.stickyChannel) {
+        const pinned = healthy.find((ch) => ch.id === state.stickyChannel);
+        if (pinned) return { ch: pinned, kind: 'sticky' };
+        state.logs.push({ key: 'logClearAffinity', channel: state.stickyChannel });
       }
       const minPrio = Math.min(...healthy.map((ch) => ch.prio));
       const inTier = healthy.filter((ch) => ch.prio === minPrio);
       const picked = pickWeighted(inTier);
+      state.stickyChannel = state.sticky ? picked.id : null;
       if (minPrio > 1) {
-        state.logs.push(kit.t('logFailover'));
+        state.logs.push({ key: 'logFailover' });
         return { ch: picked, kind: 'fallback' };
       }
       return { ch: picked, kind: 'pick' };
     }
 
     function sendOne() {
-      if (state.sticky && state.failPrimary && state.stickyChannel) {
-        const pinnedCh = CHANNELS.find((ch) => ch.id === state.stickyChannel);
-        if (pinnedCh && channelStatus(pinnedCh) === 'degraded') {
-          state.logs.push(kit.t('logClearAffinity', { channel: state.stickyChannel }));
-          state.stickyChannel = null;
-        }
-      }
       const result = choose();
       state.counts[result.ch.id] += 1;
-      const text = result.kind === 'sticky'
-        ? kit.t('lastSticky', { channel: result.ch.id })
-        : result.kind === 'fallback'
-          ? kit.t('lastFallback', { channel: result.ch.id })
-          : kit.t('lastPick', { channel: result.ch.id, prio: result.ch.prio });
-      state.last = { text, kind: result.kind };
+      state.last = result;
       if (state.logs.length > 12) state.logs = state.logs.slice(-12);
     }
 
     function render() {
+      renderGroups();
       state.sticky = $('sticky').checked;
       state.failPrimary = $('failPrimary').checked;
       if (!state.sticky) state.stickyChannel = null;
@@ -217,19 +401,19 @@
       const lastEl = $('last');
       if (state.last) {
         lastEl.className = 'result ' + (state.last.kind === 'fallback' ? 'warn' : 'ok');
-        lastEl.textContent = state.last.text;
+        const { kind, ch } = state.last;
+        const key = { sticky: 'lastSticky', fallback: 'lastFallback', pick: 'lastPick' }[kind];
+        lastEl.textContent = kit.t(key, { channel: ch.id, prio: ch.prio });
       } else {
         lastEl.className = 'result';
         lastEl.textContent = '—';
       }
-      $('log').innerHTML = state.logs.map((line) => `<div class="warn">${kit.esc(line)}</div>`).join('') || '<span class="dim">—</span>';
+      $('log').textContent = state.logs.map(line => kit.t(line.key, line)).join('\n') || '—';
       $('log').scrollTop = $('log').scrollHeight;
     }
 
-    let sticky = true;
-    let failPrimary = false;
-    $('sticky').addEventListener('change', () => { sticky = $('sticky').checked; state.sticky = sticky; render(); });
-    $('failPrimary').addEventListener('change', () => { failPrimary = $('failPrimary').checked; state.failPrimary = failPrimary; render(); });
+    $('sticky').addEventListener('change', render);
+    $('failPrimary').addEventListener('change', render);
     $('sendOne').addEventListener('click', () => { sendOne(); render(); });
     $('sendTen').addEventListener('click', () => { for (let i = 0; i < 10; i++) sendOne(); render(); });
     $('resetBtn').addEventListener('click', () => {

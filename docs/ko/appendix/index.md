@@ -87,7 +87,39 @@ LiteLLM, Bifrost, Portkey Gateway, Agent Router(구 Envoy AI Gateway), Apache AP
 
 제1장은 통합 입구·토큰 과금·중앙 거버넌스. 제2장은 토큰은 글자 수가 아니며 스트림 중간 에러에 주의. 제5장은 변환 불가를 명시하고 도구 인자를 이벤트 넘어 연결. 제6장은 클라이언트 토큰과 업스트림 키 분리, 캐시/제한/로그/어피니티에 테넌트 포함. 제9장은 쿨다운/비활성 키를 건너뛰고 실패 시 어피니티 삭제. 제11장은 최대 출력으로 사전 차감, 실사용량 정산, 멱등성. 제13장은 SSRF와 로그 내 비밀 정보. 제25장은 업스트림 401을 502로 바꾸고 키 비활성화. 제26장은 합법적 자사 키 회전과 공유/도용의 차이.
 
+- **제3장**: 설정과 요청 경로를 나눠 그린다. 유효한 설정은 재사용하되 예산 확인 실패 시 유료 호출을 멈춘다.
+- **제4장**: 채널은 연결 대상, 키는 호출 자격, 기능은 지원 작업을 나타낸다.
+- **제7장**: 입력만 세면 100,000 ÷ 20,000 = 5. 여섯 번째 요청은 60 RPM보다 먼저 TPM에 걸린다.
+- **제8장**: 가중치 3:1은 독립 추첨 시 75%와 25%의 확률이지 네 번마다 적용되는 할당량이 아니다.
+- **제10장**: 온도가 샘플링을 바꾼다. 의미 비교 전에 테넌트, 모델 버전, 샘플링 설정을 맞춘다.
+- **제12장**: 같은 시간대의 채널별 P99, 첫 토큰 시간, 대기 시간을 비교하고 ID로 느린 요청을 추적한다.
+- **제14장**: 도구는 별도 승인하고 요청자, 도구, 인자 요약, 승인자, 시간, 결과를 기록한다.
+- **제15장**: 연결, 첫 토큰, 유휴, 전체 제한 시간을 분리하고 느린 시작과 불규칙한 청크를 재현한다.
+- **제16장**: JSON도 바이트로 전달한다. 수신량이 1 MiB를 넘으면 멈추고 413을 반환한다.
+- **제17장**: 노드마다 적용된 버전과 해시를 확인한다. 알림 수신은 적용을 의미하지 않는다.
+- **제18장**: 버퍼링은 첫 표시를 늦춘다. 호환 열을 추가하고 데이터 이전과 읽기·쓰기 전환 후 기존 열을 제거한다.
+- **제19장**: 문자와 행 분할, 여러 줄 데이터, 주석 하트비트, 종료 이벤트 누락을 시험한다. 중단은 성공이 아니다.
+- **제20장**: 진입점, 처리기, 변환기, 계량을 추적한다. 제어 영역을 분리하면 설정 배포와 전달 경로가 분리된다.
+- **제21장**: 필수 조건으로 거른 뒤 비용, 운영, 제어 가중치를 바꿔 순위가 유지되는지 본다.
+- **제22장**: 입력 길이, 응답 모드, 동시성을 조합해 처리량, P99, 오류율을 기록한다.
+- **제23장**: 주문과 결제 이벤트 ID를 각각 중복 제거한다. 환불은 원주문에 연결하고 중복 알림은 재입금하지 않는다.
+- **제24장**: 기본 월 비용은 100,000 × (0.003 × 0.85 + 0.0032) = 575달러. 시간대, 요금 버전, 사용량 분류를 맞춘다.
+- **제27장**: 예측을 가설로 바꾸고 버전, 표본, 비용, 지연을 기록해 다음 분기에 다시 측정한다.
+
 ## 부록 H 실험 환경
+
+저장소 루트에서 Node.js 22로 실습 6개를 실행합니다. 모델 API 키는 필요 없으며 16장은 모의 서버를 사용합니다.
+
+```bash
+npm run test:labs
+```
+
+- [제5장 · protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter) · `node labs/protocol-adapter/test.mjs`
+- [제7장 · rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit) · `node labs/rate-limit/test.mjs`
+- [제8장 · model-routing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing) · `node labs/model-routing/test.mjs`
+- [제9장 · key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool) · `node labs/key-pool/test.mjs`
+- [제11장 · billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing) · `node labs/billing/test.mjs`
+- [제16장 · minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway) · `node labs/minimal-gateway/test.mjs`
 
 Node.js 20+, Docker + Docker Compose, curl. 사이트는 저장소 루트에서 `npm install`, `npm run dev`. 최소 게이트웨이는 제16장 `server.mjs`. 실제 프로젝트는 공식 Compose로 띄워 curl/SDK로 확인.
 

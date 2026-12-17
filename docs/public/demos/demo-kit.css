@@ -1,3 +1,4 @@
+@import './demo-exercise.css';
 :root {
   --bg: #f5f7fb;
   --panel: #ffffff;
@@ -97,6 +98,12 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .step.error { border-color: #fca5a5; background: var(--bad-soft); color: var(--bad); }
 .arrow { color: var(--muted); font-size: 12px; }
 @media (max-width: 720px) {
-  .grid.two, .grid.three { grid-template-columns: 1fr; }
-  .top { flex-direction: column; }
+  .grid.two, .grid.three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  body { padding: 10px; }
+  .seg button { white-space: normal; }
+  .panel { padding: 10px; overflow-x: auto; }
+  .stat-row { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+  .stat b { font-size: 16px; }
 }

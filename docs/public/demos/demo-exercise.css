@@ -1,0 +1,25 @@
+.demo-exercise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  background: var(--brand-soft, #eef3ff);
+  border-left: 3px solid var(--brand);
+  border-radius: 4px 10px 10px 4px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.demo-exercise a { color: var(--brand); font-weight: 600; }
+
+@media (max-width: 720px) {
+  header.top { flex-direction: column; }
+  header.top > *, .controls > *, .seg { max-width: 100%; }
+  .seg { flex-wrap: wrap; }
+  .layout > *, .grid > * { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  body { overflow-wrap: anywhere; }
+}

@@ -35,6 +35,7 @@
       if (nextLang) lang = nextLang;
       const meta = ((window.DEMO_LANGS || []).find((item) => item.code === lang)) || {};
       document.documentElement.dataset.lang = lang;
+      window.demoShowExercise(lang);
       document.documentElement.lang = meta.htmlLang || lang;
       document.title = t('title');
       document.querySelectorAll('[data-i18n]').forEach((el) => {

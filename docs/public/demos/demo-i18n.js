@@ -10,6 +10,255 @@
   ];
 
   window.DEMO_LANGS = LANGS;
+  const exercises = {
+    'gateway-journey': {
+      zh: '比较正常请求和 429，哪一步开始不同？',
+      en: 'Compare a normal request with a 429. Where do the paths diverge?',
+      'zh-TW': '比較正常請求和 429，哪一步開始不同？',
+      ja: '正常時と 429 で、どの段階から経路が変わりますか？',
+      ko: '정상 요청과 429의 경로가 어디서 달라지나요?',
+      es: 'Compara una petición normal con un 429. ¿Dónde cambia la ruta?',
+      'pt-BR': 'Compare uma requisição normal com um 429. Onde o caminho muda?',
+    },
+    'protocol-adapter': {
+      zh: '改写系统提示词，切换四个标签，找到保存它的字段。',
+      en: 'Edit the system prompt. Find its field in each of the four tabs.',
+      'zh-TW': '改寫系統提示詞，切換四個分頁，找出儲存它的欄位。',
+      ja: 'システム指示を変え、4つのタブで格納先を探しましょう。',
+      ko: '시스템 지시를 바꾸고 네 탭에서 해당 필드를 찾으세요.',
+      es: 'Edita la instrucción del sistema y localiza su campo en las cuatro pestañas.',
+      'pt-BR': 'Edite a instrução do sistema e localize o campo nas quatro abas.',
+    },
+    'architecture-map': {
+      zh: '先发布配置，再模拟 Redis 故障并发送请求。流程停在哪一步？',
+      en: 'Publish a change, simulate a Redis outage and send a request. Where does it stop?',
+      'zh-TW': '先發布設定，再模擬 Redis 故障並傳送請求。流程停在哪一步？',
+      ja: '設定を公開し、Redis 障害時にリクエストを送るとどこで止まりますか？',
+      ko: '설정 배포 후 Redis 장애 상태로 요청을 보내세요. 어디서 멈추나요?',
+      es: 'Publica un cambio, simula un fallo de Redis y envía una petición. ¿Dónde se detiene?',
+      'pt-BR': 'Publique uma alteração, simule uma falha do Redis e envie uma requisição. Onde ela para?',
+    },
+    'ecosystem-map': {
+      zh: '分别选代理和托管服务，各找一个项目，比较谁负责运维。',
+      en: 'Pick a proxy and a hosted service. Who operates each one?',
+      'zh-TW': '各選一個代理和託管服務，比較誰負責維運。',
+      ja: 'プロキシとホスト型を1つずつ選び、運用者を比べましょう。',
+      ko: '프록시와 호스팅 서비스를 하나씩 골라 운영 주체를 비교하세요.',
+      es: 'Elige un proxy y un servicio gestionado. ¿Quién opera cada uno?',
+      'pt-BR': 'Escolha um proxy e um serviço gerenciado. Quem opera cada um?',
+    },
+    'auth-rbac': {
+      zh: '查看一次正常请求的结果，哪些信息属于租户？',
+      en: 'Review a successful request. Which details belong to the tenant?',
+      'zh-TW': '查看一次正常請求的結果，哪些資訊屬於租戶？',
+      ja: '正常なリクエストでテナントに属する情報を探しましょう。',
+      ko: '정상 요청에서 테넌트에 속한 정보를 찾아보세요.',
+      es: 'Revisa una petición correcta. ¿Qué datos corresponden al inquilino?',
+      'pt-BR': 'Examine uma requisição bem-sucedida. Quais dados pertencem ao locatário?',
+    },
+    'rate-limit': {
+      zh: '连发 8 次，重置后用长上下文再试。为什么通过数从 5 变成 2？',
+      en: 'Send eight requests. Reset and repeat with long context. Why do passes drop from five to two?',
+      'zh-TW': '連發 8 次，重設後用長上下文再試。為何通過數從 5 變成 2？',
+      ja: '8連続送信し、リセット後に長文で再実行。成功が5件から2件になる理由は？',
+      ko: '8회 전송 후 초기화하고 긴 문맥으로 반복하세요. 왜 5건에서 2건으로 줄까요?',
+      es: 'Envía ocho peticiones, reinicia y repite con contexto largo. ¿Por qué pasan dos en vez de cinco?',
+      'pt-BR': 'Envie oito requisições, reinicie e repita com contexto longo. Por que passam duas em vez de cinco?',
+    },
+    'routing': {
+      zh: '切到 HiRoute，依次点三个预设。哪一个 0.499 让请求回到常规组？',
+      en: 'In HiRoute, try the three presets. Which 0.499 sends the request back to the regular group?',
+      'zh-TW': '切到 HiRoute，依序點三個預設。哪個 0.499 讓請求回到常規組？',
+      ja: 'HiRoute の3例を試し、どの 0.499 で通常グループに戻るか確認しましょう。',
+      ko: 'HiRoute 예시 세 개 중 어떤 0.499가 일반 그룹으로 되돌리나요?',
+      es: 'Prueba los tres ejemplos de HiRoute. ¿Qué 0,499 devuelve la petición al grupo normal?',
+      'pt-BR': 'Teste os três exemplos do HiRoute. Qual 0,499 devolve a requisição ao grupo normal?',
+    },
+    'key-pool': {
+      zh: '在正常场景下比较轮询和加权随机，各发 8 次，记录分布。',
+      en: 'In the normal scenario, compare eight round-robin picks with eight weighted draws.',
+      'zh-TW': '在正常情境比較輪詢和加權隨機，各發 8 次，記錄分布。',
+      ja: '正常時にラウンドロビンと重み付き抽選を各8回試し、分布を比べましょう。',
+      ko: '정상 상태에서 순환 방식과 가중 무작위 방식을 8회씩 비교하세요.',
+      es: 'En condiciones normales, compara ocho turnos rotativos con ocho sorteos ponderados.',
+      'pt-BR': 'No cenário normal, compare oito seleções em rodízio com oito sorteios ponderados.',
+    },
+    'cache': {
+      zh: '依次问两种说法，再换一种缓存模式重复。比较回源次数。',
+      en: 'Ask both versions in order. Switch modes and repeat. Compare upstream calls.',
+      'zh-TW': '依序問兩種說法，切換快取模式後重試，比較回源次數。',
+      ja: '2通りの質問を順に送り、モードごとの上流呼び出し回数を比べましょう。',
+      ko: '두 표현을 차례로 묻고 모드를 바꿔 반복하세요. 호출 횟수를 비교하세요.',
+      es: 'Prueba las dos frases en orden y repite en otro modo. Compara las llamadas al proveedor.',
+      'pt-BR': 'Teste as duas frases em ordem e repita em outro modo. Compare as chamadas ao provedor.',
+    },
+    'billing': {
+      zh: '按默认值执行，再重放两次。用预扣减退款，核对净扣款是否仍为 $0.008400。',
+      en: 'Run the defaults, then replay twice. Is the reserve minus the refund still $0.008400?',
+      'zh-TW': '按預設值執行，再重播兩次。預扣減退款是否仍為 $0.008400？',
+      ja: '初期値で実行して2回再精算。確保額から返金を引くと $0.008400 のままですか？',
+      ko: '기본값으로 실행하고 두 번 재실행하세요. 선차감액에서 환불액을 빼면 여전히 $0.008400인가요?',
+      es: 'Ejecuta los valores iniciales y repite la liquidación dos veces. ¿La reserva menos el reembolso sigue siendo $0.008400?',
+      'pt-BR': 'Execute com os valores iniciais e repita a liquidação duas vezes. A reserva menos o reembolso continua em $0.008400?',
+    },
+    'observability': {
+      zh: '先跑正常流量，再让上游变慢。成功率不变时，P99 怎么变？',
+      en: 'Run normal traffic, then a slow upstream. What happens to P99 at the same success rate?',
+      'zh-TW': '先跑正常流量，再讓上游變慢。成功率不變時，P99 怎麼變？',
+      ja: '正常時と上流遅延時で、成功率が同じでも P99 はどう変わりますか？',
+      ko: '정상 요청 후 느린 업스트림을 선택하세요. 성공률이 같아도 P99는 어떻게 변하나요?',
+      es: 'Prueba tráfico normal y después un proveedor lento. ¿Qué pasa con P99 si la tasa de éxito no cambia?',
+      'pt-BR': 'Teste tráfego normal e depois um provedor lento. Como muda o P99 com a mesma taxa de sucesso?',
+    },
+    'security-ssrf': {
+      zh: '查看脱敏后的示例日志，哪些信息还能用来排查问题？',
+      en: 'Read the redacted sample log. What remains useful for diagnosis?',
+      'zh-TW': '查看遮罩後的範例日誌，哪些資訊仍可用來排查問題？',
+      ja: 'マスク後のログで調査に役立つ情報は何ですか？',
+      ko: '마스킹된 로그에서 진단에 도움이 되는 정보는 무엇인가요?',
+      es: '¿Qué datos del registro anonimizado siguen siendo útiles para el diagnóstico?',
+      'pt-BR': 'Quais dados do registro mascarado ainda ajudam no diagnóstico?',
+    },
+    'mcp-tools': {
+      zh: '观察只读角色调用文档搜索时留下的审计记录。',
+      en: 'Inspect the audit trail for a document search by the read-only role.',
+      'zh-TW': '觀察唯讀角色搜尋文件時留下的稽核紀錄。',
+      ja: '閲覧専用ロールによる文書検索の監査記録を確認しましょう。',
+      ko: '읽기 전용 역할의 문서 검색 감사 기록을 확인하세요.',
+      es: 'Examina la auditoría de una búsqueda de documentos con el rol de solo lectura.',
+      'pt-BR': 'Confira a auditoria de uma busca de documentos com o perfil de leitura.',
+    },
+    'streaming-lab': {
+      zh: '只改变代理缓冲开关，比较两次的首字时间和总耗时。',
+      en: 'Change only proxy buffering. Compare first-token time and total duration.',
+      'zh-TW': '只改代理緩衝開關，比較首字時間和總耗時。',
+      ja: 'バッファリングだけを切り替え、初回トークン時間と総時間を比べましょう。',
+      ko: '프록시 버퍼링만 바꾸고 첫 토큰 시간과 총 시간을 비교하세요.',
+      es: 'Cambia solo el búfer del proxy. Compara el tiempo al primer token y la duración total.',
+      'pt-BR': 'Altere apenas o buffer do proxy. Compare o tempo até o primeiro token e a duração total.',
+    },
+    'minimal-gateway': {
+      zh: '同一路径分别打开、关闭流式响应，比较返回格式。',
+      en: 'Keep the path fixed. Compare the response formats with streaming on and off.',
+      'zh-TW': '同一路徑分別開啟、關閉串流回應，比較回傳格式。',
+      ja: '同じパスでストリーミングの有無による応答形式の違いを比べましょう。',
+      ko: '같은 경로에서 스트리밍을 켜고 끄며 응답 형식을 비교하세요.',
+      es: 'Sin cambiar la ruta, compara las respuestas con y sin streaming.',
+      'pt-BR': 'Na mesma rota, compare as respostas com e sem streaming.',
+    },
+    'production-checklist': {
+      zh: '逐项勾选到下一个阶段，还有哪些上线条件没有满足？',
+      en: 'Check items until the stage changes. Which launch requirements are still missing?',
+      'zh-TW': '逐項勾選到下一階段，還有哪些上線條件未滿足？',
+      ja: '次の段階まで項目を選び、未達の公開条件を確認しましょう。',
+      ko: '단계가 바뀔 때까지 선택하세요. 남은 출시 조건은 무엇인가요?',
+      es: 'Marca elementos hasta cambiar de etapa. ¿Qué falta para el lanzamiento?',
+      'pt-BR': 'Marque itens até mudar de etapa. O que falta para o lançamento?',
+    },
+    'test-matrix': {
+      zh: '先跑基线，再只勾选缓冲缺陷。预测哪一列会出现 4 个失败。',
+      en: 'Run a baseline. Enable only buffering. Predict which column will show four failures.',
+      'zh-TW': '先跑基準，再只勾選緩衝缺陷。預測哪一欄會出現 4 個失敗。',
+      ja: '基準を測り、バッファリングだけを有効にするとどの列で4件失敗しますか？',
+      ko: '기준 테스트 후 버퍼링만 켜세요. 어느 열에서 4건이 실패할까요?',
+      es: 'Ejecuta la prueba base y activa solo el búfer. ¿Qué columna tendrá cuatro fallos?',
+      'pt-BR': 'Execute a linha de base e ative só o buffer. Qual coluna terá quatro falhas?',
+    },
+    'source-map': {
+      zh: '选两个项目，跟踪同一请求阶段，比较对应的模块名称。',
+      en: 'Pick two projects and compare the modules for the same request stage.',
+      'zh-TW': '選兩個專案，追蹤同一請求階段，比較對應模組。',
+      ja: '2つのプロジェクトで同じ処理段階のモジュールを比べましょう。',
+      ko: '두 프로젝트에서 같은 요청 단계의 모듈을 비교하세요.',
+      es: 'Compara los módulos de dos proyectos en la misma etapa de la petición.',
+      'pt-BR': 'Compare os módulos de dois projetos na mesma etapa da requisição.',
+    },
+    'selection-scorecard': {
+      zh: '把可控性权重从 1 拉到 5，哪种方案的分数变化最大？',
+      en: 'Move control from 1 to 5. Which score changes the most?',
+      'zh-TW': '把可控性權重從 1 拉到 5，哪種方案的分數變化最大？',
+      ja: '制御性の重みを1から5に変えると、どの案の点数が最も変わりますか？',
+      ko: '제어 가중치를 1에서 5로 올리면 어느 점수가 가장 많이 바뀌나요?',
+      es: 'Sube el peso del control de 1 a 5. ¿Qué puntuación cambia más?',
+      'pt-BR': 'Aumente o peso do controle de 1 para 5. Qual pontuação muda mais?',
+    },
+    'case-studies': {
+      zh: '比较企业内部入口和多租户 SaaS。租户信息在哪些环节需要保留？',
+      en: 'Compare internal access with SaaS. Which stages need tenant context?',
+      'zh-TW': '比較企業內部入口和多租戶 SaaS。哪些階段需保留租戶資訊？',
+      ja: '社内利用と SaaS を比べ、テナント情報が必要な段階を探しましょう。',
+      ko: '사내 서비스와 SaaS를 비교하세요. 어느 단계에 테넌트 정보가 필요한가요?',
+      es: 'Compara el acceso interno con SaaS. ¿Qué etapas necesitan datos del inquilino?',
+      'pt-BR': 'Compare o acesso interno com SaaS. Quais etapas exigem o contexto do locatário?',
+    },
+    'ops-console': {
+      zh: '连续点两次支付回调。对照余额和订单状态，确认只入账一次。',
+      en: 'Click the payment callback twice. Verify one credit against the order status and balance.',
+      'zh-TW': '連點兩次付款回呼。對照餘額和訂單狀態，確認只入帳一次。',
+      ja: '決済通知を2回実行し、残高と注文状態から入金が1回だけか確認しましょう。',
+      ko: '결제 콜백을 두 번 눌러 잔액과 주문 상태에서 한 번만 입금됐는지 확인하세요.',
+      es: 'Ejecuta dos veces la notificación de pago. Comprueba en el pedido y el saldo que solo se acredita una vez.',
+      'pt-BR': 'Acione duas vezes a notificação de pagamento. Confira no pedido e no saldo se houve só um crédito.',
+    },
+    'cost-calculator': {
+      zh: '保持用量不变，提高缓存命中率。为什么输出费用没有打折？',
+      en: 'Raise the cache hit rate without changing usage. Why is output not discounted?',
+      'zh-TW': '保持用量不變，提高快取命中率。為何輸出費用沒有打折？',
+      ja: '使用量を変えずヒット率を上げます。出力費用が割引されないのはなぜですか？',
+      ko: '사용량은 그대로 두고 캐시 적중률을 높이세요. 왜 출력 비용은 그대로인가요?',
+      es: 'Sube los aciertos de caché sin cambiar el consumo. ¿Por qué no se descuenta la salida?',
+      'pt-BR': 'Aumente os acertos de cache sem mudar o consumo. Por que a saída não tem desconto?',
+    },
+    'troubleshooter': {
+      zh: '选一个故障现象，写下第一项要查的证据，再看可能的根因。',
+      en: 'Choose a symptom and name the first evidence to check before reading the causes.',
+      'zh-TW': '選一個故障現象，寫下第一項要查的證據，再看可能的根因。',
+      ja: '症状を選び、原因を見る前に最初に確認する証拠を書きましょう。',
+      ko: '증상을 고르고 원인을 읽기 전에 먼저 확인할 근거를 적으세요.',
+      es: 'Elige un síntoma y anota qué comprobarías primero antes de leer las causas.',
+      'pt-BR': 'Escolha um sintoma e anote o que verificaria primeiro antes de ler as causas.',
+    },
+    'compliance-check': {
+      zh: '选一个情境，说出判断前还需要确认的授权信息。',
+      en: 'Choose a scenario. What permission would you need to confirm first?',
+      'zh-TW': '選一個情境，說明判斷前還要確認的授權資訊。',
+      ja: '例を選び、判断の前に確認したい許諾を挙げましょう。',
+      ko: '상황을 고르고 먼저 확인할 승인 사항을 적으세요.',
+      es: 'Elige un caso. ¿Qué permiso debes confirmar primero?',
+      'pt-BR': 'Escolha um caso. Que permissão precisa confirmar primeiro?',
+    },
+    'trend-radar': {
+      zh: '拖动年份，找出一项变色的能力。它是情景假设，不是实测数据。',
+      en: 'Move the year and find a feature that changes color. This is a scenario, not measured data.',
+      'zh-TW': '拖動年份，找出一項變色的能力。這是情境假設，不是實測資料。',
+      ja: '年を変え、色が変わる機能を探しましょう。実測値ではなく仮説です。',
+      ko: '연도를 바꿔 색이 변하는 기능을 찾아보세요. 실측값이 아닌 가정입니다.',
+      es: 'Cambia el año y busca una función que cambie de color. Es una hipótesis, no una medición.',
+      'pt-BR': 'Mude o ano e encontre um recurso que muda de cor. É uma hipótese, não uma medição.',
+    },
+  };
+  const labs = {
+    'protocol-adapter': 'protocol-adapter', 'rate-limit': 'rate-limit', routing: 'model-routing',
+    'key-pool': 'key-pool', billing: 'billing', 'minimal-gateway': 'minimal-gateway',
+  };
+  const demoId = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const exercise = document.createElement('aside');
+  exercise.className = 'demo-exercise';
+  const prompt = document.createElement('span');
+  exercise.append(prompt);
+  if (labs[demoId]) {
+    const link = document.createElement('a');
+    link.href = `https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/${labs[demoId]}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = `labs/${labs[demoId]} ↗`;
+    exercise.append(link);
+  }
+  if (exercises[demoId]) document.querySelector('header.top').after(exercise);
+  window.demoShowExercise = function (lang) {
+    prompt.textContent = exercises[demoId]?.[lang] || '';
+  };
+
   window.demoLangFromCode = function (raw) {
     const value = String(raw || '').toLowerCase();
     const order = [
@@ -173,7 +422,7 @@
 
   const keyPool = {
     'zh-TW': {
-      eyebrow: '互動示範 · 第 9 章預告', title: '號池排程器', strategyLabel: '策略', stRR: '輪詢', stW: '加權隨機', stLU: '最少使用', stH: '健康優先',
+      eyebrow: '互動示範 · 第 9 章', title: '號池排程器', strategyLabel: '策略', stRR: '輪詢', stW: '加權隨機', stLU: '最少使用', stH: '健康優先',
       scenarioLabel: '故障', scN: '正常', scR: '首個 Key 回傳 429', scA: '首個 Key 回傳 401', sendOne: '發送 1 個請求', sendEight: '連續發 8 個', reset: '重設', historyTitle: '排程紀錄',
       total: '請求數', successes: '成功', failures: '失敗', retries: '重試', used: '已用', successesShort: '成功', failuresShort: '失敗', weight: '權重',
       idleHint: '點擊「發送 1 個請求」或「連續發 8 個」，觀察閘道器如何挑選 Key。',
@@ -194,7 +443,7 @@
       channels: { chA: '渠道 A', chB: '渠道 B' }, historyEmpty: '還沒有排程紀錄。',
     },
     ja: {
-      eyebrow: 'インタラクティブデモ · 第 9 章予告', title: 'キープールスケジューラー', strategyLabel: '戦略', stRR: 'ラウンドロビン', stW: '重み付きランダム', stLU: '最少使用', stH: '健康優先',
+      eyebrow: 'インタラクティブデモ · 第 9 章', title: 'キープールスケジューラー', strategyLabel: '戦略', stRR: 'ラウンドロビン', stW: '重み付きランダム', stLU: '最少使用', stH: '健康優先',
       scenarioLabel: '障害', scN: '正常', scR: '最初のキーが 429', scA: '最初のキーが 401', sendOne: '1 リクエスト送信', sendEight: '8 回連続送信', reset: 'リセット', historyTitle: 'スケジュール履歴',
       total: 'リクエスト', successes: '成功', failures: '失敗', retries: 'リトライ', used: '使用', successesShort: '成功', failuresShort: '失敗', weight: '重み',
       idleHint: '「1 リクエスト送信」または「8 回連続送信」を押して、キーの選ばれ方を見てみよう。',
@@ -215,7 +464,7 @@
       channels: { chA: 'チャネル A', chB: 'チャネル B' }, historyEmpty: 'まだ履歴はありません。',
     },
     ko: {
-      eyebrow: '인터랙티브 데모 · 제9장 예고', title: '키 풀 스케줄러', strategyLabel: '전략', stRR: '라운드 로빈', stW: '가중 랜덤', stLU: '최소 사용', stH: '건강 우선',
+      eyebrow: '인터랙티브 데모 · 제9장', title: '키 풀 스케줄러', strategyLabel: '전략', stRR: '라운드 로빈', stW: '가중 랜덤', stLU: '최소 사용', stH: '건강 우선',
       scenarioLabel: '장애', scN: '정상', scR: '첫 키가 429 반환', scA: '첫 키가 401 반환', sendOne: '요청 1개 보내기', sendEight: '8개 연속 보내기', reset: '초기화', historyTitle: '스케줄 기록',
       total: '요청 수', successes: '성공', failures: '실패', retries: '재시도', used: '사용', successesShort: '성공', failuresShort: '실패', weight: '가중치',
       idleHint: '“요청 1개 보내기” 또는 “8개 연속 보내기”를 눌러 키 선택을 관찰하세요.',
@@ -236,7 +485,7 @@
       channels: { chA: '채널 A', chB: '채널 B' }, historyEmpty: '아직 스케줄 기록이 없습니다.',
     },
     es: {
-      eyebrow: 'Demo interactiva · avance del capítulo 9', title: 'Programador de pool de claves', strategyLabel: 'Estrategia', stRR: 'Round robin', stW: 'Aleatorio ponderado', stLU: 'Menos usada', stH: 'Salud primero',
+      eyebrow: 'Demo interactiva · Capítulo 9', title: 'Programador de pool de claves', strategyLabel: 'Estrategia', stRR: 'Round robin', stW: 'Aleatorio ponderado', stLU: 'Menos usada', stH: 'Salud primero',
       scenarioLabel: 'Fallo', scN: 'Normal', scR: 'La primera clave da 429', scA: 'La primera clave da 401', sendOne: 'Enviar 1 petición', sendEight: 'Enviar 8 seguidas', reset: 'Reiniciar', historyTitle: 'Historial de asignación',
       total: 'Peticiones', successes: 'Éxito', failures: 'Fallos', retries: 'Reintentos', used: 'usada', successesShort: 'ok', failuresShort: 'err', weight: 'peso',
       idleHint: 'Pulsa «Enviar 1 petición» o «Enviar 8 seguidas» y observa cómo se elige cada clave.',
@@ -257,7 +506,7 @@
       channels: { chA: 'Canal A', chB: 'Canal B' }, historyEmpty: 'Aún no hay historial.',
     },
     'pt-BR': {
-      eyebrow: 'Demo interativa · prévia do capítulo 9', title: 'Escalonador de pool de chaves', strategyLabel: 'Estratégia', stRR: 'Round robin', stW: 'Aleatório ponderado', stLU: 'Menos usada', stH: 'Saúde primeiro',
+      eyebrow: 'Demo interativa · Capítulo 9', title: 'Escalonador de pool de chaves', strategyLabel: 'Estratégia', stRR: 'Round robin', stW: 'Aleatório ponderado', stLU: 'Menos usada', stH: 'Saúde primeiro',
       scenarioLabel: 'Falha', scN: 'Normal', scR: 'Primeira chave retorna 429', scA: 'Primeira chave retorna 401', sendOne: 'Enviar 1 requisição', sendEight: 'Enviar 8 seguidas', reset: 'Redefinir', historyTitle: 'Histórico de escalonamento',
       total: 'Requisições', successes: 'Sucesso', failures: 'Falhas', retries: 'Retentativas', used: 'usada', successesShort: 'ok', failuresShort: 'err', weight: 'peso',
       idleHint: 'Clique em “Enviar 1 requisição” ou “Enviar 8 seguidas” e veja como cada chave é escolhida.',

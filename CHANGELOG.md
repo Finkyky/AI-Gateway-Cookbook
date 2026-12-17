@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.7.0 (2026-12-17)
+
+- Added a guided exercise in seven languages to all 25 demos, direct links to six labs, responsive embedded frames and narrow-screen layouts.
+- Added a HiRoute group-selection simulator, adjustable semantic cache thresholds, billing replay and balance checks in integer microdollars, and a monthly cost breakdown. Reset now stops pending metrics updates.
+- Expanded exercise hints and lab instructions across all editions, corrected README links, and rebuilt the seven PDFs with clickable, language-specific demo URLs.
+- Enabled VitePress dead-link checks for site pages, checked repository README paths separately, and added `npm run check:demos` for headless browser checks.
+
 ## v1.6.0 (2026-12-17)
 
 - SEO overhaul: per-page JSON-LD (`Book`, `WebSite`, `WebPage`, chapter `TechArticle`, `BreadcrumbList`), consistent `en-US` + `x-default` hreflang in HTML and sitemap, per-page robots directives allowing large image previews, article Open Graph metadata, and richer homepage/guide descriptions.

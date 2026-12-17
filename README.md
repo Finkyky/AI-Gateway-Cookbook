@@ -40,7 +40,7 @@
 
 > 🌐 也可 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（[English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)）——支持多语言切换、深色模式、本地搜索、章节导航和互动演示，每次 push 到 `main` 自动重新构建。
 >
-> 当前版本：[v1.6.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.6.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
+> 当前版本：[v1.7.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.7.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
 
 七种语言的正文源码分别在 `docs/chapters/`、`docs/en/chapters/`、`docs/zh-TW/chapters/`、`docs/ja/chapters/`、`docs/ko/chapters/`、`docs/es/chapters/`、`docs/pt-BR/chapters/`；每章都嵌入了对应的互动演示（[完整演示目录](https://finkyky.github.io/AI-Gateway-Cookbook/demos)），演示源码在 [`docs/public/demos/`](docs/public/demos)。
 
@@ -128,6 +128,7 @@ npm run dev
 | `npm run preview` | 预览构建产物 |
 | `npm run pdf` | 重新生成七种语言 PDF 到 `docs/public/downloads/`（需要本机 Chrome/Edge，可用 `CHROME_PATH` 指定） |
 | `npm run check:i18n` | 检查七种语言目录、章节、附录和每章演示是否齐全 |
+| `npm run check:demos` | 用本机 Chrome/Edge 验证演示的七语切换、窄屏布局及关键交互（可指定 `CHROME_PATH`） |
 | `npm run test:labs` | 跑 6 个动手实验室的 Node.js 测试 |
 
 ```text
@@ -173,7 +174,7 @@ labs/
 大部分章节只需要能看懂 JSON、HTTP 和后端代码；第 2 章会补齐 Token、SSE 和四家协议的基础。源码导读和号池章节会深入到 Go/Python 项目的结构，但都先用大白话解释。
 
 **Q：互动演示能直接玩吗？**
-可以，3 个演示都是纯 HTML/CSS/JS，不需要后端：请求旅程、协议适配器、号池调度器。在线站点和 PDF 里都有入口，源码在 `docs/public/demos/`。
+可以，25 个演示都是纯 HTML/CSS/JS，不需要后端。每个演示都有七语练习提示，其中 6 个还可跳转到配套 Node.js 实验。在线站点和 PDF 里都有入口，源码在 `docs/public/demos/`。
 
 **Q：内容里的项目、价格、协议信息会过时吗？**
 会。AI 网关生态变化很快，书中会标注 2026 年的生态现状；使用具体项目前请核对官方仓库、许可证和最新文档。

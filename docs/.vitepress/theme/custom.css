@@ -109,6 +109,12 @@
   text-decoration: underline;
 }
 
+@media (max-width: 540px) {
+  .demo-frame__dots { display: none; }
+  .demo-frame__bar { flex-wrap: wrap; gap: 4px 10px; }
+  .demo-frame__title { flex-basis: 100%; white-space: normal; }
+}
+
 .demo-frame iframe {
   display: block;
   width: 100%;

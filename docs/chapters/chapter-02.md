@@ -91,7 +91,7 @@ Token 是模型处理文本的最小单位，不同的模型分词器不一样�
 
 改一改下面演示里的提示词，同一句话在四种协议下的请求体会立刻变出来。
 
-<DemoFrame src="/demos/protocol-adapter.html" title="演示：同一句话，三种协议" height="640px" />
+<DemoFrame src="/demos/protocol-adapter.html" title="演示：同一句话，四种协议" height="640px" />
 
 ## 工具调用不是一步完事
 

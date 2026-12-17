@@ -131,15 +131,46 @@ route:
 
 - **第 1 章**：能說出統一入口、Token 計費、多供應商與集中治理；小規模不一定需要閘道器。
 - **第 2 章**：系統提示詞位置不同；Token 不等於字數；流式錯誤可能出現在 200 響應中段。
+- **第 3 章**：分開畫出設定發布和請求轉送。可沿用有效快照，預算檢查失敗則暫停付費請求。
+- **第 4 章**：渠道指向服務入口，Key 是呼叫憑證，能力描述模型支援的任務。
 - **第 5 章**：轉換失敗要明確報錯或降級；工具呼叫引數需跨事件拼接。
 - **第 6 章**：客戶端令牌不能洩露上游 Key；快取、限流、日誌、親和都要帶租戶維度。
-- **第 8/9 章**：粘性會話用於多輪/快取；粘住 Key 失敗要清親和並重選；排程要跳過冷卻/停用 Key。
+- **第 7 章**：只計輸入時，100,000 ÷ 20,000 = 5 次。第 6 次先碰 TPM，還沒到 60 RPM。
+- **第 8 章**：同層 3:1 表示獨立抽樣機率為 75% 和 25%，不是每四次的固定配額。
+- **第 9 章**：粘性會話用於多輪/快取；粘住 Key 失敗要清親和並重選；排程要跳過冷卻/停用 Key。
+- **第 10 章**：溫度影響取樣。先比對租戶、模型版本和取樣參數，再判斷語意相似度。
 - **第 11 章**：預扣需按最大輸出保守估計，結算按真實 usage；併發要冪等和事務/Lua。
+- **第 12 章**：按渠道比較同一時段的 P99、首字時間和排隊時間，再依 ID 追蹤慢請求。
 - **第 13 章**：SSRF 要校驗協議、DNS 解析後的 IP 和重定向；日誌不得含明文金鑰。
+- **第 14 章**：工具執行獨立授權。記錄申請人、工具、參數摘要、審核人、時間和結果。
+- **第 15 章**：分開計算連線、首字、串流閒置和總逾時。模擬慢首字與不均勻分塊。
+- **第 16 章**：非串流 JSON 也能按位元組轉送。累計接收量，超過 1 MiB 時停止並回傳 413。
+- **第 17 章**：逐一核對各節點實際載入的版本與摘要。收到通知不代表已生效。
+- **第 18 章**：緩衝會推遲首塊顯示。先加相容欄位，遷移並切換讀寫後再移除舊欄位。
+- **第 19 章**：SSE 測試涵蓋跨塊字元、跨塊行、多行資料、註解心跳及缺少結束事件；斷流不算成功。
+- **第 20 章**：沿入口、處理器、轉接器與計量模組追蹤同一請求。控制面分離可避免設定發布阻塞轉送。
+- **第 21 章**：先篩選硬性限制，再為成本、維運與可控性加權，調整權重檢查排名。
+- **第 22 章**：交叉測試輸入長度、回應模式與並行級別，逐格記錄吞吐量、P99 和錯誤率。
+- **第 23 章**：訂單號和付款事件號分別去重，退款關聯原訂單。重複通知不得再次入帳。
+- **第 24 章**：按預設值，月成本為 100,000 × (0.003 × 0.85 + 0.0032) = 575 美元。對帳先統一時區、價格版本和用量分類。
 - **第 25 章**：上游 401 建議閘道器返回 502 並停用 Key；排錯先看 request_id 與鏈路。
 - **第 26 章**：合法自有 Key 輪詢 ≠ 共享/盜用賬號；公開服務注意備案、實名、內容安全。
+- **第 27 章**：把趨勢寫成可驗證假設，記錄版本、樣本、成本和延遲，下季用相同方法重測。
 
 ## 附錄 H 實驗環境搭建說明
+
+在儲存庫根目錄用 Node.js 22 執行六個本機實驗，不需真實模型金鑰。第 16 章使用模擬上游。
+
+```bash
+npm run test:labs
+```
+
+- [第 5 章 · protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter) · `node labs/protocol-adapter/test.mjs`
+- [第 7 章 · rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit) · `node labs/rate-limit/test.mjs`
+- [第 8 章 · model-routing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing) · `node labs/model-routing/test.mjs`
+- [第 9 章 · key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool) · `node labs/key-pool/test.mjs`
+- [第 11 章 · billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing) · `node labs/billing/test.mjs`
+- [第 16 章 · minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway) · `node labs/minimal-gateway/test.mjs`
 
 - 基礎工具：Node.js 20+、Go 1.22+、Docker + Docker Compose、curl。
 - 本書站點：倉庫根目錄執行 `npm install`、`npm run dev`，開啟 `http://localhost:5173`。

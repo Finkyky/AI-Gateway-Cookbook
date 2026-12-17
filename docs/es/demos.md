@@ -27,7 +27,7 @@ Las 25 demos son páginas HTML/CSS/JS autónomas sin backend. Soportan los 7 idi
 | Capítulo 5 | <DemoLink src="/demos/protocol-adapter.html" label="Una frase, varios protocolos" /> |
 | Capítulo 6 | <DemoLink src="/demos/auth-rbac.html" label="Auth de tokens y comprobación de permisos" /> |
 | Capítulo 7 | <DemoLink src="/demos/rate-limit.html" label="Simulador de límites RPM / TPM" /> |
-| Capítulo 8 | <DemoLink src="/demos/routing.html" label="Prioridades + azar ponderado + afinidad pegajosa" /> |
+| Capítulo 8 | <DemoLink src="/demos/routing.html" label="Canales y selección de grupo con HiRoute" /> |
 | Capítulo 9 | <DemoLink src="/demos/key-pool.html" label="Programador de pool de claves" /> |
 | Capítulo 10 | <DemoLink src="/demos/cache.html" label="Caché exacta vs caché semántica" /> |
 | Capítulo 11 | <DemoLink src="/demos/billing.html" label="Pre-consumo → ejecución → liquidación / reembolso" /> |

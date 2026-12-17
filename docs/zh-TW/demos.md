@@ -27,7 +27,7 @@
 | 第 5 章 | <DemoLink src="/demos/protocol-adapter.html" label="同一句話，多種協定" /> |
 | 第 6 章 | <DemoLink src="/demos/auth-rbac.html" label="權杖驗證與權限檢查" /> |
 | 第 7 章 | <DemoLink src="/demos/rate-limit.html" label="RPM / TPM 限流模擬" /> |
-| 第 8 章 | <DemoLink src="/demos/routing.html" label="優先級分層 + 加權隨機 + 黏性親和" /> |
+| 第 8 章 | <DemoLink src="/demos/routing.html" label="渠道分流與 HiRoute 三問選組" /> |
 | 第 9 章 | <DemoLink src="/demos/key-pool.html" label="號池排程器" /> |
 | 第 10 章 | <DemoLink src="/demos/cache.html" label="精確快取 vs 語意快取" /> |
 | 第 11 章 | <DemoLink src="/demos/billing.html" label="預扣 → 執行 → 結算 / 退款" /> |
