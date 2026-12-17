@@ -73,3 +73,15 @@ Formas de error distintas se unifican a `{ error: { type, code, message, upstrea
 
 Las capacidades no son simétricas: `previous_response_id` o ítems de razonamiento de Responses, `cache_control` de Anthropic, `safetySettings` de Gemini no se mapean 1:1. Mejor una matriz explícita de «pasar, traducir, degradar, error» y tests por regla. En streaming no esperes a tener todo el stream para reescribir: reenvía deltas al instante y acumula `usage` en paralelo, o el TTFT sufre.
 :::
+
+## Laboratorio: mapear los cuatro protocolos
+
+El código está en labs/protocol-adapter. Ejecuta las pruebas, añade maxTokens a los cuatro protocolos e implementa una función que normalice la respuesta del upstream a { text, usage }.
+
+~~~bash
+node labs/protocol-adapter/test.mjs
+~~~
+
+Consejo: cambia primero la prueba y luego la implementación. Ver fallar una prueba enseña más que leer el código.
+
+Código:[labs/protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter)

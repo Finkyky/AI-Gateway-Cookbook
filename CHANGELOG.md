@@ -5,6 +5,8 @@
 - Added the AI Gateway Cookbook logo and Xiao Guan, a robot guide mascot.
 - Added localized getting-started pages in all 7 languages with a deterministic local guide: choose a goal or enter a keyword to get a recommended chapter path and matching demos.
 - Added the guide to the homepage hero, navigation, and README; refreshed the social preview image with the new brand assets.
+- Expanded Chapter 22 with five shipped product cases: Cloudflare AI Gateway, Vercel AI Gateway, OpenRouter, Alibaba Cloud AI Gateway, and Tencent Cloud AI Gateway.
+- Added five runnable labs (`labs/`) and hands-on sections in Chapters 5, 7, 9, 11, and 16 across all 7 languages; `npm run test:labs` now runs 22 automated checks.
 
 ## v1.3.0 (2026-12-16)
 

@@ -111,3 +111,15 @@ Plenty is still missing: channel config, token tables, rate limits, billing, log
 ## Next
 
 The next chapter grows these exercises into something shippable: users, tokens, key pools, billing, admin, hot reload, plugins, and multiple nodes.
+
+## Runnable version: minimal gateway + mock upstream
+
+The chapter skeleton is packaged in labs/minimal-gateway; no real key is needed. Run the tests, then make three changes: set timeout to 5ms, retry once only on 429/5xx, and add healthz.
+
+~~~bash
+node labs/minimal-gateway/test.mjs
+~~~
+
+Tip: get the tests green first, then change the implementation, or you will not know whether the code or the expectation changed.
+
+Code:[labs/minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway)

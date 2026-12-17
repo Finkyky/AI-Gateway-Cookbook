@@ -70,3 +70,15 @@ Align definitions first: how input/output/cache are counted, how image/audio are
 
 Prices change. Historical requests must use the price at request start, so store a price snapshot in the log. Pre-consume can take the Redis fast path with async DB writes, or use full DB transactions—choose by traffic. When accumulating streaming usage, distinguish deltas from totals or you double count. Failed settlements go to a dead-letter queue for compensation retries, which beats losing the entry.
 :::
+
+## Hands-on lab: reserve, settle, refund
+
+The code is in labs/billing. Run the tests, then add concurrent debits, top-up/rollback when actual cost exceeds the reservation, and idempotent ledger replay.
+
+~~~bash
+node labs/billing/test.mjs
+~~~
+
+Tip: keep amounts integer, and always answer “what happens if this runs twice?”
+
+Code:[labs/billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing)

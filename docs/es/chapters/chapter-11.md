@@ -50,3 +50,15 @@ Alinea definiciones (entrada/salida/caché/razonamiento, imagen/audio, ventana h
 
 El precio cambia; las peticiones históricas se calculan con el precio del inicio, así que guarda una instantánea en el log. La reserva puede usar Redis + escritura asíncrona o transacción DB. Al acumular usage en streaming distingue incremento de total. Las liquidaciones fallidas van a dead-letter queue con reintentos de compensación.
 :::
+
+## Laboratorio: pre-consumo, liquidación y reembolso
+
+El código está en labs/billing. Ejecuta las pruebas y añade débitos concurrentes, cobro/rollback si el coste real supera la reserva e idempotencia del libro.
+
+~~~bash
+node labs/billing/test.mjs
+~~~
+
+Consejo: usa importes enteros y responde siempre “¿qué pasa si esto se ejecuta dos veces?”.
+
+Código:[labs/billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing)

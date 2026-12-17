@@ -75,3 +75,15 @@ Faltam canais, tabela de tokens, limites, cobrança e logs, mas você já tem um
 3. Mova a chave upstream para um arquivo com dois canais e escolha um aleatoriamente.
 
 O próximo capítulo transforma isso em algo publicável.
+
+## Versão executável: gateway mínimo + upstream mock
+
+O esqueleto do capítulo está em labs/minimal-gateway; nenhuma chave real é necessária. Rode os testes e faça três mudanças: timeout de 5 ms, um retry só para 429/5xx e healthz.
+
+~~~bash
+node labs/minimal-gateway/test.mjs
+~~~
+
+Dica: deixe os testes verdes antes de mudar a implementação, ou não saberá se mudou o código ou a expectativa.
+
+Código:[labs/minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway)

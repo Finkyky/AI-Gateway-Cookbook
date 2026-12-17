@@ -80,3 +80,15 @@ type Adapter interface {
 
 プロバイダーの能力は対称ではない。Responses の `previous_response_id` や推論項目、Anthropic の `cache_control`、Gemini の `safetySettings` は 1 対 1 に訳せない。曖昧な「ベストエフォート」変換を並べるより、そのまま渡す・変換する・縮退する・エラーにするの 4 区分を能力マトリクスに明記し、各ルールをテストする。ストリーミングは全体をバッファしてから書き換えるのではなく、増分を即座に転送しつつ usage を非同期に集計しないと TTFT が悪化する。
 :::
+
+## ハンズオン：4 つのプロトコルに変換する
+
+コードは labs/protocol-adapter。テストを実行し、4 つすべてに maxTokens を追加、上流レスポンスを { text, usage } に正規化する関数を実装します。
+
+~~~bash
+node labs/protocol-adapter/test.mjs
+~~~
+
+ヒント：先にテストを変え、次に実装を変える。一度失敗するテストを見る方が理解が早い。
+
+コード：[labs/protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter)

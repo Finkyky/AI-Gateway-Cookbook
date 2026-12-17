@@ -85,3 +85,15 @@ type Adapter interface {
 
 不同厂商的能力并不对等：Responses 的 `previous_response_id`、推理项，Anthropic 的 `cache_control`，Gemini 的 `safetySettings`，跨协议时都很难一对一翻译。与其写一堆“尽力而为”的隐式转换，不如维护一张能力矩阵，把透传、转换、降级、报错四类行为写清楚，再为每条规则配测试。流式解析器也别想着一次性把整条流读完再处理，边收边转、同时异步累计 usage，TTFT 才不会被网关拖慢。
 :::
+
+## 动手实验：把四种协议映射出来
+
+配套代码在 labs/protocol-adapter。先跑测试，再给四种协议都加上 maxTokens，并实现一个把上游响应归一成 { text, usage } 的函数。
+
+~~~bash
+node labs/protocol-adapter/test.mjs
+~~~
+
+提示：先改测试，再改实现；让测试失败一次，比只看代码更有感觉。
+
+代码：[labs/protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter)

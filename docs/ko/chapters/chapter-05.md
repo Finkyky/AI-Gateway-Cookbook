@@ -80,3 +80,15 @@ type Adapter interface {
 
 공급사 능력은 대칭이 아니다. Responses의 `previous_response_id`와 추론 항목, Anthropic의 `cache_control`, Gemini의 `safetySettings`는 1:1로 번역되지 않는다. 모호한 ‘최선 노력’ 변환을 늘어놓기보다 그대로 전달·변환·축소·에러의 네 가지 구분을 능력 매트릭스에 명시하고 각 규칙을 테스트한다. 스트리밍은 전체를 버퍼링한 뒤 다시 쓰지 말고 증가분을 즉시 전달하면서 usage를 비동기 집계해야 TTFT가 나빠지지 않는다.
 :::
+
+## 실습: 네 가지 프로토콜로 변환하기
+
+코드는 labs/protocol-adapter에 있습니다. 테스트를 실행하고 네 프로토콜 모두에 maxTokens를 추가한 뒤, 업스트림 응답을 { text, usage }로 정규화하는 함수를 구현하세요.
+
+~~~bash
+node labs/protocol-adapter/test.mjs
+~~~
+
+팁: 테스트를 먼저 바꾸고 구현을 바꾸세요. 한 번 실패하는 테스트를 보는 편이 이해가 빠릅니다.
+
+코드：[labs/protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter)

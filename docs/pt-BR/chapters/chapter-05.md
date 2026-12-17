@@ -73,3 +73,15 @@ Suporta streaming? Contexto e saída máxima? Ferramentas, imagem/áudio, racioc
 
 As capacidades não são simétricas: `previous_response_id` ou itens de raciocínio do Responses, `cache_control` do Anthropic, `safetySettings` do Gemini não mapeiam 1:1. Melhor uma matriz explícita de “passar, traduzir, degradar, erro” e testes por regra. Em streaming, não espere o stream inteiro para reescrever: encaminhe deltas na hora e acumule `usage` em paralelo, ou o TTFT sofre.
 :::
+
+## Laboratório: mapear os quatro protocolos
+
+O código está em labs/protocol-adapter. Rode os testes, adicione maxTokens aos quatro protocolos e implemente uma função que normalize a resposta do upstream para { text, usage }.
+
+~~~bash
+node labs/protocol-adapter/test.mjs
+~~~
+
+Dica: mude o teste primeiro e a implementação depois. Ver um teste falhar uma vez ensina mais do que ler o código.
+
+Código:[labs/protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter)

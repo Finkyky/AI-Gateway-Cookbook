@@ -75,3 +75,15 @@ OpenAI SDK の `baseURL` を `http://localhost:3000/v1` にしても呼べる。
 3. 上流キーを設定ファイルに移し、2 チャネルからランダムに選ぶ。
 
 次章でこれらを「リリースできる」形に育てる。
+
+## 実行できる版：最小ゲートウェイ + Mock 上流
+
+本章の骨格は labs/minimal-gateway にあります。実 Key は不要。テストを実行し、timeout を 5ms、429/5xx のみ 1 回リトライ、healthz 追加の 3 つを変更します。
+
+~~~bash
+node labs/minimal-gateway/test.mjs
+~~~
+
+ヒント：まずテストを緑にしてから実装を変える。そうしないとコードと期待値のどちらが悪いか分からない。
+
+コード：[labs/minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway)

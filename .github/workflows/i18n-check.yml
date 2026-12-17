@@ -16,3 +16,5 @@ jobs:
           node-version: 22
       - name: Check bilingual structure
         run: node scripts/check-i18n.mjs
+      - name: Run hands-on lab tests
+        run: npm run test:labs

@@ -93,6 +93,22 @@
 
 七种语言版本结构逐章对应。想贡献其他语言？按 `docs/en/` 的组织方式新增目录（例如 `docs/ru/chapters/`），并在 VitePress 配置和本 README 里登记即可；也欢迎先开 Issue 讨论。`npm run check:i18n` 会检查七种语言的章节文件是否一一对应。
 
+## 🧪 动手实验室
+
+仓库里的 [`labs/`](labs) 提供 5 个不需要真实模型 Key 的 Node.js 实验，对应书里的核心机制。每个目录都有独立 README 和自动化测试：
+
+```bash
+npm run test:labs
+```
+
+| 实验 | 对应章节 | 你会亲手实现 |
+|---|---|---|
+| [`labs/minimal-gateway/`](labs/minimal-gateway) | 第 16 章 | 鉴权、流式转发、超时、客户端断开取消 |
+| [`labs/protocol-adapter/`](labs/protocol-adapter) | 第 5 章 | 四种协议的统一请求映射 |
+| [`labs/rate-limit/`](labs/rate-limit) | 第 7 章 | 滑动窗口、令牌桶和 Redis Lua |
+| [`labs/key-pool/`](labs/key-pool) | 第 9 章 | Key 状态机、加权选择、冷却和禁用 |
+| [`labs/billing/`](labs/billing) | 第 11 章 | 预扣、结算、退款和幂等 |
+
 ## 💻 本地运行与构建
 
 ```bash
@@ -110,7 +126,8 @@ npm run dev
 | `npm run build` | 构建生产版本静态站点（`docs/.vitepress/dist`） |
 | `npm run preview` | 预览构建产物 |
 | `npm run pdf` | 重新生成七种语言 PDF 到 `docs/public/downloads/`（需要本机 Chrome/Edge，可用 `CHROME_PATH` 指定） |
-| `npm run check:i18n` | 检查七种语言目录、章节和附录是否一一对应 |
+| `npm run check:i18n` | 检查七种语言目录、章节、附录和每章演示是否齐全 |
+| `npm run test:labs` | 跑 5 个动手实验室的 Node.js 测试 |
 
 ```text
 docs/
@@ -125,6 +142,12 @@ docs/
 scripts/
   build-pdf.mjs          # PDF 生成脚本
   check-i18n.mjs         # 多语言一致性与每章演示覆盖检查
+labs/
+  minimal-gateway/       # 第 16 章：可运行网关 + Mock 上游
+  protocol-adapter/      # 第 5 章：四种协议映射
+  rate-limit/            # 第 7 章：滑动窗口、令牌桶、Redis Lua
+  key-pool/              # 第 9 章：Key 状态机与加权调度
+  billing/               # 第 11 章：预扣、结算、退款
 ```
 
 ## 🚀 发布与部署

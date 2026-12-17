@@ -70,3 +70,15 @@ Do not collapse “too fast”, “quota exhausted”, “concurrency full”, a
 
 Acquire a concurrency slot when a request starts and release it when the stream closes or is cancelled; add timeout reaping so crashed processes do not leak slots. WebSocket long connections count over their session lifetime and clean up on disconnect or heartbeat timeout. Pre-consume conservatively with max output tokens × price + input tokens, then refund or charge the difference at settlement. Another common mistake: merging rate-limit failures (429) and insufficient balance (402/403) into one error—debugging that becomes miserable.
 :::
+
+## Hands-on lab: make the limiter actually reject
+
+The code is in labs/rate-limit. Run the Node version, then the Redis Lua version; make the sliding window return remaining quota, or add Retry-After to the token bucket.
+
+~~~bash
+node labs/rate-limit/test.mjs
+~~~
+
+Tip: test isolation with two keys, then decide whether Redis failure should fail open or fail closed.
+
+Code:[labs/rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit)

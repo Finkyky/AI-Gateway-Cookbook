@@ -136,3 +136,15 @@ pick(channel, request):
 
 Write the error classification back into key/channel state on every failure so the next scheduling pass avoids it automatically; do not expect the business layer to clean up after you.
 :::
+
+## Hands-on lab: a key pool with cooldown and disable
+
+The code is in labs/key-pool. Run the tests, add priority (pick the highest tier, then weight within it) and a half-open probe; finish with a test where all three keys return 429.
+
+~~~bash
+node labs/key-pool/test.mjs
+~~~
+
+Tip: the scheduler earns its keep through error classification; a 400/422 should not put a key into cooldown.
+
+Code:[labs/key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool)

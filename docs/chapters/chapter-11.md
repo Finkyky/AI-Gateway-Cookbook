@@ -70,3 +70,15 @@ try {
 
 价格会变。历史请求必须按发起时的价格算，所以日志里最好保存价格快照。预扣可以走 Redis 快路径再异步落库，也可以全程数据库事务，看流量选。流式累加 usage 时注意有些字段是增量、有些是总量，别重复加。结算失败进死信队列由补偿任务重试，比直接丢账靠谱得多。
 :::
+
+## 动手实验：预扣、结算、退款
+
+配套代码在 labs/billing。先跑测试，再补并发扣款、超预扣时的补扣/回滚，以及 ledger 的幂等重放。
+
+~~~bash
+node labs/billing/test.mjs
+~~~
+
+提示：金额用整数；每一步都要能回答“重复执行一次会怎样”。
+
+代码：[labs/billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing)

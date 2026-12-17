@@ -61,6 +61,58 @@ Each customer has its own employees, model permissions, budgets, and logs. The c
 
 The scariest failure here is a dashboard forgetting to filter by tenant. One leak ruins the feature no matter how nice it looks.
 
+## Five more real products: from proxy to operations
+
+The eight scenarios above were about how to build. This section looks at five shipped products and what they turned into product capabilities. Products move fast; verify current details in their official docs.
+
+### 9. Cloudflare AI Gateway: an AI control plane at the edge
+
+Cloudflare puts AI Gateway on its edge network: apps usually change one endpoint to reach multiple model providers, and the official feature list includes caching, rate limiting, retries, model fallback, analytics/logs, and guardrails. Good for teams already on Cloudflare that want a fast unified entry plus observability; the trade-off is traffic passing through a third-party edge.
+
+**What to learn**: Observability, cache, limits, and fallback belong to one control plane, not scattered through app code.
+
+References：[1](https://developers.cloudflare.com/ai-gateway/features/)
+
+### 10. Vercel AI Gateway: a model-access plane attached to deployment
+
+Vercel AI Gateway connects multi-provider routing, observability, and its AI SDK so frontend and full-stack teams can call models through one endpoint and inspect requests, latency, errors, and cost in the platform. It fits apps already on Vercel; evaluate the boundary first if data must stay in your own data center.
+
+**What to learn**: A gateway is not isolated middleware. Connecting it to the SDK, console, and billing makes the developer experience much better.
+
+References：[1](https://vercel.com/i/vercel-ai-gateway-vs-openrouter)
+
+### 11. OpenRouter: turn provider selection into live routing
+
+OpenRouter serves a market where one model is offered by many providers. It combines price, throughput, latency, reliability, and availability into routing, and lets callers sort by price/throughput/latency, restrict providers, and use fallbacks. Its value is not just model aggregation; it turns routing cost into a continuous decision.
+
+**What to learn**: Do not route on unit price alone: include retries, waiting, and failures. Keep the decision explainable and allow manual fallback.
+
+References：[1](https://openrouter.ai/docs/guides/routing/provider-selection)
+
+### 12. Alibaba Cloud AI Gateway: an AI traffic hub from a cloud vendor
+
+Alibaba Cloud AI Gateway puts unified access, token/request/concurrency rate limits, Redis exact cache plus DashVector semantic cache, sensitive-data filtering, and auditing into one layer. It fits teams already on Alibaba Cloud that need model calls under enterprise governance.
+
+**What to learn**: Cache, limits, content safety, and audit can share one traffic entry; document how semantic cache hits and invalidation work.
+
+References：[1](https://www.aliyun.com/product/api-gateway/ai-gateway) · [2](https://help.aliyun.com/zh/api-gateway/ai-gateway/user-guide/ai-cache-1)
+
+### 13. Tencent Cloud AI Gateway: model services as lifecycle resources
+
+Tencent Cloud AI Gateway handles enterprise multi-model access: model-service management, unified entry, routing, failover, key management, quota, and health state. It fits teams already using Tencent Cloud or a cloud-native stack that want AI calls inside existing gateway governance.
+
+**What to learn**: A model service is not a static URL table; it is a lifecycle resource with health, quota, timeout, and key state.
+
+References：[1](https://cloud.tencent.com/document/product/1826/134801)
+
+### Five questions to ask when comparing them
+
+1. Does it primarily solve “getting in” or “running it”?
+2. Can bills be split by token, model, tenant, and channel?
+3. Are cache and limits global, or configurable per tenant/model/key?
+4. When routing fails, can it explain the choice and fall back manually?
+5. When data crosses a third party, are logs, redaction, and retention boundaries clear?
+
 ## Three questions
 
 1. Pick one case and draw its request path and state storage.

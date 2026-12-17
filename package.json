@@ -9,7 +9,8 @@
     "build": "vitepress build docs",
     "preview": "vitepress preview docs",
     "pdf": "node scripts/build-pdf.mjs",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "test:labs": "node labs/minimal-gateway/test.mjs && node labs/protocol-adapter/test.mjs && node labs/rate-limit/test.mjs && node labs/key-pool/test.mjs && node labs/billing/test.mjs"
   },
   "devDependencies": {
     "markdown-it": "^15.1.0",

@@ -111,3 +111,15 @@ curl http://localhost:3000/v1/chat/completions \
 ## 接下来
 
 下一章会把这三个练习背后的东西补成“能上线”的版本：用户、令牌、号池、计费、后台、热加载、插件和多节点。
+
+## 可运行版本：最小网关 + Mock 上游
+
+本章骨架已经整理成 labs/minimal-gateway，不需要真实 Key。跑测试，再做三个改动：把 timeout 调到 5ms、只对 429/5xx 重试一次、增加 healthz。
+
+~~~bash
+node labs/minimal-gateway/test.mjs
+~~~
+
+提示：先让测试通过，再动实现；否则你分不清是代码坏了还是预期变了。
+
+代码：[labs/minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway)

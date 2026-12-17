@@ -75,3 +75,15 @@ OpenAI SDK의 `baseURL`을 `http://localhost:3000/v1`로 바꿔도 호출된다.
 3. 업스트림 키를 설정 파일로 옮기고 두 채널 중 무작위로 하나 고르게 해 보자.
 
 다음 장에서 이를 ‘출시 가능한’ 형태로 키워 간다.
+
+## 실행 가능한 버전: 최소 게이트웨이 + Mock 업스트림
+
+이 장의 골격은 labs/minimal-gateway에 있습니다. 실제 Key는 필요 없습니다. 테스트를 실행하고 timeout 5ms, 429/5xx만 한 번 재시도, healthz 추가를 해보세요.
+
+~~~bash
+node labs/minimal-gateway/test.mjs
+~~~
+
+팁: 먼저 테스트를 통과시킨 뒤 구현을 바꾸세요. 그래야 코드와 기대 중 무엇이 문제인지 알 수 있습니다.
+
+코드：[labs/minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway)
