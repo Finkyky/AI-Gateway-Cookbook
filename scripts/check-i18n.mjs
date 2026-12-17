@@ -58,7 +58,7 @@ async function main() {
     }
   }
 
-  for (const file of ['docs/appendix/index.md', 'docs/public/downloads/ai-gateway-cookbook-zh.pdf']) {
+  for (const file of ['docs/guide.md', 'docs/appendix/index.md', 'docs/public/downloads/ai-gateway-cookbook-zh.pdf']) {
     try {
       await fs.access(path.join(ROOT, file))
     } catch {
@@ -68,6 +68,15 @@ async function main() {
 
   const chapterLocales = [{ label: '简体中文', dir: '' }, ...LOCALES]
   for (const locale of chapterLocales) {
+    const readmePath = path.join(locale.dir ? path.join(DOCS, locale.dir) : ROOT, 'README.md')
+    const readme = await fs.readFile(readmePath, 'utf8')
+    for (const [, target] of readme.matchAll(/\]\(([^\s:#)]+)(?:#[^)]*)?\)/g)) {
+      try {
+        await fs.access(path.resolve(path.dirname(readmePath), target))
+      } catch {
+        errors.push(`${path.relative(ROOT, readmePath)}: missing link target ${target}`)
+      }
+    }
     const chaptersDir = locale.dir ? path.join(DOCS, locale.dir, 'chapters') : path.join(DOCS, 'chapters')
     for (const chapter of zhChapters) {
       const chapterPath = path.join(chaptersDir, chapter)
@@ -103,7 +112,7 @@ async function main() {
       errors.push(`Missing demo: docs/public/demos/${demo}`)
     }
   }
-  for (const helper of ['demo-i18n.js', 'demo-kit.js', 'demo-kit.css']) {
+  for (const helper of ['demo-i18n.js', 'demo-kit.js', 'demo-kit.css', 'demo-exercise.css']) {
     try {
       await fs.access(path.join(DOCS, 'public', 'demos', helper))
     } catch {

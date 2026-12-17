@@ -87,7 +87,39 @@ Docs e Releases de cada projeto, convenções GenAI do OpenTelemetry, MCP, DeepW
 
 Cap. 1: entrada única, cobrança por token, governança central. Cap. 2: token não é caractere e o stream pode falhar no meio. Cap. 5: declare o não conversível e una argumentos de ferramenta entre eventos. Cap. 6: token cliente e chave upstream separados; tenant em cache/limites/logs/afinidade. Cap. 9: pular chaves em resfriamento/desativadas; apagar afinidade em falha. Cap. 11: reservar pela saída máxima, liquidar uso real, idempotência. Cap. 13: SSRF e segredos em logs. Cap. 25: 401 upstream → 502 e desativar. Cap. 26: rotação legítima ≠ compartilhar/roubar.
 
+- **Cap. 3**: Separe configuração e tráfego. Reutilize uma cópia válida, mas pause chamadas pagas se a verificação de orçamento falhar.
+- **Cap. 4**: O canal identifica o destino, a chave autoriza e as capacidades descrevem as tarefas aceitas.
+- **Cap. 7**: Só com entrada, 100.000 ÷ 20.000 = 5. A sexta chamada excede TPM antes de 60 RPM.
+- **Cap. 8**: Pesos 3:1 dão probabilidades de 75% e 25%, não cotas a cada quatro chamadas.
+- **Cap. 10**: A temperatura altera a amostragem. Compare locatário, versão e parâmetros antes da similaridade.
+- **Cap. 12**: Compare P99, primeiro token e espera por canal no mesmo intervalo. Rastreie uma chamada lenta pelo ID.
+- **Cap. 14**: Autorize ferramentas separadamente. Registre solicitante, ferramenta, resumo de argumentos, revisor, hora e resultado.
+- **Cap. 15**: Separe os limites de conexão, primeiro token, inatividade e total. Simule início lento e blocos irregulares.
+- **Cap. 16**: JSON também pode ser repassado em bytes. Pare com 413 ao ultrapassar 1 MiB.
+- **Cap. 17**: Confira a versão e o resumo carregados em cada nó. Receber o aviso não garante a ativação.
+- **Cap. 18**: O buffer atrasa o primeiro bloco. Adicione colunas, migre e altere leituras e escritas antes de remover as antigas.
+- **Cap. 19**: Teste caracteres e linhas divididos, dados multilinha, sinais de vida e ausência de evento final. Interrupção não é sucesso.
+- **Cap. 20**: Siga entrada, controlador, adaptador e medição. Separe a publicação de configuração do tráfego.
+- **Cap. 21**: Filtre requisitos obrigatórios e varie os pesos de custo, operação e controle para testar a classificação.
+- **Cap. 22**: Combine tamanho da entrada, modo de resposta e concorrência. Registre vazão, P99 e erros por célula.
+- **Cap. 23**: Elimine duplicatas de pedidos e eventos separadamente. Vincule estornos ao pedido e evite créditos em dobro.
+- **Cap. 24**: Custo mensal inicial: 100.000 × (0,003 × 0,85 + 0,0032) = 575 USD. Alinhe fuso, preços e categorias de consumo.
+- **Cap. 27**: Transforme uma previsão em hipótese. Registre versão, amostra, custo e latência e repita no próximo trimestre.
+
 ## Apêndice H Ambiente
+
+Execute os seis laboratórios na raiz do repositório com Node.js 22. Não exigem chave de modelo. O capítulo 16 usa um servidor simulado.
+
+```bash
+npm run test:labs
+```
+
+- [Cap. 5 · protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter) · `node labs/protocol-adapter/test.mjs`
+- [Cap. 7 · rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit) · `node labs/rate-limit/test.mjs`
+- [Cap. 8 · model-routing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing) · `node labs/model-routing/test.mjs`
+- [Cap. 9 · key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool) · `node labs/key-pool/test.mjs`
+- [Cap. 11 · billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing) · `node labs/billing/test.mjs`
+- [Cap. 16 · minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway) · `node labs/minimal-gateway/test.mjs`
 
 Node.js 20+, Docker + Compose, curl. `npm install`, `npm run dev`. Gateway mínimo: capítulo 16. Projeto real: Compose oficial e teste com curl/SDK.
 

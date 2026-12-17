@@ -48,6 +48,7 @@
           <div class="stat"><b id="perReq">$0.0000</b><span data-i18n="perReqLabel">单次请求成本</span></div>
           <div class="stat"><b id="saved">$0.00</b><span data-i18n="savedLabel">每月缓存节省</span></div>
         </div>
+        <div class="result" id="formula" role="status"></div>
         <div class="result" id="note" style="white-space:pre-line"></div>
       </div>
     </div>
@@ -140,6 +141,7 @@
       const effectivePerReq = inputCost * (1 - 0.5 * (hit / 100)) + outputCost;
       const monthly = requests * effectivePerReq;
       const saved = requests * inputCost * 0.5 * (hit / 100);
+      $('formula').textContent = `${kit.t('monthlyLabel')}: $${(requests * fullPerReq).toFixed(2)} − $${saved.toFixed(2)} ≈ $${monthly.toFixed(2)}`;
       $('monthly').textContent = '$' + monthly.toFixed(2);
       $('perReq').textContent = '$' + effectivePerReq.toFixed(4);
       $('saved').textContent = '$' + saved.toFixed(2);

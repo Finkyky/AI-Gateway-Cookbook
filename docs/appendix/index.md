@@ -131,15 +131,46 @@ route:
 
 - **第 1 章**：能说出统一入口、Token 计费、多供应商与集中治理；小规模不一定需要网关。
 - **第 2 章**：系统提示词位置不同；Token 不等于字数；流式错误可能出现在 200 响应中段。
+- **第 3 章**：画出配置发布和请求转发两条链，标出 Redis 依赖。配置可沿用有效快照，预算校验失败则暂停付费请求。
+- **第 4 章**：渠道指向服务入口，Key 表示调用凭据，能力描述模型支持的任务。三者不是一一对应。
 - **第 5 章**：转换失败要明确报错或降级；工具调用参数需跨事件拼接。
 - **第 6 章**：客户端令牌不能泄露上游 Key；缓存、限流、日志、亲和都要带租户维度。
-- **第 8/9 章**：粘性会话用于多轮/缓存；粘住 Key 失败要清亲和并重选；调度要跳过冷却/禁用 Key。
+- **第 7 章**：只计输入时，100,000 ÷ 20,000 = 5 次。第 6 次先碰 TPM，远未到 60 RPM。
+- **第 8 章**：同层 3:1 表示独立抽样时概率约为 75% 和 25%，不保证每四次正好分到三次和一次。
+- **第 9 章**：粘性会话用于多轮/缓存；粘住 Key 失败要清亲和并重选；调度要跳过冷却/禁用 Key。
+- **第 10 章**：温度不同会改变采样分布。先匹配租户、模型版本和采样参数，再判断语义相似度。
 - **第 11 章**：预扣需按最大输出保守估计，结算按真实 usage；并发要幂等和事务/Lua。
+- **第 12 章**：按渠道对比同一时段的 P99、首字时间和排队时间，再用请求 ID 追一条慢请求。
 - **第 13 章**：SSRF 要校验协议、DNS 解析后的 IP 和重定向；日志不得含明文密钥。
+- **第 14 章**：模型调用和工具执行分别授权。审批记录关联申请人、工具、参数摘要、审批人、时间与结果。
+- **第 15 章**：连接、首字、流中空闲与总时长分别计时。模拟上游要有慢首字和不均匀分块，不能恒定 10 ms。
+- **第 16 章**：非流式 JSON 也可按字节转发。请求体按收到的字节累计，超过 1 MiB 时停止读取并返回 413。
+- **第 17 章**：各节点报告实际加载的版本号和摘要，逐一与目标值核对；仅收到发布通知不代表生效。
+- **第 18 章**：缓冲会推迟首块可见时间。变更表结构先加兼容字段，迁移并切换读写后再移除旧字段。
+- **第 19 章**：SSE 测试覆盖跨块字符、跨块行、多行 data、注释心跳和缺少结束事件；断流不能标为成功。
+- **第 20 章**：按入口、处理器、适配器和计量模块跟踪同一请求。分离控制面后，配置发布不必阻塞每次转发。
+- **第 21 章**：先按硬性约束筛选，再为成本、运维和可控性加权；改变权重检验排名是否稳定。
+- **第 22 章**：高并发案例按输入长度、响应模式和并发档位交叉测试，逐格记录吞吐、P99 和错误率。
+- **第 23 章**：订单号和支付事件号分别去重，退款单关联原订单。重复通知不得再次增加余额。
+- **第 24 章**：按演示默认值，月成本为 100,000 × (0.003 × 0.85 + 0.0032) = 575 美元。对账先统一时区、价格版本和用量口径。
 - **第 25 章**：上游 401 建议网关返回 502 并禁用 Key；排错先看 request_id 与链路。
 - **第 26 章**：合法自有 Key 轮询 ≠ 共享/盗用账号；公开服务注意备案、实名、内容安全。
+- **第 27 章**：把趋势判断写成可验证假设，记录版本、样本、成本和延迟，下一季度用同一口径复测。
 
 ## 附录 H 实验环境搭建说明
+
+在仓库根目录用 Node.js 22 运行六个本地实验，不需要真实模型 Key。第 16 章使用模拟上游。
+
+```bash
+npm run test:labs
+```
+
+- [第 5 章 · protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter) · `node labs/protocol-adapter/test.mjs`
+- [第 7 章 · rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit) · `node labs/rate-limit/test.mjs`
+- [第 8 章 · model-routing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing) · `node labs/model-routing/test.mjs`
+- [第 9 章 · key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool) · `node labs/key-pool/test.mjs`
+- [第 11 章 · billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing) · `node labs/billing/test.mjs`
+- [第 16 章 · minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway) · `node labs/minimal-gateway/test.mjs`
 
 - 基础工具：Node.js 20+、Go 1.22+、Docker + Docker Compose、curl。
 - 本书站点：仓库根目录执行 `npm install`、`npm run dev`，打开 `http://localhost:5173`。

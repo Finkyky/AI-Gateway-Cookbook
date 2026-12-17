@@ -27,7 +27,7 @@
 | 제5장 | <DemoLink src="/demos/protocol-adapter.html" label="같은 문장을 여러 프로토콜로" /> |
 | 제6장 | <DemoLink src="/demos/auth-rbac.html" label="토큰 인증과 권한 검사" /> |
 | 제7장 | <DemoLink src="/demos/rate-limit.html" label="RPM / TPM 속도 제한 시뮬레이터" /> |
-| 제8장 | <DemoLink src="/demos/routing.html" label="우선순위 계층 + 가중 랜덤 + 고정 세션" /> |
+| 제8장 | <DemoLink src="/demos/routing.html" label="채널 분배와 HiRoute 그룹 선택" /> |
 | 제9장 | <DemoLink src="/demos/key-pool.html" label="키 풀 스케줄러" /> |
 | 제10장 | <DemoLink src="/demos/cache.html" label="정확 캐시 vs 의미 캐시" /> |
 | 제11장 | <DemoLink src="/demos/billing.html" label="선차감 → 실행 → 정산 / 환불" /> |

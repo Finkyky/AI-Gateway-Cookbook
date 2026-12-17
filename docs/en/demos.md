@@ -27,7 +27,7 @@ All 25 demos are standalone HTML/CSS/JS pages with no backend. They support all 
 | Chapter 5 | <DemoLink src="/demos/protocol-adapter.html" label="One prompt, different protocols" /> |
 | Chapter 6 | <DemoLink src="/demos/auth-rbac.html" label="Token auth and permission checks" /> |
 | Chapter 7 | <DemoLink src="/demos/rate-limit.html" label="RPM / TPM rate-limit simulator" /> |
-| Chapter 8 | <DemoLink src="/demos/routing.html" label="Priority tiers + weighted random + sticky affinity" /> |
+| Chapter 8 | <DemoLink src="/demos/routing.html" label="Channel routing and HiRoute group selection" /> |
 | Chapter 9 | <DemoLink src="/demos/key-pool.html" label="Key-pool scheduler" /> |
 | Chapter 10 | <DemoLink src="/demos/cache.html" label="Exact cache vs semantic cache" /> |
 | Chapter 11 | <DemoLink src="/demos/billing.html" label="Pre-consume → execute → settle / refund" /> |

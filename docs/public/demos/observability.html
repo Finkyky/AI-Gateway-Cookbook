@@ -141,7 +141,9 @@
       $('log').scrollTop = $('log').scrollHeight;
     }
 
+    let generation = 0;
     async function runScenario(kind) {
+      const started = generation;
       const batch = [];
       if (kind === 'normal') {
         for (let i = 0; i < 5; i++) batch.push({ status: 200, latency: 700 + i * 90, ttft: 300 + i * 30, cost: 0.002, log: kit.t('logOk', { ttft: 300 + i * 30 }) });
@@ -165,6 +167,7 @@
         }
       }
       for (const item of batch) {
+        if (started !== generation) return;
         state.total += 1;
         if (item.status === 200) state.ok += 1;
         state.latencies.push(item.latency);
@@ -180,6 +183,7 @@
       btn.addEventListener('click', () => runScenario(btn.dataset.scenario));
     });
     $('resetBtn').addEventListener('click', () => {
+      generation++;
       state.total = 0; state.ok = 0; state.latencies = []; state.cost = 0; state.logs = [];
       render();
     });

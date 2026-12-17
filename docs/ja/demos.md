@@ -27,7 +27,7 @@
 | 第 5 章 | <DemoLink src="/demos/protocol-adapter.html" label="同じ一文を複数プロトコルで" /> |
 | 第 6 章 | <DemoLink src="/demos/auth-rbac.html" label="トークン認証と権限チェック" /> |
 | 第 7 章 | <DemoLink src="/demos/rate-limit.html" label="RPM / TPM レート制限シミュレーター" /> |
-| 第 8 章 | <DemoLink src="/demos/routing.html" label="優先度層 + 重み付きランダム + スティッキー" /> |
+| 第 8 章 | <DemoLink src="/demos/routing.html" label="チャネル分配と HiRoute グループ選択" /> |
 | 第 9 章 | <DemoLink src="/demos/key-pool.html" label="キープールスケジューラー" /> |
 | 第 10 章 | <DemoLink src="/demos/cache.html" label="完全一致キャッシュ vs セマンティックキャッシュ" /> |
 | 第 11 章 | <DemoLink src="/demos/billing.html" label="事前確保 → 実行 → 精算 / 返金" /> |

@@ -91,7 +91,7 @@ Token 是模型處理文本的最小單位，不同的模型分詞器不一樣�
 
 改一改下面演示裡的提示詞，同一句話在四種協議下的請求體會立刻變出來。
 
-<DemoFrame src="/demos/protocol-adapter.html" title="演示：同一句話，三種協議" height="640px" />
+<DemoFrame src="/demos/protocol-adapter.html" title="演示：同一句話，四種協議" height="640px" />
 
 ## 工具呼叫不是一步完事
 

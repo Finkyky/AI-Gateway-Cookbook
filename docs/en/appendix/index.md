@@ -131,15 +131,46 @@ route:
 
 - **Ch1**: unified entry, token billing, multi-provider and centralized governance; small scale may not need a gateway.
 - **Ch2**: system prompt placement differs; tokens ≠ characters; stream errors can occur after HTTP 200.
+- **Ch3**: Trace configuration and requests separately. Reuse a valid snapshot, but pause paid calls if budget checks fail.
+- **Ch4**: A channel identifies the endpoint, a key authorizes a call, and capabilities describe supported tasks.
 - **Ch5**: reject or explicitly degrade untranslatable requests; reassemble tool-call arguments across events.
 - **Ch6**: client tokens must not leak upstream keys; cache/limits/logs/affinity need tenant scope.
-- **Ch8/9**: sticky sessions for multi-turn/cache; clear affinity and reselect on pinned-key failure; skip cooling/disabled keys.
+- **Ch7**: Counting input only, 100,000 ÷ 20,000 = 5. Request six hits TPM well before 60 RPM.
+- **Ch8**: Weights 3:1 give independent draws probabilities of 75% and 25%, not a quota every four calls.
+- **Ch9**: sticky sessions for multi-turn/cache; clear affinity and reselect on pinned-key failure; skip cooling/disabled keys.
+- **Ch10**: Temperature affects sampling. Match tenant, model revision and sampling parameters before comparing meaning.
 - **Ch11**: pre-consume conservatively by max output, settle by actual usage; concurrency needs idempotency and transactions/Lua.
+- **Ch12**: Compare P99, first-token and queue times by channel in the same window, then trace a slow request by ID.
 - **Ch13**: SSRF checks scheme, resolved IPs, and redirects; logs must not contain plaintext keys.
+- **Ch14**: Authorize tools separately. Record requester, tool, argument summary, reviewer, time and outcome.
+- **Ch15**: Separate connect, first-token, idle and overall timeouts. Simulate a slow start and irregular chunks.
+- **Ch16**: A byte relay also carries JSON. Count incoming bytes and stop with 413 above 1 MiB.
+- **Ch17**: Check the loaded version and digest on every node. Receiving a reload event is not proof of activation.
+- **Ch18**: Buffering delays visible output. Add compatible columns, migrate and switch readers and writers before dropping old columns.
+- **Ch19**: Test split characters, split lines, multiline data, comment heartbeats and missing final events. A truncated stream is not success.
+- **Ch20**: Trace one request from entry through handler, adapter and metering. A separate control plane keeps publication off the forwarding path.
+- **Ch21**: Filter hard constraints before weighting cost, operations and control. Vary weights to test ranking stability.
+- **Ch22**: Cross input size, response mode and concurrency. Record throughput, P99 and errors per cell.
+- **Ch23**: Deduplicate order and payment event IDs separately. Link refunds to the order; repeated notices must not credit twice.
+- **Ch24**: Default monthly estimate: 100,000 × (0.003 × 0.85 + 0.0032) = USD 575. Align time zones, price versions and usage categories first.
 - **Ch25**: upstream 401 → return 502 and disable key; start debugging from `request_id` and the trace.
 - **Ch26**: lawful own-key rotation ≠ shared/stolen accounts; public services need filing, real-name, content safety.
+- **Ch27**: Turn a forecast into a hypothesis. Record version, sample, cost and latency; repeat next quarter.
 
 ## Appendix H Lab setup
+
+Run all six local labs with Node.js 22 from the repository root. No model API key is needed; Chapter 16 uses a mock upstream.
+
+```bash
+npm run test:labs
+```
+
+- [Ch5 · protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter) · `node labs/protocol-adapter/test.mjs`
+- [Ch7 · rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit) · `node labs/rate-limit/test.mjs`
+- [Ch8 · model-routing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing) · `node labs/model-routing/test.mjs`
+- [Ch9 · key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool) · `node labs/key-pool/test.mjs`
+- [Ch11 · billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing) · `node labs/billing/test.mjs`
+- [Ch16 · minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway) · `node labs/minimal-gateway/test.mjs`
 
 - Tools: Node.js 20+, Go 1.22+, Docker + Docker Compose, curl.
 - Book site: run `npm install`, `npm run dev` at repo root; open `http://localhost:5173`.

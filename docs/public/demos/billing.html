@@ -28,8 +28,8 @@
     <div class="seg" id="langSeg"></div>
   </header>
 
-  <section class="panel">
-    <div class="grid three">
+  <form class="panel" id="request">
+    <div class="grid two">
       <div class="field">
         <label for="scenario" data-i18n="scenarioLabel">场景</label>
         <select id="scenario">
@@ -40,19 +40,25 @@
       </div>
       <div class="field">
         <label for="inputTokens" data-i18n="inputLabel">输入 tokens</label>
-        <input id="inputTokens" type="number" value="1000" min="0" step="100" />
+        <input id="inputTokens" type="number" value="1000" min="0" max="1000000000" required />
       </div>
       <div class="field">
         <label for="maxOutput" data-i18n="maxLabel">最大输出 tokens</label>
-        <input id="maxOutput" type="number" value="2000" min="0" step="100" />
+        <input id="maxOutput" type="number" value="2000" min="0" max="1000000000" required />
+      </div>
+      <div class="field">
+        <label for="actualOutput" data-i18n="actualLabel">实际输出 tokens</label>
+        <input id="actualOutput" type="number" value="800" min="0" max="2000" required />
       </div>
     </div>
     <div class="controls" style="margin-bottom:0">
-      <button type="button" class="btn primary" id="runBtn" data-i18n="run">执行一次请求</button>
+      <button type="submit" class="btn primary" id="runBtn" data-i18n="run">执行一次请求</button>
+      <button type="button" class="btn" id="replayBtn" data-i18n="replay" disabled>重放结算</button>
       <button type="button" class="btn" id="resetBtn" data-i18n="reset">重置余额</button>
-      <span class="muted" data-i18n="priceNote">示例单价：输入 $2 / 1M，输出 $8 / 1M；成功时实际输出 800 tokens</span>
+      <span class="muted" data-i18n="priceNote">示例单价：输入 $2 / 1M，输出 $8 / 1M</span>
     </div>
-  </section>
+    <div class="result" id="preview" role="status"></div>
+  </form>
 
   <section class="panel">
     <div class="stat-row">
@@ -61,7 +67,7 @@
       <div class="stat"><b id="settled">$0.000000</b><span data-i18n="settledLabel">实际结算</span></div>
       <div class="stat"><b id="refunded">$0.000000</b><span data-i18n="refundedLabel">已退款</span></div>
     </div>
-    <div class="log" id="log"></div>
+    <div class="log" id="log" role="status"></div>
   </section>
 
   <script src="demo-i18n.js"></script>
@@ -72,124 +78,151 @@
         eyebrow: '互动演示 · 第 11 章', title: '预扣 → 执行 → 结算 / 退款',
         scenarioLabel: '场景', scSuccess: '成功返回', scFail: '上游失败', scCancel: '客户端取消',
         inputLabel: '输入 tokens', maxLabel: '最大输出 tokens', run: '执行一次请求', reset: '重置余额',
-        priceNote: '示例单价：输入 $2 / 1M，输出 $8 / 1M；成功时实际输出 800 tokens',
+        priceNote: '每百万 tokens：输入 $2，输出 $8。失败或取消假设尚未产生用量。',
+        actualLabel: '实际输出 tokens', replay: '重放上次结算', rejected: '余额不足，未扣款', duplicate: '已处理，余额不变',
         balanceLabel: '当前余额', reservedLabel: '预扣金额', settledLabel: '实际结算', refundedLabel: '已退款',
         logPre: '① pre-consume：按最大输出预扣 {amount}', logSuccess: '② 上游成功，读取 usage：实际结算 {amount}，退还差额 {refund}',
         logFail: '② 上游失败（5xx）：全额退款 {refund}', logCancel: '② 客户端中断：取消上游，全额退款 {refund}',
-        logDone: '③ 流水状态：settled / refunded，request_id 幂等',
       },
       en: {
         eyebrow: 'Interactive demo · Chapter 11', title: 'Pre-consume → execute → settle / refund',
         scenarioLabel: 'Scenario', scSuccess: 'Success', scFail: 'Upstream failure', scCancel: 'Client cancels',
         inputLabel: 'Input tokens', maxLabel: 'Max output tokens', run: 'Run one request', reset: 'Reset balance',
-        priceNote: 'Example prices: input $2 / 1M, output $8 / 1M; successful requests actually output 800 tokens',
+        priceNote: 'Per 1M tokens: $2 in, $8 out. Failure and cancellation assume no usage.',
+        actualLabel: 'Actual output tokens', replay: 'Replay last settlement', rejected: 'Insufficient funds, no charge', duplicate: 'Already processed, balance unchanged',
         balanceLabel: 'Balance', reservedLabel: 'Pre-consumed', settledLabel: 'Settled', refundedLabel: 'Refunded',
         logPre: '① pre-consume: reserve {amount} using max output', logSuccess: '② Upstream ok, usage read: settle {amount}, refund difference {refund}',
         logFail: '② Upstream failed (5xx): full refund {refund}', logCancel: '② Client disconnected: cancel upstream, full refund {refund}',
-        logDone: '③ Ledger state: settled / refunded, idempotent request_id',
       },
       'zh-TW': {
         eyebrow: '互動示範 · 第 11 章', title: '預扣 → 執行 → 結算 / 退款',
         scenarioLabel: '情境', scSuccess: '成功回傳', scFail: '上游失敗', scCancel: '用戶端取消',
         inputLabel: '輸入 tokens', maxLabel: '最大輸出 tokens', run: '執行一次請求', reset: '重設餘額',
-        priceNote: '範例單價：輸入 $2 / 1M，輸出 $8 / 1M；成功時實際輸出 800 tokens',
+        priceNote: '每百萬 tokens：輸入 $2，輸出 $8。失敗或取消假設尚未產生用量。',
+        actualLabel: '實際輸出 tokens', replay: '重播上次結算', rejected: '餘額不足，未扣款', duplicate: '已處理，餘額不變',
         balanceLabel: '目前餘額', reservedLabel: '預扣金額', settledLabel: '實際結算', refundedLabel: '已退款',
         logPre: '① pre-consume：依最大輸出預扣 {amount}', logSuccess: '② 上游成功，讀取 usage：實際結算 {amount}，退還差額 {refund}',
         logFail: '② 上游失敗（5xx）：全額退款 {refund}', logCancel: '② 用戶端中斷：取消上游，全額退款 {refund}',
-        logDone: '③ 流水狀態：settled / refunded，request_id 冪等',
       },
       ja: {
         eyebrow: 'インタラクティブデモ · 第 11 章', title: '事前確保 → 実行 → 精算 / 返金',
         scenarioLabel: 'シナリオ', scSuccess: '成功', scFail: '上流障害', scCancel: 'クライアント中断',
         inputLabel: '入力トークン', maxLabel: '最大出力トークン', run: '1 回実行', reset: '残高リセット',
-        priceNote: '例：入力 $2 / 1M、出力 $8 / 1M。成功時は実際に 800 トークン出力',
+        priceNote: '100万トークンあたり入力 $2、出力 $8。失敗・取消は使用量ゼロと仮定。',
+        actualLabel: '実際の出力トークン数', replay: '前回の精算を再実行', rejected: '残高不足、課金なし', duplicate: '処理済み、残高は変わりません',
         balanceLabel: '現在残高', reservedLabel: '事前確保', settledLabel: '確定課金', refundedLabel: '返金額',
         logPre: '① pre-consume：最大出力で {amount} を事前確保', logSuccess: '② 上流成功、usage を取得：{amount} で精算し差額 {refund} を返金',
         logFail: '② 上流失敗（5xx）：{refund} を全額返金', logCancel: '② クライアント切断：上流をキャンセルし {refund} を全額返金',
-        logDone: '③ 台帳状態：settled / refunded、request_id は冪等',
       },
       ko: {
         eyebrow: '인터랙티브 데모 · 제11장', title: '선차감 → 실행 → 정산 / 환불',
         scenarioLabel: '시나리오', scSuccess: '성공', scFail: '업스트림 실패', scCancel: '클라이언트 취소',
         inputLabel: '입력 토큰', maxLabel: '최대 출력 토큰', run: '요청 1회 실행', reset: '잔액 초기화',
-        priceNote: '예시 단가: 입력 $2 / 1M, 출력 $8 / 1M; 성공 시 실제 출력 800 토큰',
+        priceNote: '100만 토큰당 입력 $2, 출력 $8. 실패 및 취소 시 사용량은 0으로 가정합니다.',
+        actualLabel: '실제 출력 토큰', replay: '직전 정산 재실행', rejected: '잔액 부족, 청구 없음', duplicate: '이미 처리됨, 잔액 변동 없음',
         balanceLabel: '현재 잔액', reservedLabel: '선차감', settledLabel: '정산액', refundedLabel: '환불액',
         logPre: '① pre-consume: 최대 출력 기준으로 {amount} 선차감', logSuccess: '② 업스트림 성공, usage 확인: {amount} 정산, 차액 {refund} 환불',
         logFail: '② 업스트림 실패(5xx): {refund} 전액 환불', logCancel: '② 클라이언트 중단: 업스트림 취소 후 {refund} 전액 환불',
-        logDone: '③ 원장 상태: settled / refunded, request_id 멱등',
       },
       es: {
         eyebrow: 'Demo interactiva · Capítulo 11', title: 'Pre-consumo → ejecución → liquidación / reembolso',
         scenarioLabel: 'Escenario', scSuccess: 'Éxito', scFail: 'Fallo upstream', scCancel: 'Cliente cancela',
         inputLabel: 'Tokens de entrada', maxLabel: 'Máx. tokens de salida', run: 'Ejecutar una petición', reset: 'Reiniciar saldo',
-        priceNote: 'Precios de ejemplo: entrada $2 / 1M, salida $8 / 1M; si va bien se generan 800 tokens de salida',
+        priceNote: 'Por millón de tokens: entrada $2, salida $8. Se supone consumo cero al fallar o cancelar.',
+        actualLabel: 'Tokens de salida reales', replay: 'Repetir liquidación', rejected: 'Saldo insuficiente, sin cargo', duplicate: 'Ya procesada, saldo sin cambios',
         balanceLabel: 'Saldo', reservedLabel: 'Pre-consumido', settledLabel: 'Liquidado', refundedLabel: 'Reembolsado',
         logPre: '① pre-consume: reserva {amount} según la salida máxima', logSuccess: '② Upstream ok, usage leído: liquida {amount} y devuelve la diferencia {refund}',
         logFail: '② Fallo upstream (5xx): reembolso total {refund}', logCancel: '② Cliente desconectado: cancela upstream y reembolsa {refund}',
-        logDone: '③ Estado del libro: settled / refunded, request_id idempotente',
       },
       'pt-BR': {
         eyebrow: 'Demo interativa · Capítulo 11', title: 'Pré-cobrança → execução → liquidação / reembolso',
         scenarioLabel: 'Cenário', scSuccess: 'Sucesso', scFail: 'Falha upstream', scCancel: 'Cliente cancela',
         inputLabel: 'Tokens de entrada', maxLabel: 'Máx. tokens de saída', run: 'Executar uma requisição', reset: 'Redefinir saldo',
-        priceNote: 'Preços de exemplo: entrada $2 / 1M, saída $8 / 1M; no sucesso a saída real é 800 tokens',
+        priceNote: 'Por milhão de tokens: entrada $2, saída $8. Supõe consumo zero em caso de falha ou cancelamento.',
+        actualLabel: 'Tokens de saída reais', replay: 'Repetir liquidação', rejected: 'Saldo insuficiente, sem cobrança', duplicate: 'Já processada, saldo inalterado',
         balanceLabel: 'Saldo', reservedLabel: 'Pré-cobrado', settledLabel: 'Liquidado', refundedLabel: 'Reembolsado',
         logPre: '① pre-consume: reserva {amount} pela saída máxima', logSuccess: '② Upstream ok, usage lido: liquida {amount} e devolve a diferença {refund}',
         logFail: '② Falha upstream (5xx): reembolso total {refund}', logCancel: '② Cliente desconectou: cancela upstream e reembolsa {refund}',
-        logDone: '③ Estado do livro: settled / refunded, request_id idempotente',
       },
     };
 
-    const PRICE_IN = 2 / 1e6;
-    const PRICE_OUT = 8 / 1e6;
-    const START = 1;
-    const state = { balance: START, reserved: 0, settled: 0, refunded: 0, logs: [] };
-    const kit = demoKit.mount({ pack: PACK, onChange: () => render() });
+    const START = 1_000_000;
+    const state = { balance: START, sequence: 0, last: null };
+    const kit = demoKit.mount({ pack: PACK, onChange: render });
     const $ = (id) => document.getElementById(id);
-    const money = (value) => '$' + value.toFixed(6);
+    const money = (micros) => '$' + (micros / 1_000_000).toFixed(6);
+    const cost = (input, output) => input * 2 + output * 8;
 
-    function render() {
-      $('balance').textContent = money(state.balance);
-      $('reserved').textContent = money(state.reserved);
-      $('settled').textContent = money(state.settled);
-      $('refunded').textContent = money(state.refunded);
-      $('log').innerHTML = state.logs.map((line) => `<div>${kit.esc(line)}</div>`).join('') || '<span class="dim">—</span>';
-      $('log').scrollTop = $('log').scrollHeight;
+    function preview() {
+      $('actualOutput').disabled = $('scenario').value !== 'success';
+      $('actualOutput').max = $('maxOutput').value;
+      const valid = $('request').checkValidity();
+      const input = $('inputTokens').valueAsNumber;
+      const limit = $('maxOutput').valueAsNumber;
+      const reserve = cost(input, limit);
+      $('preview').className = 'result' + (valid && reserve > state.balance ? ' warn' : '');
+      $('preview').textContent = valid
+        ? `${kit.t('reservedLabel')}: (${input} × 2 + ${limit} × 8) µUSD = ${money(reserve)}`
+        : '—';
     }
 
-    $('runBtn').addEventListener('click', () => {
-      const input = Math.max(0, Number($('inputTokens').value) || 0);
-      const maxOut = Math.max(0, Number($('maxOutput').value) || 0);
-      const scenario = $('scenario').value;
-      const reserve = input * PRICE_IN + maxOut * PRICE_OUT;
-      state.logs = [];
-      state.reserved = reserve;
-      state.settled = 0;
-      state.refunded = 0;
-      state.balance -= reserve;
-      state.logs.push(kit.t('logPre', { amount: money(reserve) }));
-      if (sceneSafe(scenario) === 'success') {
-        const actualOut = 800;
-        const actual = input * PRICE_IN + actualOut * PRICE_OUT;
-        const refund = reserve - actual;
-        state.balance += refund;
-        state.settled = actual;
-        state.refunded = refund;
-        state.logs.push(kit.t('logSuccess', { amount: money(actual), refund: money(refund) }));
-      } else {
-        const refund = reserve;
-        state.balance += refund;
-        state.refunded = refund;
-        state.logs.push(kit.t(scenario === 'fail' ? 'logFail' : 'logCancel', { refund: money(refund) }));
+    function render() {
+      preview();
+      const entry = state.last;
+      $('balance').textContent = money(state.balance);
+      $('reserved').textContent = money(entry?.reserved ?? 0);
+      $('settled').textContent = money(entry?.settled ?? 0);
+      $('refunded').textContent = money(entry?.refunded ?? 0);
+      $('replayBtn').disabled = !entry || entry.status === 'rejected';
+      const lines = [];
+      if (entry) {
+        lines.push(`request_id=req-${entry.id} · ${entry.status}`);
+        if (entry.status === 'rejected') {
+          lines.push(`${kit.t('rejected')}: ${money(entry.required)} > ${money(state.balance)}`);
+        } else {
+          lines.push(kit.t('logPre', { amount: money(entry.reserved) }));
+          const key = { success: 'logSuccess', fail: 'logFail', cancel: 'logCancel' }[entry.scenario];
+          lines.push(kit.t(key, { amount: money(entry.settled), refund: money(entry.refunded) }));
+          lines.push(`${money(entry.before)} − ${money(entry.reserved)} + ${money(entry.refunded)} = ${money(state.balance)}`);
+          if (entry.replays) lines.push(`↻ ×${entry.replays} · ${kit.t('duplicate')}`);
+        }
       }
-      state.logs.push(kit.t('logDone'));
+      $('log').textContent = lines.join('\n') || '—';
+    }
+
+    function settle(entry) {
+      if (entry.status !== 'reserved') {
+        entry.replays++;
+        return;
+      }
+      entry.settled = entry.scenario === 'success' ? cost(entry.input, entry.output) : 0;
+      entry.refunded = entry.reserved - entry.settled;
+      state.balance += entry.refunded;
+      entry.status = entry.scenario === 'success' ? 'settled' : 'refunded';
+    }
+
+    $('request').addEventListener('input', preview);
+    $('request').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = $('inputTokens').valueAsNumber;
+      const required = cost(input, $('maxOutput').valueAsNumber);
+      const id = ++state.sequence;
+      if (required > state.balance) {
+        state.last = { id, required, status: 'rejected' };
+      } else {
+        state.last = {
+          id, input, output: $('actualOutput').valueAsNumber, scenario: $('scenario').value,
+          before: state.balance, reserved: required, status: 'reserved', replays: 0,
+        };
+        state.balance -= required;
+        settle(state.last);
+      }
       render();
     });
-
-    function sceneSafe(value) { return value; }
-
+    $('replayBtn').addEventListener('click', () => { settle(state.last); render(); });
     $('resetBtn').addEventListener('click', () => {
-      state.balance = START; state.reserved = 0; state.settled = 0; state.refunded = 0; state.logs = [];
+      state.balance = START;
+      state.last = null;
       render();
     });
 

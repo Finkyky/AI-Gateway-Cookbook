@@ -1,5 +1,5 @@
 import * as fs from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { findBrowser } from './browser.mjs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFile } from 'node:child_process'
@@ -168,8 +168,10 @@ function preprocess(body, lang, prefix) {
     const map = {}
     for (const m of attrs.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)) map[m[1]] = m[2]
     const title = map.title || 'Interactive demo'
-    const url = `${SITE_URL}${map.src || '/'}`
-    return `\n<div class="demo-callout">\n<div class="demo-callout-label">${escapeHtml(lang.demoLabel)}</div>\n<div class="demo-callout-title">${escapeHtml(title)}</div>\n<div class="demo-callout-url">${escapeHtml(url)}</div>\n</div>\n`
+    const url = new URL(`${SITE_URL}${map.src || '/'}`)
+    url.searchParams.set('lang', lang.code)
+    const href = escapeHtml(url.href)
+    return `\n<div class="demo-callout">\n<div class="demo-callout-label">${escapeHtml(lang.demoLabel)}</div>\n<div class="demo-callout-title">${escapeHtml(title)}</div>\n<div class="demo-callout-url"><a href="${href}">${href}</a></div>\n</div>\n`
   })
 
   const lines = text.split(/\r?\n/)
@@ -325,35 +327,6 @@ ${lang.extraCss}
 ${sections.join('\n')}
 </body>
 </html>`
-}
-
-function findBrowser() {
-  const candidates = []
-  if (process.env.CHROME_PATH) candidates.push(process.env.CHROME_PATH)
-  if (process.platform === 'win32') {
-    candidates.push(
-      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-      'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-      'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    )
-  } else if (process.platform === 'darwin') {
-    candidates.push(
-      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-      '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    )
-  } else {
-    candidates.push(
-      '/usr/bin/google-chrome',
-      '/usr/bin/google-chrome-stable',
-      '/opt/google/chrome/chrome',
-      '/usr/bin/chromium',
-      '/usr/bin/chromium-browser',
-      '/usr/bin/microsoft-edge',
-    )
-  }
-  return candidates.find((candidate) => existsSync(candidate))
 }
 
 async function printToPdf(browserPath, htmlPath, pdfPath) {

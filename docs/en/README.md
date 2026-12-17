@@ -40,7 +40,7 @@
 
 > 🌐 Or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** ([中文](https://finkyky.github.io/AI-Gateway-Cookbook/)) — language switch, dark mode, local search, chapter navigation, and interactive demos; rebuilt automatically on every push to `main`.
 >
-> Current version: [v1.6.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.6.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
+> Current version: [v1.7.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.7.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
 
 Chapter sources for all seven languages live under `docs/` (`chapters/`, `en/chapters/`, `zh-TW/chapters/`, `ja/chapters/`, `ko/chapters/`, `es/chapters/`, `pt-BR/chapters/`). Every chapter embeds its matching interactive demo ([full demo catalog](https://finkyky.github.io/AI-Gateway-Cookbook/demos)); demo sources are in [`../public/demos/`](../public/demos).
 
@@ -95,7 +95,7 @@ All seven editions are aligned chapter by chapter. Want to contribute another la
 
 ## 🧪 Hands-on labs
 
-The [`labs/`](../labs) directory contains six Node.js labs that need no real model API key. Each lab has its own README and automated tests:
+The [`labs/`](../../labs) directory contains six Node.js labs that need no real model API key. Each lab has its own README and automated tests:
 
 ```bash
 npm run test:labs
@@ -103,12 +103,12 @@ npm run test:labs
 
 | Lab | Chapter | What you build |
 |---|---|---|
-| [`labs/minimal-gateway/`](../labs/minimal-gateway) | Chapter 16 | Auth, streaming passthrough, timeout, client-disconnect cancellation |
-| [`labs/protocol-adapter/`](../labs/protocol-adapter) | Chapter 5 | Unified request mapping for four protocols |
-| [`labs/rate-limit/`](../labs/rate-limit) | Chapter 7 | Sliding window, token bucket, Redis Lua |
-| [`labs/key-pool/`](../labs/key-pool) | Chapter 9 | Key state machine, weighted selection, cooldown, disable |
-| [`labs/billing/`](../labs/billing) | Chapter 11 | Pre-consume, settle, refund, idempotency |
-| [`labs/model-routing/`](../labs/model-routing) | Chapter 8 | HiRoute-style three-question group selection, pure heuristic rules, low-score protection, and candidate relay |
+| [`labs/minimal-gateway/`](../../labs/minimal-gateway) | Chapter 16 | Auth, streaming passthrough, timeout, client-disconnect cancellation |
+| [`labs/protocol-adapter/`](../../labs/protocol-adapter) | Chapter 5 | Unified request mapping for four protocols |
+| [`labs/rate-limit/`](../../labs/rate-limit) | Chapter 7 | Sliding window, token bucket, Redis Lua |
+| [`labs/key-pool/`](../../labs/key-pool) | Chapter 9 | Key state machine, weighted selection, cooldown, disable |
+| [`labs/billing/`](../../labs/billing) | Chapter 11 | Pre-consume, settle, refund, idempotency |
+| [`labs/model-routing/`](../../labs/model-routing) | Chapter 8 | HiRoute-style three-question group selection, pure heuristic rules, low-score protection, and candidate relay |
 
 ## 💻 Run locally
 
@@ -128,6 +128,7 @@ Open `http://localhost:5173`. Requires Node.js 20+.
 | `npm run preview` | Preview the production build |
 | `npm run pdf` | Regenerate all seven PDF editions into `docs/public/downloads/` (requires Chrome/Edge locally; `CHROME_PATH` overrides) |
 | `npm run check:i18n` | Verify folders, chapters, appendices, and per-chapter demos across all seven languages |
+| `npm run check:demos` | Check language switching, mobile width and key interactions in Chrome/Edge (`CHROME_PATH` optional) |
 | `npm run test:labs` | Run the six hands-on lab test suites |
 
 ```text
@@ -173,7 +174,7 @@ No. The Ebook section links to Chinese and English PDFs on the latest Release, a
 Most chapters assume you can read JSON, HTTP, and backend code. Chapter 2 covers tokens, SSE, and provider protocols from scratch. The source-code and key-pool chapters go into Go/Python project internals, but every concept is introduced in plain language first.
 
 **Q: Can I play with the interactive demos directly?**
-Yes. All three demos are pure HTML/CSS/JS with no backend: request journey, protocol adapter, and key-pool scheduler. They are linked from the online site and PDFs; sources live under `docs/public/demos/`.
+Yes. All 25 demos run in the browser without a backend. Each has a guided exercise in seven languages, and six link to runnable Node.js labs. They are linked from the online site and PDFs; sources live under `docs/public/demos/`.
 
 **Q: Will project, pricing, or protocol details go stale?**
 Yes. The AI gateway ecosystem moves quickly. The book reflects the 2026 landscape; verify official repos, licenses, and docs before adopting a specific project.
