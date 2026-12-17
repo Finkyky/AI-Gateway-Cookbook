@@ -1,0 +1,19 @@
+name: Notify search engines (IndexNow)
+
+on:
+  workflow_run:
+    workflows: ['Deploy book to GitHub Pages']
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Submit sitemap URLs to IndexNow
+        run: node scripts/submit-indexnow.mjs

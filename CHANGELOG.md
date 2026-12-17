@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.6.0 (2026-12-17)
+
+- SEO overhaul: per-page JSON-LD (`Book`, `WebSite`, `WebPage`, chapter `TechArticle`, `BreadcrumbList`), consistent `en-US` + `x-default` hreflang in HTML and sitemap, per-page robots directives allowing large image previews, article Open Graph metadata, and richer homepage/guide descriptions.
+- Added meta description, canonical link, Open Graph/Twitter cards, and `WebPage`/`LearningResource`/`BreadcrumbList` JSON-LD to all 25 standalone interactive demo pages; sitemap now includes those demo URLs.
+- Added `npm run check:seo` to validate canonical, hreflang, robots, OG, JSON-LD, sitemap coverage, and IndexNow key at deploy time; wired into the deploy workflow.
+- Added IndexNow key file, `submit:indexnow` script, and workflow triggered after Pages deployment; deployment build now accepts optional `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` repository secrets for verification meta tags.
+
 ## v1.5.0 (2026-12-17)
 
 - Expanded Chapter 8 in all 7 languages with a deep dive into HiRoute: stage-level model routing, the three-question decision model, threshold and low-score protection boundaries, pure local heuristic rules, deterministic planning and group ranking, `ContextHold`, pre-commit failure relay, cache-aware switching boundaries, trust presets, public experiments, and a source-reading map.
