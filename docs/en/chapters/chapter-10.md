@@ -1,6 +1,7 @@
 ---
 title: "Chapter 10: Caching — Stop Paying Twice"
-description: Exact cache, semantic cache, and upstream prompt cache look similar, but they spend very different money.
+seoTitle: "Exact vs semantic caching for LLM responses"
+description: "Compare cache keys and similarity thresholds. See when a paraphrase can reuse an answer and when a stale match costs more than a new call."
 ---
 
 # Chapter 10: Caching — Stop Paying Twice

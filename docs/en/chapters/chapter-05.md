@@ -1,6 +1,7 @@
 ---
 title: "Chapter 5: Unified Access and Protocol Translation"
-description: Why switching providers breaks code everywhere, and how adapters cage the differences.
+seoTitle: "Translating OpenAI, Anthropic and Gemini API requests"
+description: "Compare how model APIs represent messages, tool calls and streaming events. Learn where a common API can lose information."
 ---
 
 # Chapter 5: Unified Access and Protocol Translation

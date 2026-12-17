@@ -258,7 +258,7 @@ function chapterLink(n: number) {
 }
 
 function demoLink(slug: string) {
-  return `${withBase(`/demos/${slug}`)}?lang=${encodeURIComponent(lang.value)}`
+  return linkFor(`/tools/${slug.replace(/\.html$/, '')}`)
 }
 
 function guideLink() {

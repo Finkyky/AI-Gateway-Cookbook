@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 27: Tendências futuras"
-description: "O gateway não desaparece: passa de tubo de repasse a plano de controle inteligente. Veja o que fica e o que passa."
+seoTitle: "O futuro dos gateways: modelos, ferramentas e custos"
+description: "Compare cenários de uso de modelos e controle de gastos. Separe o que precisa ser feito agora das hipóteses de adoção futura."
 ---
 
 # Capítulo 27: Tendências futuras

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 18: Implantação, operação e atualizações"
-description: "No primeiro deploy o streaming vira “espera dez segundos e aparece tudo”. Nove em cada dez vezes é o proxy reverso."
+seoTitle: "Implantação, atualização e reversão de um gateway de IA"
+description: "Confira se o proxy reverso atrasa o streaming e planeje a volta à versão anterior se uma atualização falhar."
 ---
 
 # Capítulo 18: Implantação, operação e atualizações

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 25: Manual de solución de problemas"
-description: "A las 3 de la mañana suena la alerta y tu primer reflejo es reiniciar. Espera: recorre la petición primero."
+seoTitle: "Diagnóstico de errores 429, esperas y cortes de streaming"
+description: "Parte del síntoma y acota el problema con los registros de peticiones, el estado del proveedor y los ajustes del proxy."
 ---
 
 # Capítulo 25: Manual de solución de problemas

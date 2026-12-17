@@ -1,6 +1,7 @@
 ---
 title: "Chapter 27: Future Trends"
-description: Gateways will not vanish; they will grow from forwarding pipes into intelligent control planes. See what stays and what passes by.
+seoTitle: "Where AI gateways are headed: routing, tools and cost"
+description: "Compare scenarios for model access, tool use and spending controls. Separate current engineering needs from assumptions about future adoption."
 ---
 
 # Chapter 27: Future Trends

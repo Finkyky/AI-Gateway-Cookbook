@@ -2,11 +2,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
+import { execFileSync } from 'node:child_process'
+import { addDiscoveryLinks } from './discovery/links'
+import { labels } from './discovery/labels'
+import { defaultSite, siteUrl as SITE_URL } from '../../scripts/site.mjs'
 
-const base = process.env.VITEPRESS_BASE || '/'
-const SITE_ORIGIN = 'https://finkyky.github.io'
-const SITE_BASE = '/AI-Gateway-Cookbook/'
-const SITE_URL = `${SITE_ORIGIN}${SITE_BASE}`
+const base = SITE_URL === defaultSite ? process.env.VITEPRESS_BASE || '/' : '/'
 const DOCS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const HREFLANG_LOCALES = [
   { code: 'zh-CN', dir: '', ogLocale: 'zh_CN', homeLabel: '首页' },
@@ -18,11 +19,6 @@ const HREFLANG_LOCALES = [
   { code: 'pt-BR', dir: 'pt-BR', ogLocale: 'pt_BR', homeLabel: 'Início' },
 ]
 const SITE_DESCRIPTION = 'AI Gateway Cookbook：27 章开源 AI 网关 / LLM Gateway 实战书籍，覆盖协议转换、认证鉴权、限流、路由与号池（Key Pool）、缓存、计费对账、可观测性、安全合规、源码导读与实战案例；支持 7 种语言、25 个互动演示和 PDF 下载。'
-const SITE_KEYWORDS = [
-  'AI 网关', 'LLM 网关', 'AI Gateway', 'LLM Gateway', 'Key Pool', '号池', '多模型路由',
-  '路由与负载均衡', 'API 网关', 'OpenAI 兼容', 'Anthropic', 'Gemini', 'New API', 'Sub2API',
-  'LiteLLM', 'HiRoute', 'AI Gateway Cookbook',
-]
 const SITE_URL_ORIGIN = SITE_URL.replace(/\/$/, '')
 const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || 'kFzs_D7ybTuEkz0APddgAB28Aw_ERBWJVWEmzEk1hgM'
 const BING_SITE_VERIFICATION = process.env.BING_SITE_VERIFICATION || ''
@@ -34,12 +30,33 @@ function pagePathFor(relPath: string) {
   return clean.replace(/\.md$/, '')
 }
 
-function pageLastModified(relPath: string) {
+function sourceDates() {
+  const dates = new Map<string, number>()
   try {
-    return fs.statSync(path.join(DOCS_ROOT, relPath)).mtime.toISOString()
+    const history = execFileSync('git', ['--literal-pathspecs', 'log', '--format=@%ct', '--name-only', '--',
+      'docs/public/demos', 'docs/.vitepress/discovery', 'docs/[page].paths.ts', 'docs/[page].md', 'docs/.vitepress/theme/guide-data.ts'],
+    { cwd: path.dirname(DOCS_ROOT), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    let time = 0
+    for (const line of history.split(/\r?\n/)) {
+      if (line.startsWith('@')) time = Number(line.slice(1)) * 1000
+      else if (line && !dates.has(line)) dates.set(line, time)
+    }
   } catch {
-    return undefined
+    return dates
   }
+  return dates
+}
+
+const dates = sourceDates()
+function generatedDate(url: string) {
+  const match = url.match(/^(?:(en|zh-TW|ja|ko|es|pt-BR)\/)?(?:topics|glossary|choose|tools\/([\w-]+))$/)
+  if (!match) return undefined
+  const sources = ['docs/[page].paths.ts', 'docs/[page].md', 'docs/.vitepress/theme/guide-data.ts',
+    'docs/.vitepress/discovery/labels.ts', 'docs/.vitepress/discovery/links.ts']
+  if (match[2]) sources.push(`docs/public/demos/${match[2]}.html`, `docs/.vitepress/discovery/${match[1] || 'zh'}.ts`, 'docs/public/demos/demo-i18n.js')
+  if (url.endsWith('choose')) sources.push(`docs/.vitepress/discovery/${match[1] || 'zh'}.ts`)
+  if (sources.some(source => !dates.has(source))) return undefined
+  return new Date(Math.max(...sources.map(source => dates.get(source)!))).toISOString()
 }
 
 function buildStructuredData(args: {
@@ -50,6 +67,8 @@ function buildStructuredData(args: {
   localeDir: string
   isChapter: boolean
   isHome: boolean
+  image: string
+  isTool: boolean
   lastModified?: string
 }) {
   const { url, title, description, current, localeDir, isChapter, isHome, lastModified } = args
@@ -57,7 +76,7 @@ function buildStructuredData(args: {
   const websiteId = `${SITE_URL_ORIGIN}/#website`
   const bookId = `${SITE_URL_ORIGIN}/#book`
   const webpageId = `${url}#webpage`
-  const image = `${SITE_URL_ORIGIN}/og.png`
+  const { image, isTool } = args
   const graph: Record<string, unknown>[] = [
     {
       '@type': 'Person',
@@ -104,6 +123,13 @@ function buildStructuredData(args: {
       ...(lastModified ? { dateModified: lastModified } : {}),
     },
   ]
+  if (isTool) {
+    graph.push({
+      '@type': 'LearningResource', '@id': `${url}#tool`, name: title, description, url,
+      inLanguage: current.code, learningResourceType: 'Interactive simulation',
+      isPartOf: { '@id': bookId }, mainEntityOfPage: { '@id': webpageId }, isAccessibleForFree: true, image,
+    })
+  }
   if (isChapter) {
     graph.push({
       '@type': 'TechArticle',
@@ -118,12 +144,7 @@ function buildStructuredData(args: {
       url,
       image,
       ...(lastModified ? { dateModified: lastModified } : {}),
-      keywords: SITE_KEYWORDS,
-      about: [
-        { '@type': 'Thing', name: 'AI Gateway' },
-        { '@type': 'Thing', name: 'LLM Gateway' },
-        { '@type': 'Thing', name: 'Key Pool' },
-      ],
+      about: { '@type': 'Thing', name: title },
     })
   }
   if (!isHome) {
@@ -162,9 +183,10 @@ function transformSeoHead({ pageData }: { pageData: any }) {
   const isHome = cleanRel === 'index.md'
   const isChapter = /^chapters\/chapter-\d{2}$/.test(cleanRelNoExt)
   const isNotFound = Boolean(pageData.isNotFound)
-  const lastModified = pageData.lastUpdated
-    ? new Date(pageData.lastUpdated).toISOString()
-    : pageLastModified(relPath)
+  const isTool = cleanRel.startsWith('tools/')
+  const image = `${SITE_URL}brand/share-${localeDir || 'zh'}.png`
+  const lastModified = generatedDate(pagePathFor(relPath)) || (pageData.lastUpdated
+    ? new Date(pageData.lastUpdated).toISOString() : undefined)
   const robots = isNotFound
     ? 'noindex,follow'
     : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
@@ -178,6 +200,8 @@ function transformSeoHead({ pageData }: { pageData: any }) {
     ['meta', { property: 'og:locale', content: current.ogLocale }],
     ['meta', { name: 'twitter:title', content: title }],
     ['meta', { name: 'twitter:description', content: description }],
+    ['meta', { property: 'og:image', content: image }],
+    ['meta', { name: 'twitter:image', content: image }],
     ['meta', { name: 'twitter:image:alt', content: 'AI Gateway Cookbook' }],
   ]
   if (isChapter && lastModified) {
@@ -194,7 +218,7 @@ function transformSeoHead({ pageData }: { pageData: any }) {
   let firstHref = ''
   for (const locale of HREFLANG_LOCALES) {
     const candidate = (locale.dir ? `${locale.dir}/` : '') + cleanRel
-    if (!fs.existsSync(path.join(DOCS_ROOT, candidate))) continue
+    if (!pageData.params?.page && !fs.existsSync(path.join(DOCS_ROOT, candidate))) continue
     const href = SITE_URL + pagePathFor(candidate)
     tags.push(['link', { rel: 'alternate', hreflang: locale.code, href }])
     if (!locale.dir) defaultHref = href
@@ -213,6 +237,8 @@ function transformSeoHead({ pageData }: { pageData: any }) {
     localeDir,
     isChapter,
     isHome,
+    isTool,
+    image,
     lastModified,
   })
   tags.push([
@@ -223,38 +249,19 @@ function transformSeoHead({ pageData }: { pageData: any }) {
   return tags
 }
 
-function demoEntries() {
-  try {
-    const demoDir = path.join(DOCS_ROOT, 'public', 'demos')
-    return fs
-      .readdirSync(demoDir)
-      .filter((name) => name.endsWith('.html'))
-      .sort()
-      .map((name) => ({
-        url: `${SITE_URL}demos/${name}`,
-        lastmod: fs.statSync(path.join(demoDir, name)).mtime.toISOString(),
-      }))
-  } catch {
-    return []
-  }
-}
-
 function transformSitemapItems(items: any[]) {
-  const mapped = items.map((item) => {
+  return items.map((item) => {
     if (!Array.isArray(item.links) || item.links.length === 0) return item
     const links = item.links.map((link: any) => ({
       ...link,
       lang: link.lang === 'en' ? 'en-US' : link.lang,
     }))
     const defaultUrl = links.find((link: any) => link.lang === 'zh-CN')?.url
-    if (defaultUrl && !links.some((link: any) => link.lang === 'x-default')) {
+    if (defaultUrl !== undefined && !links.some((link: any) => link.lang === 'x-default')) {
       links.push({ lang: 'x-default', url: defaultUrl })
     }
-    return { ...item, links }
+    return { ...item, lastmod: generatedDate(item.url) || item.lastmod, links }
   })
-  const seen = new Set(mapped.map((item) => item.url))
-  const demos = demoEntries().filter((entry) => !seen.has(entry.url))
-  return [...mapped, ...demos]
 }
 
 const CHAPTER_PARTS = [
@@ -287,6 +294,16 @@ function buildSidebar(localeDir, urlPrefix, partLabels, appendixLabel) {
       }
     }),
   }))
+  const ui = labels[(localeDir || 'zh') as keyof typeof labels]
+  groups.unshift({
+    text: 'AI Gateway Cookbook',
+    items: [
+      { text: ui.topics, link: `${urlPrefix}/topics` },
+      { text: ui.glossary, link: `${urlPrefix}/glossary` },
+      { text: ui.choose, link: `${urlPrefix}/choose` },
+      { text: ui.demos, link: `${urlPrefix}/demos` },
+    ],
+  })
   groups.push({
     text: appendixLabel,
     items: [{ text: appendixLabel, link: `${urlPrefix}/appendix/` }],
@@ -299,6 +316,27 @@ export default defineConfig({
   srcExclude: ['**/README.md'],
   cleanUrls: true,
   lastUpdated: true,
+  markdown: {
+    config(markdown) {
+      markdown.core.ruler.before('normalize', 'discovery-links', state => {
+        if (!state.inlineMode && state.env?.relativePath) state.src = addDiscoveryLinks(state.src, state.env.relativePath)
+      })
+    },
+  },
+  transformPageData(page) {
+    if (page.frontmatter.seoTitle) page.title = page.frontmatter.seoTitle
+  },
+  buildEnd({ outDir }) {
+    const demoDir = path.join(outDir, 'demos')
+    for (const file of fs.readdirSync(demoDir).filter(file => file.endsWith('.html'))) {
+      const target = path.join(demoDir, file)
+      const html = fs.readFileSync(target, 'utf8').replaceAll(defaultSite, SITE_URL)
+        .replace(/<meta name="robots"[^>]+>/, '<meta name="robots" content="noindex,follow" />')
+      fs.writeFileSync(target, html)
+    }
+    fs.writeFileSync(path.join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`)
+    if (SITE_URL !== defaultSite) fs.writeFileSync(path.join(outDir, 'CNAME'), `${new URL(SITE_URL).hostname}\n`)
+  },
   sitemap: {
     hostname: SITE_URL,
     transformItems: transformSitemapItems,
@@ -308,16 +346,13 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
     ['link', { rel: 'sitemap', type: 'application/xml', href: `${SITE_URL}sitemap.xml` }],
     ['meta', { name: 'theme-color', content: '#2f5bd8' }],
-    ['meta', { name: 'keywords', content: SITE_KEYWORDS.join(', ') }],
     ['meta', { name: 'author', content: 'Finkyky' }],
     ['meta', { name: 'application-name', content: 'AI Gateway Cookbook' }],
     ['meta', { property: 'og:site_name', content: 'AI Gateway Cookbook' }],
-    ['meta', { property: 'og:image', content: `${SITE_URL}og.png` }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { property: 'og:image:alt', content: 'AI Gateway Cookbook' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: `${SITE_URL}og.png` }],
   ],
   themeConfig: {
     logo: '/logo.svg',

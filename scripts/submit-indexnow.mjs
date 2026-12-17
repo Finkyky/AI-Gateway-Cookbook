@@ -1,6 +1,6 @@
 import fs from 'node:fs'
+import { siteUrl } from './site.mjs'
 
-const siteUrl = 'https://finkyky.github.io/AI-Gateway-Cookbook/'
 const key = fs.readFileSync('docs/public/indexnow-key.txt', 'utf8').trim()
 const keyLocation = `${siteUrl}indexnow-key.txt`
 const sitemapUrl = `${siteUrl}sitemap.xml`
@@ -35,7 +35,7 @@ const response = await fetch('https://api.indexnow.org/indexnow', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json; charset=utf-8' },
   body: JSON.stringify({
-    host: 'finkyky.github.io',
+    host: new URL(siteUrl).hostname,
     key,
     keyLocation,
     urlList,

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 20: Guía para leer código fuente"
-description: "Abres un repo de diez mil líneas, ¿por dónde empiezas? Seguir la llamada y un fallo es más rápido."
+seoTitle: "Cómo leer el código de un gateway de IA abierto"
+description: "Sigue una petición por los módulos de enrutamiento, adaptación y facturación y compara sus funciones entre proyectos."
 ---
 
 # Capítulo 20: Guía para leer código fuente

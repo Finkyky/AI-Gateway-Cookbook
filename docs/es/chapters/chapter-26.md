@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 26: Cumplimiento, derecho y ética"
-description: "El libro enseña a construir un gateway, pero no asume tu riesgo legal. Algunas líneas se dibujan pronto."
+seoTitle: "Permisos de uso de modelos y tratamiento de datos"
+description: "Organiza las condiciones, permisos y flujos de datos que conviene revisar antes de integrar un modelo o prestar un servicio."
 ---
 
 # Capítulo 26: Cumplimiento, derecho y ética

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 14: MCP e gateways de agentes"
-description: "Quando o modelo deixa de só falar e começa a agir. Quem controla as chaves e as portas?"
+seoTitle: "MCP e agentes: permissões para executar ferramentas"
+description: "Quem autoriza uma ação proposta pelo modelo? Acompanhe a verificação de permissões e o registro da decisão."
 ---
 
 # Capítulo 14: MCP e gateways de agentes

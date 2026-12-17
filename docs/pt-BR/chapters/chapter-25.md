@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 25: Manual de solução de problemas"
-description: "Às 3 da manhã o alerta dispara e seu primeiro reflexo é reiniciar. Espere: siga a requisição primeiro."
+seoTitle: "Diagnóstico de erros 429, demora e falhas no streaming"
+description: "Comece pelo sintoma e reduza a lista de causas com os logs da requisição, o estado do provedor e as configurações do proxy."
 ---
 
 # Capítulo 25: Manual de solução de problemas

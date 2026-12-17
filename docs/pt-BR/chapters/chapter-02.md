@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 2: Fundamentos da API de modelos"
-description: "Entenda o que acontece por trás de um curl antes de projetar um gateway."
+seoTitle: "API de LLM: mensagens, tokens e streaming"
+description: "Leia uma requisição e sua resposta para entender a janela de contexto, o consumo de tokens e a entrega do texto em partes."
 ---
 
 # Capítulo 2: Fundamentos da API de modelos

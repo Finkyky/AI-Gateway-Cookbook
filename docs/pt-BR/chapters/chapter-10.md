@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 10: Cache — não pague duas vezes"
-description: "Cache exato, semântico e de prompt upstream: nomes parecidos, dinheiro bem diferente."
+seoTitle: "Cache exato e semântico para respostas de IA"
+description: "Quando uma pergunta reformulada pode aproveitar a mesma resposta? Compare a chave de cache, o limiar de similaridade e os falsos acertos."
 ---
 
 # Capítulo 10: Cache — não pague duas vezes

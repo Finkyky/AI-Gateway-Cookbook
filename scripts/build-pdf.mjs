@@ -1,5 +1,6 @@
 import * as fs from 'node:fs/promises'
 import { findBrowser } from './browser.mjs'
+import { siteUrl } from './site.mjs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFile } from 'node:child_process'
@@ -11,7 +12,7 @@ const execFileAsync = promisify(execFile)
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DOCS = path.join(ROOT, 'docs')
 const OUT_DIR = path.join(DOCS, 'public', 'downloads')
-const SITE_URL = (process.env.SITE_URL || 'https://finkyky.github.io/AI-Gateway-Cookbook').replace(/\/$/, '')
+const SITE_URL = (process.env.SITE_URL || siteUrl).replace(/\/$/, '')
 
 const LANGS = [
   {
@@ -168,8 +169,8 @@ function preprocess(body, lang, prefix) {
     const map = {}
     for (const m of attrs.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)) map[m[1]] = m[2]
     const title = map.title || 'Interactive demo'
-    const url = new URL(`${SITE_URL}${map.src || '/'}`)
-    url.searchParams.set('lang', lang.code)
+    const locale = lang.code === 'zh' ? '' : `/${lang.code}`
+    const url = new URL(`${SITE_URL}${locale}${map.src.replace(/^\/demos\/(.+)\.html$/, '/tools/$1')}`)
     const href = escapeHtml(url.href)
     return `\n<div class="demo-callout">\n<div class="demo-callout-label">${escapeHtml(lang.demoLabel)}</div>\n<div class="demo-callout-title">${escapeHtml(title)}</div>\n<div class="demo-callout-url"><a href="${href}">${href}</a></div>\n</div>\n`
   })

@@ -1,6 +1,7 @@
 ---
 title: "Chapter 24: Financial Reconciliation and Cost Optimization"
-description: The most expensive problem is not a pricey model—it is not knowing where the money went.
+seoTitle: "LLM cost calculator: token pricing, caching and invoices"
+description: "Estimate monthly API costs from input and output prices, volume and cache hits. Compare your estimate with the provider invoice."
 ---
 
 # Chapter 24: Financial Reconciliation and Cost Optimization

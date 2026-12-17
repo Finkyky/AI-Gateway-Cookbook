@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 16: Construa um gateway mínimo em 60 minutos"
-description: "Não pegue um framework ainda. Cem linhas que provam auth + streaming devolvem a intuição."
+seoTitle: "Como criar um gateway de IA mínimo em 60 minutos"
+description: "Receba uma requisição, encaminhe ao modelo e confira o retorno em JSON completo e em eventos de streaming."
 ---
 
 # Capítulo 16: Construa um gateway mínimo em 60 minutos

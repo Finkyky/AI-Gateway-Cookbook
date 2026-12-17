@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 10: Caché — no pagues dos veces"
-description: "Caché exacta, semántica y de prompt upstream: nombres parecidos, dinero muy distinto."
+seoTitle: "Caché exacta y semántica para respuestas de IA"
+description: "¿Se puede reutilizar una respuesta si cambia la pregunta? Compara la clave de caché, el umbral de similitud y los falsos aciertos."
 ---
 
 # Capítulo 10: Caché — no pagues dos veces

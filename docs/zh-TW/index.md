@@ -1,9 +1,11 @@
 ---
 layout: home
+title: "AI 閘道器實作指南：從模型串接到上線維運"
+description: "請求要交給哪個模型？逾時能不能重試？帳單怎麼核對？透過 27 章、25 個互動工具與 6 個程式實驗，學習建置和維護 AI 閘道器。"
 hero:
   name: AI 閘道器 Cookbook
   text: 從統一介面到號池排程
-  tagline: 一本寫給工程師的 AI 閘道器實戰 Cookbook。小白能看懂，老手能查到原始碼級細節。
+  tagline: "請求要交給哪個模型？逾時能不能重試？帳單怎麼核對？透過 27 章、25 個互動工具與 6 個程式實驗，學習建置和維護 AI 閘道器。"
   image:
     src: /brand/mascot.svg
     alt: 小關，AI Gateway Cookbook 機器人助教

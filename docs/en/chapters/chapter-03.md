@@ -1,6 +1,7 @@
 ---
 title: "Chapter 3: Inside an AI Gateway — Architecture"
-description: "Read a gateway like a parcel sorting center: control plane, data plane, and the path of one request."
+seoTitle: "AI gateway architecture: control plane vs data plane"
+description: "Trace a configuration change and a live request to see what the control plane, data plane, database and Redis each do."
 ---
 
 # Chapter 3: Inside an AI Gateway — Architecture

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 9: Dentro del pool de claves"
-description: "Desglosa el «pool de claves» hasta poder programarlo: estado, scheduling, enfriamiento, sesiones pegajosas y límites legales."
+seoTitle: "Grupos de claves de API: reparto y disponibilidad"
+description: "Compara el reparto por turnos con la selección ponderada y observa cómo influye la disponibilidad de las claves del canal."
 ---
 
 # Capítulo 9: Dentro del pool de claves

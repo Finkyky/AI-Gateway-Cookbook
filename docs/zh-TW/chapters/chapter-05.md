@@ -1,6 +1,7 @@
 ---
 title: 第 5 章 統一接入與協議轉換
-description: 為什麼換個供應商就要改一堆程式碼？用介面卡把差異關進籠子裡。
+seoTitle: "如何統一不同模型的 API 協定"
+description: "比較 OpenAI、Anthropic 和 Gemini 的請求與回應格式，理解訊息、工具呼叫和串流事件的轉換邊界。"
 ---
 
 # 第 5 章 統一接入與協議轉換

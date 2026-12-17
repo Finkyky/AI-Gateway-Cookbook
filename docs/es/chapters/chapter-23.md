@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 23: Consola de operación y sistema de usuarios"
-description: "Al usuario no le importa tu arquitectura; le importan saldo, tokens y soporte."
+seoTitle: "Panel de operaciones: usuarios, pedidos y saldos"
+description: "Sigue el alta de un usuario y el abono de un pedido. Contrasta el estado del pago con el saldo cuando se repite una notificación."
 ---
 
 # Capítulo 23: Consola de operación y sistema de usuarios

@@ -1,9 +1,11 @@
 ---
 layout: home
+title: "AI 网关实战指南：从接入模型到上线运维"
+description: "一次请求该交给哪个模型？超时能否重试？账单怎么核对？用 27 章、25 个互动工具和 6 个代码实验，学会搭建和维护 AI 网关。"
 hero:
   name: AI 网关 Cookbook
   text: 从统一接口到号池调度
-  tagline: 一本写给工程师的 AI 网关实战 Cookbook。小白能看懂，老手能查到源码级细节。
+  tagline: "一次请求该交给哪个模型？超时能否重试？账单怎么核对？用 27 章、25 个互动工具和 6 个代码实验，学会搭建和维护 AI 网关。"
   image:
     src: /brand/mascot.svg
     alt: 小关，AI Gateway Cookbook 机器人助教

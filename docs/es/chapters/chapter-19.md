@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 19: Pruebas, pruebas de carga y aceptación"
-description: "Todos los tests están verdes y veinte minutos después de lanzar suena la alerta. Lo que falla es el camino no probado."
+seoTitle: "Pruebas de compatibilidad y carga de gateways de IA"
+description: "Combina protocolos y modos de respuesta para separar fallos de conversión de problemas de rendimiento bajo carga."
 ---
 
 # Capítulo 19: Pruebas, pruebas de carga y aceptación

@@ -1,3 +1,8 @@
+---
+title: "25 interactive AI gateway tools and simulators"
+description: "Set RPM and TPM limits, distribute model traffic, compare cache hits and estimate token costs. Try a worked example in each browser tool."
+---
+
 # Interactive demos
 
 All 25 demos are standalone HTML/CSS/JS pages with no backend. They support all 7 languages and automatically follow the current page language. Below are 3 highlights, followed by the full chapter-by-chapter catalog; every chapter also embeds its demo in the body.

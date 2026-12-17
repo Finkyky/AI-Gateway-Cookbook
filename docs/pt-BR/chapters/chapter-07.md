@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 7: Limites de taxa, cotas e orçamentos"
-description: "Limite de taxa, cota e orçamento são três coisas diferentes; não junte tudo num só if."
+seoTitle: "Limites de API: RPM, TPM e orçamento"
+description: "Por que a API devolve 429 se ainda há requisições disponíveis? Compare os limites de chamadas, tokens por minuto e gastos."
 ---
 
 # Capítulo 7: Limites de taxa, cotas e orçamentos

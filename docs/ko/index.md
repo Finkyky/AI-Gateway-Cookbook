@@ -1,9 +1,11 @@
 ---
 layout: home
+title: "AI 게이트웨이 실전 가이드: 모델 연결부터 운영까지"
+description: "어떤 모델에 요청을 보낼까요? 시간 초과 후 다시 시도해도 될까요? 27개 장과 실습 도구 25개, 코드 실습 6개로 모델 연결부터 요금 확인까지 익힙니다."
 hero:
   name: AI 게이트웨이 Cookbook
   text: 통합 액세스부터 키 풀까지
-  tagline: 엔지니어를 위한 AI 게이트웨이 실전 Cookbook. 초보자도 읽고, 숙련자는 소스 수준까지.
+  tagline: "어떤 모델에 요청을 보낼까요? 시간 초과 후 다시 시도해도 될까요? 27개 장과 실습 도구 25개, 코드 실습 6개로 모델 연결부터 요금 확인까지 익힙니다."
   image:
     src: /brand/mascot.svg
     alt: AI Gateway Cookbook의 로봇 길잡이 샤오관

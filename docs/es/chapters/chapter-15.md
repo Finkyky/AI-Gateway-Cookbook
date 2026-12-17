@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 15: Alta disponibilidad, rendimiento y escalado"
-description: "El tráfico se multiplica por diez y el gateway cae antes que el modelo. Latencia, streaming, timeouts y simulacros."
+seoTitle: "Rendimiento del streaming y tiempo hasta el primer token"
+description: "Distingue la espera inicial del tiempo total y observa el efecto de los búferes, las conexiones y la capacidad disponible."
 ---
 
 # Capítulo 15: Alta disponibilidad, rendimiento y escalado

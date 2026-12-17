@@ -110,6 +110,13 @@
 }
 
 @media (max-width: 540px) {
+  body { min-width: 0; }
+  .VPNavBar .container > .title { min-width: 0; flex-shrink: 1; }
+  .VPNavBarTitle .title span { white-space: normal; font-size: 14px; line-height: 1.2; }
+  .demo-frame { margin: 20px -12px; }
+  .demo-frame__open { display: inline-flex; align-items: center; min-height: 44px; }
+  .vp-doc :is(h1, h2, li, a) { overflow-wrap: anywhere; }
+  .vp-doc table { max-width: 100%; overflow-x: auto; }
   .demo-frame__dots { display: none; }
   .demo-frame__bar { flex-wrap: wrap; gap: 4px 10px; }
   .demo-frame__title { flex-basis: 100%; white-space: normal; }

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 21: Elegir un gateway — construir, comprar o extender"
-description: "En la reunión de selección cada uno recomienda lo que conoce. Escribe requisitos antes de mirar productos."
+seoTitle: "Elegir un gateway de IA: crear, comprar o ampliar"
+description: "Compara plazos, personal, costes y necesidades de adaptación. Usa una tabla de puntuación para ver qué prioridades cambian la decisión."
 ---
 
 # Capítulo 21: Elegir un gateway — construir, comprar o extender

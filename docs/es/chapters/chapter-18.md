@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 18: Despliegue, operación y actualizaciones"
-description: "En el primer despliegue el streaming se vuelve «espera diez segundos y aparece todo». Nueve de cada diez veces es el proxy inverso."
+seoTitle: "Desplegar, actualizar y revertir un gateway de IA"
+description: "Comprueba si el proxy inverso retrasa el streaming y prepara la vuelta a la versión anterior si falla un cambio."
 ---
 
 # Capítulo 18: Despliegue, operación y actualizaciones

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 19: Testes, testes de carga e aceitação"
-description: "Todos os testes estão verdes e vinte minutos após publicar o alerta dispara. O que quebra é o caminho que você não testou."
+seoTitle: "Testes de compatibilidade e carga em gateways de IA"
+description: "Monte uma matriz de protocolos e modos de resposta para distinguir falhas de conversão de problemas de desempenho sob carga."
 ---
 
 # Capítulo 19: Testes, testes de carga e aceitação

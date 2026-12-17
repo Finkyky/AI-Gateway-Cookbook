@@ -1,6 +1,7 @@
 ---
 title: "Chapter 26: Compliance, Law, and Ethics"
-description: This book can teach you to build a gateway, but it cannot carry your legal risk. Some lines need drawing early.
+seoTitle: "Model service permissions and data handling"
+description: "List the permissions, contract terms and data flows to review before integrating a model service or offering it to customers."
 ---
 
 # Chapter 26: Compliance, Law, and Ethics

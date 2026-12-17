@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.8.0 (2026-12-18)
+
+- Added a topic index, a glossary and a guide to choosing an AI gateway in seven languages. Each of the 25 demos now has its own page in every language.
+- Updated chapter titles and descriptions, linked translations and kept standalone demo embeds out of search results.
+- Added checks for the sitemap and page metadata, optional Search Console checks and support for a custom domain.
+- Refreshed all seven share cards and PDF editions. Each PDF links to tools in the reader's language.
+
 ## v1.7.1 (2026-12-17)
 
 - Rewrote Chapter 8's HiRoute section in all seven languages. A duplicate charge investigation shows when a stronger model helps and when switching alone cannot fix a missing record.

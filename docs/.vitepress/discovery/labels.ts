@@ -1,0 +1,51 @@
+export const labels = {
+  zh: {
+    topics: '按问题找章节', glossary: 'AI 网关术语速查', choose: '网关选型指南', demos: '互动工具', labs: '动手实验', next: '接着读', result: '怎么看结果',
+    paths: ['什么时候需要网关？', '怎么接入不同的模型？', '流量该分给谁？', '如何核对账单、降低成本？', '服务变慢或出错，先查哪里？', '如何选型并上线？', '如何分开管理团队和权限？'],
+    options: ['自建', '采购服务', '改造开源项目'],
+    advice: ['如果必须自己控制请求处理流程，先用一条真实业务路径做原型。把监控、值班和升级也算进预算。', '上线时间紧、团队没人维护网关时，先试托管服务。核对数据去向、限额和账单导出方式。', '现有项目已覆盖大部分需求时，先在扩展点试做一项差异。升级一次，看看需要维护多少补丁。'],
+    terms: ['在应用和模型供应商之间统一处理请求的服务。', '应用使用的稳定名称，背后的模型可以更换。', '一分钟内允许发送的请求数。', '一分钟内允许处理的 Token 数。', '首个 Token 到达前的等待时间。', '99% 的请求在这个时间内完成。', '按问题含义而非逐字匹配来复用回答。', '同一笔结算重复执行，不会多扣一次钱。', '把模型应用连接到工具和数据源的协议。'],
+  },
+  en: {
+    topics: 'Find a topic', glossary: 'AI gateway glossary', choose: 'Gateway decision guide', demos: 'Interactive tools', labs: 'Hands-on labs', next: 'Related reading', result: 'Reading the result',
+    paths: ['Do I need a gateway?', 'How do I connect different model APIs?', 'Where should each request go?', 'How can I check and reduce costs?', 'Why are requests slow or failing?', 'How do I choose and launch a gateway?', 'How do I separate teams and permissions?'],
+    options: ['Build', 'Buy a managed service', 'Extend an open-source gateway'],
+    advice: ['If the request path must be under your control, prototype one real workload. Budget for monitoring, on-call coverage and upgrades too.', 'If the deadline is tight and nobody can run the service, try a hosted option. Check data destinations, quotas and billing exports before signing.', 'If an existing project covers most needs, add one missing feature through an extension point. Try an upgrade to measure the cost of maintaining patches.'],
+    terms: ['A service between applications and model providers that handles requests centrally.', 'A stable name an application uses even when the underlying model changes.', 'The number of requests allowed per minute.', 'The token allowance per minute.', 'Time until the first token arrives.', 'The time within which 99% of requests finish.', 'Reusing an answer based on meaning rather than exact wording.', 'Repeating the same settlement does not charge the customer again.', 'A protocol for connecting model applications to tools and data sources.'],
+  },
+  'zh-TW': {
+    topics: '依問題找章節', glossary: 'AI 閘道器術語速查', choose: '閘道器選用指南', demos: '互動工具', labs: '實作練習', next: '延伸閱讀', result: '如何解讀結果',
+    paths: ['什麼時候需要閘道器？', '怎麼串接不同模型？', '流量怎麼分配？', '怎麼核對帳單、降低成本？', '服務變慢或出錯，先查哪裡？', '如何選用並上線？', '如何分開管理團隊和權限？'],
+    options: ['自行開發', '採購代管服務', '擴充開源專案'],
+    advice: ['如果必須掌握整個請求流程，先拿一個實際需求做原型。別忘了監控、輪值和升級的費用。', '時程緊又沒有人力維護時，先試代管服務。確認資料去向、用量限制和帳單匯出方式。', '如果現成專案已符合多數需求，先透過擴充介面補上一項功能。試著升級一次，估算維護修改的成本。'],
+    terms: ['在應用程式和模型供應商之間統一處理請求的服務。', '應用程式使用固定的模型別名，背後的模型可以替換。', '每分鐘允許傳送的請求數。', '每分鐘允許處理的 Token 數。', '等到第一個 Token 傳回的時間。', '99% 的請求在這段時間內完成。', '比對語意來重用回答，不要求文字完全相同。', '同一筆結算重複執行，不會多扣一次錢。', '讓模型應用程式連接工具和資料來源的通訊協定。'],
+  },
+  ja: {
+    topics: '目的から探す', glossary: 'AI ゲートウェイ用語集', choose: 'ゲートウェイ選定ガイド', demos: '体験ツール', labs: '実習', next: '関連する章', result: '結果の読み方',
+    paths: ['ゲートウェイは必要？', '異なるモデルをどう接続する？', 'リクエストをどう振り分ける？', '請求を確認して費用を抑えるには？', '遅延や障害はどこから調べる？', '何を選び、どう公開する？', 'チームと権限をどう分ける？'],
+    options: ['自社開発', 'マネージドサービス', '公開ソフトウェアの拡張'],
+    advice: ['処理の流れをすべて管理する必要があれば、実際の業務を一つ試作します。監視や当番、更新の費用も見積もります。', '納期が短く運用担当もいないなら、外部サービスを試します。データの送信先、利用上限、請求明細の出力方法を確認します。', '既存製品でほぼ足りるなら、拡張機能で不足を一つ補います。一度更新し、修正の維持にどれだけかかるか確かめます。'],
+    terms: ['アプリとモデルの提供元の間でリクエストをまとめて処理する仕組み。', '接続先のモデルを替えてもアプリ側で使い続けられる別名。', '1分あたりのリクエスト上限。', '1分あたりのトークン上限。', '最初のトークンが届くまでの時間。', 'リクエストの99%が完了するまでの時間。', '文字の一致ではなく意味の近さで回答を再利用する方式。', '同じ精算を繰り返しても二重に課金しない性質。', 'モデルを使うアプリとツールやデータ源をつなぐ規約。'],
+  },
+  ko: {
+    topics: '질문별로 찾기', glossary: 'AI 게이트웨이 용어집', choose: '게이트웨이 선택 가이드', demos: '실습 도구', labs: '코드 실습', next: '함께 읽기', result: '결과 해석',
+    paths: ['게이트웨이가 필요할까?', '다른 모델 API를 어떻게 연결할까?', '요청을 어디로 보낼까?', '청구서를 확인하고 비용을 줄이려면?', '느리거나 실패하면 어디부터 볼까?', '무엇을 골라 어떻게 출시할까?', '팀과 권한을 어떻게 나눌까?'],
+    options: ['자체 개발', '관리형 서비스 구매', '오픈소스 확장'],
+    advice: ['처리 경로를 직접 관리해야 한다면 실제 업무 하나로 시제품을 만드세요. 모니터링과 당직, 업데이트 비용도 포함합니다.', '일정이 촉박하고 운영 담당자가 없다면 관리형 서비스를 시험하세요. 데이터 전송 위치, 한도와 청구 내역 내보내기를 확인합니다.', '기존 프로젝트가 대부분의 요건을 충족한다면 확장 기능으로 한 가지를 보완하세요. 업그레이드해 보고 패치 유지 비용을 추정합니다.'],
+    terms: ['앱과 모델 공급자 사이에서 요청을 통합 처리하는 서비스입니다.', '연결된 모델이 바뀌어도 앱에서 계속 쓸 수 있는 별칭입니다.', '분당 허용 요청 수입니다.', '분당 허용 토큰 수입니다.', '첫 토큰이 도착하기까지의 시간입니다.', '요청의 99%가 완료되는 시간입니다.', '글자 대신 의미가 비슷한 질문에 답을 재사용합니다.', '같은 정산을 반복해도 추가로 청구하지 않는 성질입니다.', '모델 앱을 도구 및 데이터 소스와 연결하는 프로토콜입니다.'],
+  },
+  es: {
+    topics: 'Buscar por tema', glossary: 'Glosario de gateways de IA', choose: 'Guía para elegir un gateway', demos: 'Herramientas interactivas', labs: 'Prácticas con código', next: 'Lecturas relacionadas', result: 'Cómo interpretar el resultado',
+    paths: ['¿Necesito un gateway?', '¿Cómo conecto distintas API?', '¿A dónde envío cada petición?', '¿Cómo reviso y reduzco el gasto?', '¿Por qué hay fallos o retrasos?', '¿Qué elijo y cómo lo pongo en producción?', '¿Cómo separo equipos y permisos?'],
+    options: ['Desarrollo propio', 'Servicio gestionado', 'Ampliar un proyecto abierto'],
+    advice: ['Si necesitas controlar todo el recorrido, prueba un caso real. Incluye en el presupuesto la monitorización, las guardias y las actualizaciones.', 'Si el plazo es corto y nadie puede operarlo, prueba un servicio alojado. Comprueba el destino de los datos, las cuotas y la exportación de facturas.', 'Si un proyecto ya cubre casi todo, añade una función mediante una extensión. Prueba una actualización para estimar el coste de mantener los cambios.'],
+    terms: ['Servicio que gestiona las peticiones entre aplicaciones y proveedores de modelos.', 'Nombre estable para la aplicación aunque cambie el modelo que hay detrás.', 'Peticiones permitidas por minuto.', 'Tokens permitidos por minuto.', 'Tiempo hasta recibir el primer token.', 'Tiempo en el que termina el 99 % de las peticiones.', 'Reutilización de una respuesta por similitud de significado.', 'Repetir la misma liquidación no produce un segundo cobro.', 'Protocolo que conecta aplicaciones de IA con herramientas y fuentes de datos.'],
+  },
+  'pt-BR': {
+    topics: 'Buscar por assunto', glossary: 'Glossário de gateways de IA', choose: 'Guia de escolha de gateway', demos: 'Ferramentas interativas', labs: 'Práticas com código', next: 'Leituras relacionadas', result: 'Como interpretar o resultado',
+    paths: ['Preciso de um gateway?', 'Como conecto APIs diferentes?', 'Para onde enviar cada requisição?', 'Como conferir e reduzir os gastos?', 'Por que há falhas ou demora?', 'O que escolher e como colocar em produção?', 'Como separar equipes e permissões?'],
+    options: ['Desenvolver', 'Contratar um serviço gerenciado', 'Estender um projeto aberto'],
+    advice: ['Se precisar controlar todo o caminho, faça um protótipo com uma demanda real. Inclua monitoramento, plantões e atualizações no orçamento.', 'Se o prazo for curto e faltar equipe de operação, teste um serviço hospedado. Confira o destino dos dados, as cotas e a exportação de faturas.', 'Se um projeto já atender à maioria dos requisitos, implemente uma função por extensão. Faça uma atualização para estimar o trabalho de manter as mudanças.'],
+    terms: ['Serviço que gerencia requisições entre aplicativos e provedores de modelos.', 'Nome que o aplicativo mantém mesmo quando o modelo muda.', 'Requisições permitidas por minuto.', 'Tokens permitidos por minuto.', 'Tempo até a chegada do primeiro token.', 'Tempo em que 99% das requisições terminam.', 'Reutilização de uma resposta por semelhança de significado.', 'Repetir o mesmo acerto não gera outra cobrança.', 'Protocolo que conecta aplicativos de IA a ferramentas e fontes de dados.'],
+  },
+}

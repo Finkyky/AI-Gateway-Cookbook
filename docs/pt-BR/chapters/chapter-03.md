@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 3: Dentro de um gateway de IA — Arquitetura"
-description: "Veja um gateway como um centro de triagem de encomendas: plano de controle, plano de dados e o caminho de uma requisição."
+seoTitle: "Arquitetura de um gateway: plano de controle e de dados"
+description: "Acompanhe uma mudança de configuração e uma requisição para distinguir as funções do gateway, do banco de dados e do Redis."
 ---
 
 # Capítulo 3: Dentro de um gateway de IA — Arquitetura

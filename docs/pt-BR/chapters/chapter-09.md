@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 9: Dentro do pool de chaves"
-description: "Desmonte o «pool de chaves» até conseguir programar: estado, agendamento, resfriamento, sessões pegajosas e limites legais."
+seoTitle: "Pool de chaves de API: distribuição e disponibilidade"
+description: "Compare rodízio e sorteio ponderado no mesmo canal e veja como a disponibilidade das chaves afeta a próxima chamada."
 ---
 
 # Capítulo 9: Dentro do pool de chaves

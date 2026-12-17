@@ -1,6 +1,7 @@
 ---
 title: "Chapter 6: Authentication, Authorization, and Multi-Tenancy"
-description: The most valuable thing in a gateway is not the code—it is the upstream keys inside.
+seoTitle: "Authentication and tenant isolation in AI gateways"
+description: "Follow identity checks and model permissions through a multi-tenant gateway, then see how to attribute usage to the right team."
 ---
 
 # Chapter 6: Authentication, Authorization, and Multi-Tenancy

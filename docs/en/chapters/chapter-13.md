@@ -1,6 +1,7 @@
 ---
 title: "Chapter 13: Security, Risk Control, and Compliance"
-description: The gateway holds every upstream key and sees every request. Its incidents do not end with a config change.
+seoTitle: "AI gateway privacy and log redaction"
+description: "Identify sensitive request data and decide which details to keep for support, oversight and operational troubleshooting."
 ---
 
 # Chapter 13: Security, Risk Control, and Compliance

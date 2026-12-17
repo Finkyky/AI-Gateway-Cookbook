@@ -1,6 +1,7 @@
 ---
 title: 第 14 章 MCP 與 Agent 閘道器
-description: 模型原來只會說，現在還長出了手。誰來管它拿哪把鑰匙、開哪扇門？
+seoTitle: "MCP 與 Agent 閘道器：如何管理工具權限"
+description: "模型建議呼叫工具時，誰來決定是否執行？從工具授權到審計紀錄，理解 Agent 的權限邊界。"
 ---
 
 # 第 14 章 MCP 與 Agent 閘道器

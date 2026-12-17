@@ -1,6 +1,7 @@
 ---
 title: "Chapter 17: From Toy to Product — Production Hardening"
-description: The prototype works; a friend uses it for a day and asks ten questions. Now begins the unglamorous work of filling in modules.
+seoTitle: "AI gateway production readiness checklist"
+description: "What is missing after the first successful call? Review access controls, billing, monitoring and recovery before launch."
 ---
 
 # Chapter 17: From Toy to Product — Production Hardening

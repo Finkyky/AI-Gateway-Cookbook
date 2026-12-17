@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 17: Do brinquedo ao produto — Endurecimento para produção"
-description: "O protótipo funciona; um amigo usa por um dia e faz dez perguntas. Hora de preencher módulos."
+seoTitle: "Checklist para colocar um gateway de IA em produção"
+description: "Depois da primeira chamada, revise permissões, cobrança, monitoramento e recuperação antes de liberar o serviço."
 ---
 
 # Capítulo 17: Do brinquedo ao produto — Endurecimento para produção

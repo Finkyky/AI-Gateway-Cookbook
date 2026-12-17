@@ -1,6 +1,7 @@
 ---
 title: "Chapter 22: Real-World Case Studies"
-description: Do not admire how pretty the architecture diagram is. Ask how requests flow, where state lives, and how failures retreat.
+seoTitle: "AI gateway case studies: internal platforms and SaaS"
+description: "Compare internal model access with a customer-facing service. See how tenant boundaries, metering and reliability needs change the design."
 ---
 
 # Chapter 22: Real-World Case Studies

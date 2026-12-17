@@ -1,6 +1,7 @@
 ---
 title: "Chapter 15: High Availability, Performance, and Scaling"
-description: When traffic jumps tenfold, the gateway often falls before the model. Latency, streaming, timeouts, and failure drills.
+seoTitle: "AI gateway performance: streaming and first-token latency"
+description: "Separate time to first token from total response time. See how buffering, connection handling and capacity affect streaming clients."
 ---
 
 # Chapter 15: High Availability, Performance, and Scaling

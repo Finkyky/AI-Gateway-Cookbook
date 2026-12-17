@@ -7,12 +7,9 @@ const props = defineProps<{
   label: string
 }>()
 
-const { lang } = useData()
-const href = computed(() => {
-  const base = withBase(props.src)
-  const sep = base.includes('?') ? '&' : '?'
-  return `${base}${sep}lang=${encodeURIComponent(lang.value)}`
-})
+const { localeIndex } = useData()
+const href = computed(() => withBase((localeIndex.value === 'root' ? '' : `/${localeIndex.value}`) +
+  props.src.replace(/^\/demos\/(.+)\.html$/, '/tools/$1')))
 </script>
 
 <template>

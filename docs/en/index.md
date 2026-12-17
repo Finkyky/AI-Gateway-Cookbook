@@ -1,9 +1,11 @@
 ---
 layout: home
+title: "How to build and operate an AI gateway"
+description: "Which model gets the next request? Can you retry a timeout? Trace calls and check costs with 27 chapters, 25 interactive tools and 6 code labs."
 hero:
   name: AI Gateway Cookbook
   text: From Unified APIs to Key Pools
-  tagline: A practical, engineer-friendly cookbook on AI gateways. Approachable for beginners, deep enough for senior engineers.
+  tagline: "Which model gets the next request? Can you retry a timeout? Trace calls and check costs with 27 chapters, 25 interactive tools and 6 code labs."
   image:
     src: /brand/mascot.svg
     alt: Xiao Guan, robot guide for AI Gateway Cookbook

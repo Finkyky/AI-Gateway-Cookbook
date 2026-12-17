@@ -1,6 +1,7 @@
 ---
 title: "Chapter 11: Billing and Accounting"
-description: When a user asks “why was I charged this much for 3,000 tokens?”, the billing system has to explain itself.
+seoTitle: "LLM billing: reservations, settlement and refunds"
+description: "Follow a request from estimated cost to final charge. See why repeated settlement events must not change the balance twice."
 ---
 
 # Chapter 11: Billing and Accounting
