@@ -36,6 +36,9 @@ jobs:
           npm ci --no-audit --no-fund
 
       - name: Build site
+        env:
+          GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
         run: |
           if [ "${{ github.event.repository.name }}" = "${{ github.repository_owner }}.github.io" ]; then
             export VITEPRESS_BASE="/"
@@ -44,6 +47,7 @@ jobs:
           fi
           echo "Building with base $VITEPRESS_BASE"
           npm run build
+          npm run check:seo
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

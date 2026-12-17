@@ -9,15 +9,23 @@ const SITE_BASE = '/AI-Gateway-Cookbook/'
 const SITE_URL = `${SITE_ORIGIN}${SITE_BASE}`
 const DOCS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const HREFLANG_LOCALES = [
-  { code: 'zh-CN', dir: '', ogLocale: 'zh_CN' },
-  { code: 'en', dir: 'en', ogLocale: 'en_US' },
-  { code: 'zh-TW', dir: 'zh-TW', ogLocale: 'zh_TW' },
-  { code: 'ja', dir: 'ja', ogLocale: 'ja_JP' },
-  { code: 'ko', dir: 'ko', ogLocale: 'ko_KR' },
-  { code: 'es', dir: 'es', ogLocale: 'es_ES' },
-  { code: 'pt-BR', dir: 'pt-BR', ogLocale: 'pt_BR' },
+  { code: 'zh-CN', dir: '', ogLocale: 'zh_CN', homeLabel: '首页' },
+  { code: 'en-US', dir: 'en', ogLocale: 'en_US', homeLabel: 'Home' },
+  { code: 'zh-TW', dir: 'zh-TW', ogLocale: 'zh_TW', homeLabel: '首頁' },
+  { code: 'ja', dir: 'ja', ogLocale: 'ja_JP', homeLabel: 'ホーム' },
+  { code: 'ko', dir: 'ko', ogLocale: 'ko_KR', homeLabel: '홈' },
+  { code: 'es', dir: 'es', ogLocale: 'es_ES', homeLabel: 'Inicio' },
+  { code: 'pt-BR', dir: 'pt-BR', ogLocale: 'pt_BR', homeLabel: 'Início' },
 ]
 const SITE_DESCRIPTION = 'AI Gateway Cookbook：27 章开源 AI 网关 / LLM Gateway 实战书籍，覆盖协议转换、认证鉴权、限流、路由与号池（Key Pool）、缓存、计费对账、可观测性、安全合规、源码导读与实战案例；支持 7 种语言、25 个互动演示和 PDF 下载。'
+const SITE_KEYWORDS = [
+  'AI 网关', 'LLM 网关', 'AI Gateway', 'LLM Gateway', 'Key Pool', '号池', '多模型路由',
+  '路由与负载均衡', 'API 网关', 'OpenAI 兼容', 'Anthropic', 'Gemini', 'New API', 'Sub2API',
+  'LiteLLM', 'HiRoute', 'AI Gateway Cookbook',
+]
+const SITE_URL_ORIGIN = SITE_URL.replace(/\/$/, '')
+const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || ''
+const BING_SITE_VERIFICATION = process.env.BING_SITE_VERIFICATION || ''
 
 function pagePathFor(relPath: string) {
   const clean = relPath.replace(/\\/g, '/')
@@ -26,34 +34,227 @@ function pagePathFor(relPath: string) {
   return clean.replace(/\.md$/, '')
 }
 
+function pageLastModified(relPath: string) {
+  try {
+    return fs.statSync(path.join(DOCS_ROOT, relPath)).mtime.toISOString()
+  } catch {
+    return undefined
+  }
+}
+
+function buildStructuredData(args: {
+  url: string
+  title: string
+  description: string
+  current: (typeof HREFLANG_LOCALES)[number]
+  localeDir: string
+  isChapter: boolean
+  isHome: boolean
+  lastModified?: string
+}) {
+  const { url, title, description, current, localeDir, isChapter, isHome, lastModified } = args
+  const authorId = `${SITE_URL_ORIGIN}/#author`
+  const websiteId = `${SITE_URL_ORIGIN}/#website`
+  const bookId = `${SITE_URL_ORIGIN}/#book`
+  const webpageId = `${url}#webpage`
+  const image = `${SITE_URL_ORIGIN}/og.png`
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'Person',
+      '@id': authorId,
+      name: 'Finkyky',
+      url: 'https://github.com/Finkyky',
+      sameAs: ['https://github.com/Finkyky'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: SITE_URL_ORIGIN,
+      name: 'AI Gateway Cookbook',
+      alternateName: ['AI 网关 Cookbook', 'AI 网关实战手册'],
+      description: SITE_DESCRIPTION,
+      publisher: { '@id': authorId },
+      inLanguage: current.code,
+    },
+    {
+      '@type': 'Book',
+      '@id': bookId,
+      name: 'AI Gateway Cookbook',
+      alternateName: 'AI 网关 Cookbook',
+      description: SITE_DESCRIPTION,
+      author: { '@id': authorId },
+      publisher: { '@id': authorId },
+      url: SITE_URL_ORIGIN,
+      image,
+      inLanguage: HREFLANG_LOCALES.map((locale) => locale.code),
+      bookFormat: 'https://schema.org/EBook',
+      isAccessibleForFree: true,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      sameAs: ['https://github.com/Finkyky/AI-Gateway-Cookbook'],
+    },
+    {
+      '@type': 'WebPage',
+      '@id': webpageId,
+      url,
+      name: title,
+      description,
+      inLanguage: current.code,
+      isPartOf: { '@id': websiteId },
+      primaryImageOfPage: image,
+      ...(lastModified ? { dateModified: lastModified } : {}),
+    },
+  ]
+  if (isChapter) {
+    graph.push({
+      '@type': 'TechArticle',
+      '@id': `${url}#article`,
+      isPartOf: { '@id': bookId },
+      mainEntityOfPage: { '@id': webpageId },
+      headline: title,
+      description,
+      inLanguage: current.code,
+      author: { '@id': authorId },
+      publisher: { '@id': authorId },
+      url,
+      image,
+      ...(lastModified ? { dateModified: lastModified } : {}),
+      keywords: SITE_KEYWORDS,
+      about: [
+        { '@type': 'Thing', name: 'AI Gateway' },
+        { '@type': 'Thing', name: 'LLM Gateway' },
+        { '@type': 'Thing', name: 'Key Pool' },
+      ],
+    })
+  }
+  if (!isHome) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: current.homeLabel,
+          item: `${SITE_URL_ORIGIN}/${localeDir ? `${localeDir}/` : ''}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: title,
+          item: url,
+        },
+      ],
+    })
+  }
+  return { '@context': 'https://schema.org', '@graph': graph }
+}
+
 function transformSeoHead({ pageData }: { pageData: any }) {
   const relPath = String(pageData.relativePath || 'index.md').replace(/\\/g, '/')
   const localeMatch = relPath.match(/^(en|zh-TW|ja|ko|es|pt-BR)\//)
   const localeDir = localeMatch ? localeMatch[1] : ''
   const cleanRel = localeDir ? relPath.slice(localeDir.length + 1) : relPath
+  const cleanRelNoExt = cleanRel.replace(/\.md$/, '')
   const current = HREFLANG_LOCALES.find((item) => item.dir === localeDir) || HREFLANG_LOCALES[0]
   const url = SITE_URL + pagePathFor(relPath)
   const title = pageData.title || 'AI Gateway Cookbook'
   const description = pageData.frontmatter?.description || pageData.description || SITE_DESCRIPTION
-  const tags: [string, Record<string, string>][] = [
+  const isHome = cleanRel === 'index.md'
+  const isChapter = /^chapters\/chapter-\d{2}$/.test(cleanRelNoExt)
+  const isNotFound = Boolean(pageData.isNotFound)
+  const lastModified = pageData.lastUpdated
+    ? new Date(pageData.lastUpdated).toISOString()
+    : pageLastModified(relPath)
+  const robots = isNotFound
+    ? 'noindex,follow'
+    : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
+  const tags: [string, Record<string, string>, string?][] = [
     ['link', { rel: 'canonical', href: url }],
+    ['meta', { name: 'robots', content: robots }],
+    ['meta', { property: 'og:type', content: isChapter ? 'article' : 'website' }],
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:title', content: title }],
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:locale', content: current.ogLocale }],
     ['meta', { name: 'twitter:title', content: title }],
     ['meta', { name: 'twitter:description', content: description }],
+    ['meta', { name: 'twitter:image:alt', content: 'AI Gateway Cookbook' }],
   ]
+  if (isChapter && lastModified) {
+    tags.push(['meta', { property: 'article:modified_time', content: lastModified }])
+    tags.push(['meta', { property: 'og:updated_time', content: lastModified }])
+  }
+  if (GOOGLE_SITE_VERIFICATION) {
+    tags.push(['meta', { name: 'google-site-verification', content: GOOGLE_SITE_VERIFICATION }])
+  }
+  if (BING_SITE_VERIFICATION) {
+    tags.push(['meta', { name: 'msvalidate.01', content: BING_SITE_VERIFICATION }])
+  }
   let defaultHref = ''
+  let firstHref = ''
   for (const locale of HREFLANG_LOCALES) {
     const candidate = (locale.dir ? `${locale.dir}/` : '') + cleanRel
     if (!fs.existsSync(path.join(DOCS_ROOT, candidate))) continue
     const href = SITE_URL + pagePathFor(candidate)
     tags.push(['link', { rel: 'alternate', hreflang: locale.code, href }])
     if (!locale.dir) defaultHref = href
+    if (!firstHref) firstHref = href
+    if (locale.dir !== localeDir) {
+      tags.push(['meta', { property: 'og:locale:alternate', content: locale.ogLocale }])
+    }
   }
-  if (defaultHref) tags.push(['link', { rel: 'alternate', hreflang: 'x-default', href: defaultHref }])
+  const xDefaultHref = defaultHref || firstHref
+  if (xDefaultHref) tags.push(['link', { rel: 'alternate', hreflang: 'x-default', href: xDefaultHref }])
+  const structured = buildStructuredData({
+    url,
+    title,
+    description,
+    current,
+    localeDir,
+    isChapter,
+    isHome,
+    lastModified,
+  })
+  tags.push([
+    'script',
+    { type: 'application/ld+json' },
+    JSON.stringify(structured).replace(/</g, '\\u003c'),
+  ])
   return tags
+}
+
+function demoEntries() {
+  try {
+    const demoDir = path.join(DOCS_ROOT, 'public', 'demos')
+    return fs
+      .readdirSync(demoDir)
+      .filter((name) => name.endsWith('.html'))
+      .sort()
+      .map((name) => ({
+        url: `${SITE_URL}demos/${name}`,
+        lastmod: fs.statSync(path.join(demoDir, name)).mtime.toISOString(),
+      }))
+  } catch {
+    return []
+  }
+}
+
+function transformSitemapItems(items: any[]) {
+  const mapped = items.map((item) => {
+    if (!Array.isArray(item.links) || item.links.length === 0) return item
+    const links = item.links.map((link: any) => ({
+      ...link,
+      lang: link.lang === 'en' ? 'en-US' : link.lang,
+    }))
+    const defaultUrl = links.find((link: any) => link.lang === 'zh-CN')?.url
+    if (defaultUrl && !links.some((link: any) => link.lang === 'x-default')) {
+      links.push({ lang: 'x-default', url: defaultUrl })
+    }
+    return { ...item, links }
+  })
+  const seen = new Set(mapped.map((item) => item.url))
+  const demos = demoEntries().filter((entry) => !seen.has(entry.url))
+  return [...mapped, ...demos]
 }
 
 const CHAPTER_PARTS = [
@@ -100,15 +301,16 @@ export default defineConfig({
   ignoreDeadLinks: true,
   sitemap: {
     hostname: SITE_URL,
+    transformItems: transformSitemapItems,
   },
   transformHead: transformSeoHead,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+    ['link', { rel: 'sitemap', type: 'application/xml', href: `${SITE_URL}sitemap.xml` }],
     ['meta', { name: 'theme-color', content: '#2f5bd8' }],
-    ['meta', { name: 'keywords', content: 'AI 网关, LLM 网关, AI Gateway, LLM Gateway, Key Pool, 号池, 多模型路由, API 网关, OpenAI 兼容, Anthropic, Gemini, New API, Sub2API, LiteLLM, AI Gateway Cookbook' }],
+    ['meta', { name: 'keywords', content: SITE_KEYWORDS.join(', ') }],
     ['meta', { name: 'author', content: 'Finkyky' }],
-    ['meta', { name: 'robots', content: 'index,follow' }],
-    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { name: 'application-name', content: 'AI Gateway Cookbook' }],
     ['meta', { property: 'og:site_name', content: 'AI Gateway Cookbook' }],
     ['meta', { property: 'og:image', content: `${SITE_URL}og.png` }],
     ['meta', { property: 'og:image:width', content: '1200' }],
@@ -128,7 +330,7 @@ export default defineConfig({
       label: '简体中文',
       lang: 'zh-CN',
       title: 'AI 网关 Cookbook',
-      description: '从统一接口到号池调度，一本写给工程师的 AI 网关实战 Cookbook',
+      description: 'AI Gateway Cookbook：开源 AI 网关 / LLM Gateway 实战书籍，讲透协议转换、认证鉴权、限流、路由与负载均衡、号池（Key Pool）、缓存、计费对账、可观测性与安全合规。',
       themeConfig: {
         nav: [
           { text: '首页', link: '/' },
@@ -164,7 +366,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       title: 'AI Gateway Cookbook',
-      description: 'From unified APIs to key pools—a practical AI gateway cookbook for engineers',
+      description: 'AI Gateway Cookbook: an open-source practical guide to AI gateways and LLM gateways—protocol adaptation, auth, rate limits, routing and load balancing, key pools, caching, billing, observability, and security.',
       themeConfig: {
         nav: [
           { text: 'Home', link: '/en/' },

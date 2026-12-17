@@ -1,6 +1,6 @@
 ---
 title: Primeiros passos
-description: Deixe o Xiao Guan mostrar o caminho de aprendizado mais curto
+description: O Xiao Guan recomenda o caminho de aprendizado mais curto e as demos para o seu objetivo — iniciante, gateway mínimo, pools e roteamento, cobrança ou segurança.
 sidebar: false
 aside: false
 pageClass: guide-page
