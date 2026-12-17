@@ -45,6 +45,11 @@ async function main() {
     } catch {
       errors.push(`Missing ${locale.label} appendix: docs/${locale.dir}/appendix/index.md`)
     }
+    try {
+      await fs.access(path.join(DOCS, locale.dir, 'guide.md'))
+    } catch {
+      errors.push(`Missing ${locale.label} getting-started page: docs/${locale.dir}/guide.md`)
+    }
     const pdf = `docs/public/downloads/ai-gateway-cookbook-${locale.dir}.pdf`
     try {
       await fs.access(path.join(ROOT, pdf))

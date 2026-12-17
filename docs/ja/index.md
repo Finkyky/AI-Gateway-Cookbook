@@ -4,22 +4,22 @@ hero:
   name: AI ゲートウェイ Cookbook
   text: 統一アクセスからキープールまで
   tagline: エンジニアのための AI ゲートウェイ実践 Cookbook。入門者にも分かりやすく、上級者はソースレベルまで。
+  image:
+    src: /brand/mascot.svg
+    alt: AI Gateway Cookbook のロボットガイド、シャオグアン
   actions:
     - theme: brand
       text: 読み始める
       link: /ja/chapters/chapter-01
+    - theme: alt
+      text: はじめての方へ
+      link: /ja/guide
     - theme: alt
       text: インタラクティブデモ
       link: /ja/demos
     - theme: alt
       text: PDF ダウンロード
       link: /ja/download
-    - theme: alt
-      text: English
-      link: /en/
-    - theme: alt
-      text: 簡体中文
-      link: /
 features:
   - title: 全体から詳細へ
     details: まず全体アーキテクチャを描き、ルーティング、レート制限、キープール、課金、可観測性を一つずつ分解。
@@ -34,6 +34,8 @@ features:
   - title: GitHub 向け
     details: 全章 Markdown。VitePress で静的サイトにし、GitHub Pages で公開できる。
 ---
+
+<GuideAssistant compact />
 
 ## この本が扱うこと
 

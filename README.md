@@ -4,7 +4,9 @@
 
 [![PDF](https://img.shields.io/badge/PDF-7%20languages-success)](#-电子书) [![在线阅读](https://img.shields.io/badge/%F0%9F%8C%90_在线阅读-finkyky.github.io-blue)](https://finkyky.github.io/AI-Gateway-Cookbook/) [![GitHub stars](https://img.shields.io/github/stars/Finkyky/AI-Gateway-Cookbook?style=social)](https://github.com/Finkyky/AI-Gateway-Cookbook) [![Release](https://img.shields.io/github/v/release/Finkyky/AI-Gateway-Cookbook)](https://github.com/Finkyky/AI-Gateway-Cookbook/releases) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![Languages](https://img.shields.io/badge/languages-7%20%28zh%20%2F%20en%20%2F%20zh--TW%20%2F%20ja%20%2F%20ko%20%2F%20es%20%2F%20pt--BR%29-informational)](#-多语言)
 
-**中文** ← 当前 · [English](docs/en/README.md) · [繁體中文](docs/zh-TW/README.md) · [日本語](docs/ja/README.md) · [한국어](docs/ko/README.md) · [Español](docs/es/README.md) · [Português (Brasil)](docs/pt-BR/README.md) · [在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)
+**中文** ← 当前 · [English](docs/en/README.md) · [繁體中文](docs/zh-TW/README.md) · [日本語](docs/ja/README.md) · [한국어](docs/ko/README.md) · [Español](docs/es/README.md) · [Português (Brasil)](docs/pt-BR/README.md) · [在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/) · [新手指引](https://finkyky.github.io/AI-Gateway-Cookbook/guide)
+
+> 第一次来？打开 **[新手指引](https://finkyky.github.io/AI-Gateway-Cookbook/guide)**，让小关助教按你的目标推荐最短阅读路线和配套互动演示。
 
 **关键词**：AI 网关 · LLM 网关 · AI Gateway · LLM Gateway · Key Pool · 号池 · 多模型路由 · OpenAI 兼容 · Anthropic · Gemini · New API · Sub2API · LiteLLM · 限流 · 计费对账 · 可观测性 · 源码导读
 

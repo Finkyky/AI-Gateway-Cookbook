@@ -6,6 +6,8 @@
 
 **關鍵字**：AI 閘道器 · LLM 閘道器 · AI Gateway · LLM Gateway · Key Pool · 號池 · 多模型路由 · OpenAI 相容 · Anthropic · Gemini · New API · Sub2API · LiteLLM · 限流 · 計費對帳 · 可觀測性
 
+> 第一次來？打開 **[新手指引](https://finkyky.github.io/AI-Gateway-Cookbook/zh-TW/guide)**，讓小關助教按你的目標推薦最短閱讀路線和配套互動示範。
+
 > **AI 閘道器 = 統一存取 + 路由與號池 + 計費與可觀測性**。27 章加附錄，從協定轉換、認證、限流、路由與號池、快取、計費、可觀測性、安全合規，到原始碼導讀與實戰案例。
 
 - 線上閱讀：https://finkyky.github.io/AI-Gateway-Cookbook/zh-TW/

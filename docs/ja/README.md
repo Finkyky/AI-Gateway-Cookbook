@@ -6,6 +6,8 @@
 
 **キーワード**：AI ゲートウェイ · LLM ゲートウェイ · AI Gateway · LLM Gateway · Key Pool · マルチモデルルーティング · OpenAI 互換 · Anthropic · Gemini · New API · Sub2API · LiteLLM · レート制限 · 課金 · 可観測性
 
+> 初めてですか？**[はじめての方へ](https://finkyky.github.io/AI-Gateway-Cookbook/ja/guide)** を開くと、シャオグアン助教が目標に合わせた最短ルートとデモを案内します。
+
 > **AI ゲートウェイ = 統一アクセス + ルーティングとキープール + 課金と可観測性**。27 章＋付録で、プロトコル変換、認証、レート制限、ルーティングとキープール、キャッシュ、課金、可観測性、セキュリティとコンプライアンス、ソース読解、実践ケースまでを扱う。
 
 - オンラインで読む：https://finkyky.github.io/AI-Gateway-Cookbook/ja/

@@ -6,6 +6,8 @@ Traducción de la comunidad · [简体中文](../../README.md) · [English](../e
 
 **Palabras clave**: AI Gateway · LLM Gateway · gateway de IA · pool de claves · enrutamiento multimodelo · compatible con OpenAI · Anthropic · Gemini · New API · Sub2API · LiteLLM · límites de tasa · cobro · observabilidad
 
+> ¿Primera vez? Abre **[Primeros pasos](https://finkyky.github.io/AI-Gateway-Cookbook/es/guide)** y Xiao Guan te recomendará la ruta de lectura y las demos más cortas para tu objetivo.
+
 > **Gateway de IA = acceso unificado + routing y pool de claves + cobro y observabilidad.** 27 capítulos y apéndices sobre traducción de protocolos, auth, límites, routing, pools, caché, cobro, observabilidad, seguridad, lectura de código y casos reales.
 
 - Leer online: https://finkyky.github.io/AI-Gateway-Cookbook/es/

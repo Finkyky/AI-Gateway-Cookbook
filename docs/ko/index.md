@@ -4,22 +4,22 @@ hero:
   name: AI 게이트웨이 Cookbook
   text: 통합 액세스부터 키 풀까지
   tagline: 엔지니어를 위한 AI 게이트웨이 실전 Cookbook. 초보자도 읽고, 숙련자는 소스 수준까지.
+  image:
+    src: /brand/mascot.svg
+    alt: AI Gateway Cookbook의 로봇 길잡이 샤오관
   actions:
     - theme: brand
       text: 읽기 시작
       link: /ko/chapters/chapter-01
+    - theme: alt
+      text: 시작 가이드
+      link: /ko/guide
     - theme: alt
       text: 인터랙티브 데모
       link: /ko/demos
     - theme: alt
       text: PDF 다운로드
       link: /ko/download
-    - theme: alt
-      text: English
-      link: /en/
-    - theme: alt
-      text: 简体中文
-      link: /
 features:
   - title: 전체에서 세부로
     details: 먼저 전체 아키텍처를 그리고 라우팅, 속도 제한, 키 풀, 과금, 관측성을 하나씩 뜯어본다.
@@ -34,6 +34,8 @@ features:
   - title: GitHub 도서
     details: 모든 장이 Markdown. VitePress로 정적 사이트를 만들고 GitHub Pages에 배포한다.
 ---
+
+<GuideAssistant compact />
 
 ## 이 책이 다루는 것
 
