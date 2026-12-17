@@ -40,7 +40,7 @@
 
 > 🌐 也可 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（[English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)）——支持多语言切换、深色模式、本地搜索、章节导航和互动演示，每次 push 到 `main` 自动重新构建。
 >
-> 当前版本：[v1.3.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.3.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
+> 当前版本：[v1.4.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.4.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
 
 七种语言的正文源码分别在 `docs/chapters/`、`docs/en/chapters/`、`docs/zh-TW/chapters/`、`docs/ja/chapters/`、`docs/ko/chapters/`、`docs/es/chapters/`、`docs/pt-BR/chapters/`；每章都嵌入了对应的互动演示（[完整演示目录](https://finkyky.github.io/AI-Gateway-Cookbook/demos)），演示源码在 [`docs/public/demos/`](docs/public/demos)。
 

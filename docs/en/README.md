@@ -40,7 +40,7 @@
 
 > 🌐 Or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** ([中文](https://finkyky.github.io/AI-Gateway-Cookbook/)) — language switch, dark mode, local search, chapter navigation, and interactive demos; rebuilt automatically on every push to `main`.
 >
-> Current version: [v1.3.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.3.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
+> Current version: [v1.4.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.4.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
 
 Chapter sources for all seven languages live under `docs/` (`chapters/`, `en/chapters/`, `zh-TW/chapters/`, `ja/chapters/`, `ko/chapters/`, `es/chapters/`, `pt-BR/chapters/`). Every chapter embeds its matching interactive demo ([full demo catalog](https://finkyky.github.io/AI-Gateway-Cookbook/demos)); demo sources are in [`../public/demos/`](../public/demos).
 
