@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.7.1 (2026-12-17)
+
+- Rewrote Chapter 8's HiRoute section in all seven languages. A duplicate charge investigation shows when a stronger model helps and when switching alone cannot fix a missing record.
+- Matched the walkthrough to the interactive demo, added a runnable comparison of two tables, and refreshed all seven PDFs.
+
 ## v1.7.0 (2026-12-17)
 
 - Added a guided exercise in seven languages to all 25 demos, direct links to six labs, responsive embedded frames and narrow-screen layouts.

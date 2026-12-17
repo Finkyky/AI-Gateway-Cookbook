@@ -72,211 +72,173 @@ func pickWeighted(channels []Channel) Channel {
 
 New API 靠能力表加優先順序分層、權重隨機、多 Key 輪詢/隨機、渠道親和、失敗重試和自動停用。Sub2API 更像賬號排程器：粘性會話，按使用者和賬號限制併發，401 暫時移出排程，403 當權限失敗，429 冷卻。壬遠 AI 閘道器把排程放進 EPP 和控制面配置，支援多叢集、多 API-Key 加權路由、模型定價/RMB 配額和路由 fallback。
 
-## 深挖 HiRoute：從“選渠道”走到“選模型階段”
+## HiRoute：什麼時候值得多花錢，換個更強的模型？
 
-前面幾節都在回答同一個模型下的問題：走哪條渠道、拿哪把 Key、掛了怎麼退。HiRoute 把問題又往上推了一層：**同一個長任務裡，不同階段值不值得用更貴的主力模型？**
+有客人反映同一筆訂單扣了兩次款。你可能會分兩步請 AI 幫忙：
 
-HiRoute 是 [higress-group/HiRoute](https://github.com/higress-group/HiRoute) 開源的本地智慧路由引擎（Apache-2.0，Rust 實現）。它夾在你的 Agent（Codex、Claude Code、Qoder、Pi、OpenCode 等）和模型服務之間，不改變你熟悉的工作方式，只決定當前這一段工作交給“常規/經濟模型組”還是“主力模型組”。下面結合它的官方指南和原始碼，拆開看它的實現原理、邊界和可借鑑的細節。
+1. 「把這筆訂單的扣款紀錄按時間排成表格。」
+2. 「這裡有兩筆紀錄。是同一筆扣款記了兩次，還是真的扣了兩次錢？」
 
-### 1. 先把問題換掉：傳統路由 vs 階段選模
+整理表格，一般模型通常就夠了。要查清楚到底扣了幾次，還得比對金流明細和重試紀錄。這時候，多花點錢請推理能力較好的模型來查，可能就值得了。
 
-傳統閘道器路由的輸入是“渠道健康、優先順序、權重、價格、延遲”，輸出是“這次請求走哪個渠道/Key”。HiRoute 的輸入是“任務時間線”，輸出是“這一段工作用哪個模型組”。
+前面談的通道路由，是替同一個模型挑供應商。[HiRoute](https://github.com/higress-group/HiRoute) 還能幫你決定，這一步該用哪個模型。
 
-它最典型的分工是：**大量資料整理交給經濟模型，少數關鍵判斷交給主力模型**。官方公開的 Astra × Qwen 案例裡，同一驗收標準下，整單 API 等價成本從 $1.95–$1.99 降到 $0.15–$0.16（約 90% 的下降；這是單個案例的估算，不是普遍承諾）。另一個長任務案例中，Qwen 做到一半被判定不勝任，自動交給 Astra 完成上下文交接與實現，最終通過 343 項驗收。
+以任務難度來分組，你可以把平常用的模型放進**常規組**，把擅長複雜推理的模型放進**主力組**。每當你傳來新訊息，HiRoute 就重新選組。這一輪裡，Agent 讀取日誌、查詢金流時，通常會沿用同一個選擇。
 
-這給閘道器設計者的啟發是：**路由不一定是“把同一個模型分給不同供應商”，也可以是“把一個任務的不同階段分給不同能力的模型”。** 兩者不是替代關係：HiRoute 負責選模型組，模型組內部仍然可以接傳統閘道器去做渠道、Key、限流、計費和故障切換。
+### 上一輪漏了一筆扣款
 
-### 2. 四種路由模式，先分清產品語義
+假設模型整理表格時漏了一筆。你接著說：「把剛才那張表轉成 CSV。」
 
-原始碼用 `MaterializedRouteV1` 把路由拆成四種模式（[`crates/gateway/src/planning/types.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/types.rs)）：
+轉檔很簡單，但就算格式完全正確，少了那一筆，帳還是對不起來。
 
-| 模式 | 怎麼選 | 適合什麼 |
+如果你改說：「我另外核對了一張表，請把這張新表轉成 CSV。」上一輪的疏漏就不影響這次轉檔了。
+
+兩次都是轉檔，差別在於**還要不要用到上一輪的結果**。HiRoute 只要呼叫一次決策模型，就能問完這三個問題：
+
+| 問題 | 套到這個例子 | 示範中的名稱 |
 |---|---|---|
-| 固定模型（Fixed / Custom） | 按配置的候選順序嘗試，跳過能力不滿足或暫時不可用的候選 | 需要可預測的固定順序，或同一個模型不同訂閱/API 來源 |
-| 按難度分流（SmartSaving / Difficulty routing） | 用決策模型或本地啟發式規則判斷當前任務難度，選常規組或主力組 | 大量簡單工作 + 少量複雜判斷 |
-| 自定義分支（Custom branches） | 先按任務條件判斷類別（如寫作/審閱），再在該分支內選常規/主力 | 不同任務型別需要不同模型組合 |
-| 免費優先（FreeFirst） | 先按固定順序嘗試免費候選，耗盡後可停或回退到主力組 | 想盡量白嫖免費額度，又不想徹底失去兜底 |
+| 這一步容易嗎？ | 轉成 CSV 很容易 | 簡單機率 |
+| 上一步做得如何？ | 漏了一筆扣款，分數偏低 | 上輪勝任分 |
+| 上次的錯誤還會影響這一步嗎？ | 用舊表就會，用核對過的新表就不會 | 問題相關性 |
 
-這些模式只決定“候選組怎麼選”；組內具體先試哪個模型，由下面會講的 `GroupPolicyV1` 和確定性 Planner 決定。
+決策模型負責評分，HiRoute 按規則選組。第一輪沒有前一次的分數，只看任務難度。之後，如果上一輪分數低，錯誤又會影響這一步，就算任務很簡單，HiRoute 也會交給主力組。這叫做**低分保護**。
 
-### 3. 三問決策：把“難不難”拆成任務時間線
+換模型不會自動補回漏掉的紀錄。要查出少了哪一筆，還得讓接手的模型看到原始金流明細。
 
-按難度分流（以及自定義分支）可以接決策模型。每條新使用者訊息到來時，決策模型在**一次請求裡獨立回答三個問題**：
+### 試試看：什麼時候會觸發低分保護？
 
-1. **上一步做得怎麼樣？（competence score）**：對上一條實際執行階段打分，預設用 0 / 0.5 / 1 三個錨點；同時進入模型表現報告和信任度建議。
-2. **這一步有多難？（simple probability）**：判斷當前使用者任務需要多少推理和不確定性；它是“任務簡單機率”，不是“模型答對的機率”。
-3. **上一步的問題會帶進下一步嗎？（earlier problem relevance）**：如果上一步低於勝任下限、且問題仍與接下來的工作相關，就觸發“低分保護”讓主力接手；問題不再相關就解除保護。
+在本章開頭的示範中選「HiRoute 三問選組」，將「簡單機率」和「簡單門檻」都設為 `0.8`，依序試試三個預設情境。注意，勝任分要**低於** `0.5` 才算低分，相關性只要**達到** `0.5` 就算相關。
 
-第一輪沒有上一步，只看難度。決策模型**只負責回答三個問題**，閾值、選組、執行都在 HiRoute 裡，所以你可以調路由策略而不用改提示詞。
+| 預設情境 | 上輪勝任分 | 問題相關性 | 選哪一組 | 原因 |
+|---|---:|---:|---|---|
+| 剛好達標 | 0.500 | 0.500 | 常規組 | 分數達到下限，不觸發保護 |
+| 觸發保護 | 0.499 | 0.500 | 主力組 | 分數低，上次的錯誤仍有影響 |
+| 解除保護 | 0.499 | 0.499 | 常規組 | 上次的錯誤不再影響這一步，回到本輪難度來判斷 |
 
-決策模型看到一個經過約束的請求上下文：當前使用者內容 + 允許的執行歷史（使用者內容、已接受的助手文本、有序工具名和粗粒度結果）；**不包含 system/developer 提示詞、工具引數、工具結果正文和執行模型的憑據**。連線測試只發固定合成輸入來檢查協議欄位和連通性，不能證明它在你真實任務上的判斷準確率。
+停在第三個情境，把「簡單機率」從 `0.800` 調到 `0.799`。這次又選了主力組，但跟上一輪無關。光看這一步，簡單機率就沒達到常規組的門檻。
 
-### 4. 選組公式：邊界比“看起來差不多”重要
+這裡的 `0.8` 是決策模型估計**任務很簡單的機率**，不是常規組答對的機率。
 
-真正執行選組的程式碼在 [`crates/gateway/src/core_runtime/classification/group_policy.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs)。把它壓成虛擬碼，核心邏輯大概是這樣：
+::: details 缺少分數、難度或相關性時，怎麼選？
+
+- 上一輪沒評分，不等於零分。評分不完整、已過期，或任務類別、計畫版本、評分標準不一致，也不採用。
+- 上一輪的低分有效，但不知道錯誤是否相關，就保留保護。選「解除保護」再勾選「相關性未知」就能看到結果。
+- 簡單機率缺漏或無效時，有兩組就選主力組，只有一組則不必比較。
+- 信任等級（Trust）只調整常規組的門檻。`Trial`、`Familiar`、`Trusted`、`Hands-off` 依序對應 `0.9`、`0.8`、`0.65`、`0.5`。就算手動設為 `0`，低分保護仍然有效。工具權限和審核要求不受影響。
+
+決策模型能看到目前的訊息和允許傳入的歷史紀錄，包括已採用的回答、工具名稱和結果摘要。它看不到工具參數和完整的回傳內容。如果扣款明細只出現在工具回傳的原文裡，決策模型未必看得出來表格少了一筆。
+:::
+
+### 不呼叫決策模型，也能在本機選組
+
+配套實驗可以直接依照文字特徵計分。實驗的關鍵字只有簡體中文和英文，試跑時請保留原文：
+
+- 「整理这段日志。」只是整理日誌，沒命中任何複雜特徵，得 `0` 分，選常規組。
+- 「修复并发扣款问题。」要修正多筆扣款同時執行時的問題。「并发」加 `2` 分，「修复」加 `1` 分，剛好達到 `3` 分，選主力組。
+
+這樣省了一次網路請求，但光看關鍵字有時會誤判。「解釋什麼是並行處理」和「找出並行處理造成重複扣款的原因」都有「並行處理」，難度卻差很多。本機規則也不評估上一輪的回答，所以沒有低分保護。
+
+::: details 本機規則怎麼計分？
+
+| 文字特徵 | 分數 |
+|---|---:|
+| 涉及根本原因分析、並行處理、架構設計等 | +2 |
+| 涉及多個檔案、跨模組或整個儲存庫 | +2 |
+| 至少兩項編號或條列的要求 | +1 |
+| 要求實作、修正、除錯、重構等 | +1 |
+| 包含程式碼差異或錯誤堆疊 | +1 |
+| 去除空白後有 500～1499 個字元 | +1 |
+| 去除空白後有 1500 個字元以上 | +2 |
+
+如果符合自訂的複雜任務關鍵詞，就直接判為複雜任務。只說一句「繼續」（`continue`），線索不足，實驗會選主力組。實際執行時，若能確認工具呼叫仍屬於同一輪，就可以沿用原本的選擇。
+
+這裡的 `3` 分只反映這次請求裡有多少複雜特徵，跟上一輪回答的勝任分是兩回事。
+:::
+
+### 先確認模型能不能做，再決定先試哪個
+
+假設常規組有兩個模型，便宜的只能讀文字，貴一點的能看圖片。客人傳來付款畫面的截圖，就得先排除看不懂圖片的模型，再比價。工具呼叫、上下文長度和串流輸出也要先確認。
+
+剩下的模型可以照設定順序嘗試，也可以優先試評分高的，或從評分達標的模型中挑最便宜的。HiRoute 會先排好這次請求的嘗試順序，例如：
 
 ```text
-如果分支只有一個組:
-    直接選 Regular（SingleGroup）
-如果本輪簡單機率缺失/非法:
-    選 Primary（DegreeUnavailable）
-base = 簡單機率 >= 閾值 ? Regular(SimpleTask) : Primary(ComplexTask)
-
-如果上一步評分滿足“新鮮、完整、可歸屬、同類別/同版本/同評分標準”，
-且 score < 勝任下限:
-    如果之前問題的相關機率 < 0.5:
-        解除歷史約束，返回 base            // Suppressed
-    如果相關機率不可用:
-        保守保留保護，返回 Primary         // RetainedUnavailable
-    返回 Primary（LowCompetence）
-返回 base
+常規組 A → 常規組 B → 主力組 C
 ```
 
-原始碼裡真正做比較的幾行很樸素（簡化註釋）：
+如果 A 逾時，還沒把回答傳給使用者，就能接著試 B。常規組都無法使用時，才輪到同一分支的主力組。若一開始就判定要用主力組，失敗後也不會退回常規組。
 
-```rust
-if probability < f64::from(judgment.degree.simple_threshold_millis) / 1000.0 {
-    outcome.decision.execution_group = ExecutionGroupV1::Primary;
-    outcome.decision.selection_reason = ModelGroupReasonV1::ComplexTask;
-} else {
-    outcome.decision.execution_group = ExecutionGroupV1::Regular;
-    outcome.decision.selection_reason = ModelGroupReasonV1::SimpleTask;
+**一旦開始傳送回答，就不能在中途偷偷換模型。** 假如 A 剛說完「這筆訂單只扣了」，B 卻從頭回答「經查，確實扣了兩次款」，使用者就會收到兩段拼在一起的話。
+
+呼叫失敗和回答品質差也要分開記。逾時代表沒拿到答案，不能因此給模型打零分。
+
+::: details 路由模式和組內排序有什麼不同？
+
+路由模式決定從哪裡挑模型：
+
+| 模式 | 選擇方式 |
+|---|---|
+| 固定順序（Fixed / Custom） | 照設定順序嘗試，不判斷難度 |
+| 依難度分流（SmartSaving） | 由決策模型評分或套用本機規則，選常規組或主力組 |
+| 自訂分支（Custom branches） | 先區分寫作、審閱等任務，再從對應的分支中選組 |
+| 免費優先（FreeFirst） | 先試免費模型，用完後依設定停止或改試主力組 |
+
+組內排序決定先試哪個模型：
+
+- `Manual`：照設定順序排列。
+- `QualityFirst`：只考慮有整體評分的模型，分數高的優先。同分時再比較費用、親和性等。
+- `CheapestWithRatingGuard`：設定參考分數和容許的差距。例如參考分數是 90，允許低 5 分，85 分就能參與比價，84 分或沒有評分的模型則不行。
+
+這裡看的是模型的整體評分，不是上一輪回答的勝任分。如果上次成功的模型還在首選組裡，設定、推理選項和能力也符合需求，`ContextHold` 可以優先沿用它，盡量重用既有的上下文。
+:::
+
+### 換模型到底划不划算？
+
+先比較**完成同一件事的總費用**。只看每百萬個 token 的單價，容易漏算判斷難度、換模型後重新處理歷史訊息，以及答錯後重做的費用。
+
+回到對帳的例子：重複扣款的訂單都找到了嗎？有沒有把正常訂單也算進去？花了多少錢、等了多久？只要漏了一筆，單次呼叫再便宜，帳也還沒對完。
+
+如果任務通常呼叫一兩次就能完成，先用固定模型做比較。如果只是想在供應商出狀況時改用備援通道，前面談的優先順序和備援機制就夠了。
+
+::: details 怎麼解讀 HiRoute 公布的實驗數據？
+
+- **費用**：在一項驗收標準相同的任務裡，搭配使用 Astra 和 Qwen，換算成 API 費用的估計值從 1.95～1.99 美元降到 0.15～0.16 美元。單一案例不能用來預測自己的帳單。
+- **模型切換**：另一項程式開發任務有 40 次請求，其中 35 次沿用先前的選擇。沿用模型有助於重用快取，但不代表快取命中了 35 次。
+- **選組準確率**：在事後複核的工程樣本中，Jev 1.14 從只問一題時的 67.31% 提高到問三題時的 96.15%。這是選組符合預定策略的比例，不是程式碼通過測試的比例。
+
+每次請求都記下任務類別、簡單機率、門檻、選組原因、實際回答的模型和最終費用。模型或規則更新後，也要留著舊版紀錄，才查得出同一個請求為什麼有不同的結果。
+:::
+
+### 本機實驗：把舊表換成新表
+
+在儲存庫根目錄執行 `node`，貼上下列程式碼。兩次都要轉檔，上一輪的分數也相同。唯一改變的是上次的錯誤跟這一步有多大關係。
+
+```js
+const { decideGroup } = await import('./labs/model-routing/policy.mjs')
+const previous = { complete: true, sameScope: true, sameRevision: true, score: 0.2 }
+for (const [table, relevance] of [['舊表', 0.9], ['新表', 0.1]]) {
+  const result = decideGroup({ simpleProbability: 0.8, previous: { ...previous, relevance } })
+  console.log(table, result.group, result.reason)
 }
 ```
 
-然後才進入低分保護：它要求評分屬於上一實際執行階段、與當前類別/釋出版本/評分標準一致、非 partial，且 `score < floor`。滿足後如果問題仍相關，才把組改成 `Primary` 並記錄 `LowCompetence`。
-
-這些邊界在 [`group_policy_tests.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) 裡被釘得很死：
-
-- 簡單機率 `0.8`、勝任分 `0.5` → Regular；`0.799` → Primary；`0.8` 配 `0.499` → Primary 低分保護；機率缺失 → Primary。
-- 閾值設為 `0` 時，`0` 仍然算 Simple，但低分保護獨立生效。
-- 部分評分、跨任務類別、改過版本或評分標準不匹配的評分，不能觸發保護。
-- 每條新使用者訊息重新判斷，不保留“上一輪升到主力就永遠主力”的游標；單組分支直接 Regular。
-- 相關機率 `< 0.5` 只解除歷史約束，仍按本輪難度選組；複雜任務繼續 Primary；相關機率不可用時保守保留保護。
-
-“未評分不等於零分，舊的低分不會反覆生效，主力階段也可以觸發下一次保護，但不會造出第三組。”這幾句話基本概括了它的狀態機。
-
-### 5. 純演算法路徑：不接決策模型也能路由
-
-HiRoute 並不是“沒有大模型就不能工作”。在按難度分流裡，可以切換到**本地啟發式規則（Heuristic rules）**；它不呼叫任何決策模型，沒有額外網路延遲，也不會生成勝任分。
-
-對應原始碼在 [`crates/gateway/src/planning/complexity.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs) 的 `ComplexityV1::decide`。它先做使用者文本投影，把程式碼塊/diff 後設資料等結構訊號抽出來，再按規則打分：
-
-| 訊號 | 加分 | 理由碼 |
-|---|---:|---|
-| 命中使用者自定義的複雜短語 | 直接判複雜 | `UserComplexPhrase` |
-| 深度推理詞（架構設計、系統設計、併發/死鎖、效能最佳化、安全審計、根因分析、多目標權衡等） | +2 | `DeepReasoning` |
-| 提到多個檔案/模組，或出現“整個倉庫/整個專案/跨模組”等廣域詞 | +2 | `MultiFileScope` |
-| 至少 2 條編號/列表要求 | +1 | `MultiConstraint` |
-| 實現類動作詞（實現/編寫/修復/除錯/重構/測試/審查…） | +1 | `ImplementationAction` |
-| 出現 diff 或堆疊/診斷資訊 | +1 | `FailureOrDiffStructure` |
-| 人類語義文本長度 500–1499（去空白字元） | +1 | `HumanLengthMedium` |
-| 長度 ≥ 1500 | +2 | `HumanLengthLarge` |
-
-閾值固定為 `3`（`COMPLEXITY_THRESHOLD`）：總分 `>= 3` 選 Primary，否則 Regular。結果裡會帶上 `complexity_score`、`threshold` 和 `reason_codes`，所以哪怕沒有決策模型，你仍然能解釋“為什麼走了主力”。
-
-幾個容易忽略的細節：
-
-- 純續接（如“繼續”“按上面做”）會被標成 `Unresolved` 並保守走主力/兜底，而不是假裝自己知道上下文；如果原生證據能證明是同一任務裡的工具續接，則繼承已有決策。
-- 它是本地、確定性、零外部呼叫的，適合先跑通或作為決策模型超時/不可用時的回退；但關鍵詞和結構特徵很粗，語言變化、表達方式改變都會影響命中，也**不會產生勝任度評分/低分保護/信任報告**。
-- 原始碼裡還有完整的結構特徵提取（如多模組引用、程式碼塊、diff、編號要求、非空白字元數），並用 `payload_digest` 把規則版本和關鍵詞列表凍結進發布配置，避免“改了規則但歷史決策無法追溯”。
-
-### 6. 候選排序不是“隨機抽籤”，而是確定性 Planner
-
-選完組之後，HiRoute 不是直接在候選列表裡 `rand()`，而是用確定性 Planner 生成一份**凍結的候選賬本（Frozen Candidate Ledger）**。Planner 的模組註釋寫得很直白：它沒有埠，不能讀憑證、執行時狀態、網路、時鐘、冷卻或 observation；執行時只能消費它凍結出來的順序（[`crates/gateway/src/planner.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs)）。
-
-組內排序策略有三種（`GroupPolicyV1`，見 [`crates/gateway/src/planning/ranking.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs)）：
-
-| 組內策略 | 排序/排除規則 |
-|---|---|
-| `Manual` | 完全按配置宣告的候選順序，不做質量或價格重排 |
-| `QualityFirst` | 必須有整體評分（`overall_score_tenths`），評分高優先；評分相同再看成本、親和、成本型別（Free < Subscription < Paid < Unknown）、計算範圍、宣告順序、穩定 binding |
-| `CheapestWithRatingGuard` | 必須有一個帶評分的質量錨點；低於“錨點分 - 允許差距”的候選直接排除，未評分也排除；通過後在合格候選裡按有效成本從低到高排序，再按評分、親和等打破平局 |
-
-排序之前還有一層**資格過濾**：請求需要圖片、工具、特定 tool choice、上下文視窗、最大輸出、流式能力、特定 reasoning profile，或者候選的協議/路徑/不透明狀態不可移植，都會被標成不同的 `ExclusionReasonCodeV1` 排除掉。這樣“選路”和“選能力”在同一份確定性賬本里就完成了。
-
-還有一個和路由很像的細節：**ContextHold（上下文保持偏好）**。如果上一輪成功的候選仍在當前首選組裡，且 profile digest、reasoning profile 和當前請求資格都匹配，Planner 會把它插到候選賬本最前面（`ContextModelHold`），並給有確認快取或親和關係的候選打上 `ConfirmedCacheHold` / `UnconfirmedAffinityTieBreak` 理由。它的目的和傳統粘性會話一樣：儘量複用模型上下文和提示詞快取。
-
-### 7. 故障接力：按凍結順序嘗試，失敗為什麼退
-
-候選賬本凍結後，執行層只做一個有邊界的游標遍歷。結合 [`selection.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs) 和 [`attempt_outcome/mod.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs)，規則可以記成四條：
-
-1. **組內按序嘗試**：當前候選失敗，先看是否還能換同一候選上的下一把 Key；否則推進到下一個凍結候選。
-2. **常規組 → 主力組**：常規候選耗盡後，可以接力到同一任務分支的主力組；直接選中主力組時只試主力，**不降級回常規**；單組分支耗盡就失敗。
-3. **草稿/失敗不產生勝任分**：候選呼叫失敗不是“模型不勝任”，不會生成 0 分，也不會觸發下一次低分保護。
-4. **提交後不換模型**：一旦開始向客戶端交付回答（body commit 之後），就不再悄悄切換模型；只有 pre-commit 失敗才允許接力。
-
-`attempt_outcome` 還把失敗分得很細：憑據或額度失敗可以停留在同一 binding 換 Key；繫結過載/臨時錯誤/超時可以推進下一個候選；協議錯誤、永久客戶端錯誤、已提交後的失敗不能亂換。這和傳統閘道器裡“401 停用、429 冷卻、5xx 降級、400 不重試”是同一套直覺，只是物件從 Key/渠道變成了“凍結候選 + 憑證”。
-
-### 8. 切換邊界：省下的錢，不會被快取損失吃掉
-
-HiRoute 的另一個關鍵取捨是**只在明確邊界切換模型**：
-
-- 同一輪裡的連續工具呼叫，通常沿用本輪已經凍結的決策，不每步換模型；
-- 使用者發來新訊息時重新判斷；
-- 上下文壓縮/重建時，根據歷史連續性決定是否重新判斷；
-- 上一輪使用的模型如果仍在新選中的同一組裡可用，優先沿用，幫助複用上下文和 Prompt Cache。
-
-官方快取分析給出了一個直觀結論：模型切換隻在切換後的第一次請求丟快取，之後的呼叫會重新命中；一次 40 次請求的編碼任務裡有 35 次沿用了已有選擇。往更便宜的模型切，舊上下文重新處理一次往往仍比貴模型讀快取便宜；往更貴的模型切，是在為能力付費。不要為了“每步都最優”而在工具呼叫之間來回換模型。
-
-### 9. 信任、觀測和公開實驗
-
-**信任檔位（Trust）**只改變路由，不改變 Agent 許可權、工具審批或沙箱。原始碼裡的 `contracts/routing/trust-levels.v1.json` 當前有四個命名檔位：
-
-| 檔位 | simple probability 閾值 |
-|---|---:|
-| Trial（試用） | 0.9 |
-| Familiar（熟悉，預設） | 0.8 |
-| Trusted（信任） | 0.65 |
-| Hands-off（放手） | 0.5 |
-
-官方產品文件還列出 `Entrusted = 0`（把所有無低分保護的任務都儘量交給常規組），也支援填精確值；無論選哪檔，適用的低分保護仍然獨立生效。預設勝任下限是 0.5，所有閾值都以 0–1000 的整數千分位儲存，避免浮點漂移。
-
-觀測記錄會把“這次為什麼選這個組”拆成可核對的事實：任務類別、簡單機率、當次閾值、選中的組、原因、實際執行的候選和位置、後續評分及其覆蓋範圍/完整性。模型表現報告彙總階段評分、常規組承擔比例和費用估算；有足夠證據時給上調/下調建議，並支援在最近 7 天活躍版本上回放。**已釋出的計劃、連線版本和評分標準是凍結的，草稿或後來的評分不會改寫歷史選組記錄。**
-
-公開實驗的結果也很有參考價值：三問組合比“完整策略單問”更符合既定路由策略——工程場景 Jev 1.14 從 67.31% 提升到 96.15%，OpenAI Decisions 從 50.00% 到 91.35%；數學依賴場景 Jev 從 54.86% 到 100%，OpenAI Decisions 從 65.97% 到 88.89%。但要注意它的口徑：這是**事後複核子集**的“選組準確率”，不是任務完成率或實際節省；Jev 和 OpenAI 的呼叫也不是同一時間；OpenAI 結果來自研究介面卡，不代表內建連線的表現。讀任何路由 benchmark 都要先看“測的到底是什麼”。
-
-### 10. 讀原始碼的路線
-
-想自己繼續挖，可以按這個順序看：
-
-| 檔案 | 看什麼 |
-|---|---|
-| [`docs/code-map/decision-foundation.md`](https://github.com/higress-group/HiRoute/blob/main/docs/code-map/decision-foundation.md) | 官方程式碼地圖：決策、路由、觀察分別歸誰管 |
-| [`apps/website/content/guides/model-routing.zh.md`](https://github.com/higress-group/HiRoute/blob/main/apps/website/content/guides/model-routing.zh.md) | 產品行為、客戶端限制、低分保護、失敗接力的完整說明 |
-| [`crates/gateway/src/core_runtime/classification/group_policy.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs) | 選組、邊界、低分保護、相關性、觀察欄位 |
-| [`crates/gateway/src/core_runtime/classification/group_policy_tests.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) | 最值錢的邊界測試 |
-| [`crates/gateway/src/planner.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs) | 確定性 Planner、`select_groups`、`apply_context_hold`、原因賬本 |
-| [`crates/gateway/src/planning/ranking.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs) | Manual / QualityFirst / CheapestWithRatingGuard 排序 |
-| [`crates/gateway/src/planning/complexity.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs) | 純本地啟發式規則、詞表、結構特徵、閾值 3 |
-| [`crates/gateway/src/runtime/driver/selection.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs)、[`attempt_outcome/mod.rs`](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs) | 候選游標、失敗分類、pre-commit 接力、換 Key |
-| [`contracts/routing/trust-levels.v1.json`](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json) | 信任檔位閾值 |
-| [`news/2026-10-04-astra-qwen.zh-CN.md`](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-04-astra-qwen.zh-CN.md)、[`news/2026-10-14-routing-cache-cost.zh-CN.md`](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-14-routing-cache-cost.zh-CN.md) | 真實成本案例與快取分析 |
-
-### 11. 什麼時候別用它
-
-- **任務很短、每輪只有一兩次呼叫**：切模型帶來的收益有限，直接用固定模型更簡單；快取也來不及攤薄。
-- **決策模型本身不可靠**：誤判“簡單/複雜”會讓你在需要強推理時省錯錢，或在不必要的地方升級；先用自己任務做離線評測。
-- **把啟發式規則當質量評估**：它只判斷“文本像不像複雜任務”，不是勝任度；它沒有低分保護和信任報告。
-- **所有模型都在一個供應商、只是做渠道容災**：傳統閘道器的優先順序、權重和 Key 池就夠了。
-- **涉及嚴格許可權/審計**：HiRoute 的 Trust 不改許可權、審批和沙箱，許可權仍要由 Agent 和工具層自己管。
-
-### 12. 動手實驗：本地復現三問選組與純演算法規則
-
-倉庫裡新增了 [`labs/model-routing/`](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing)，不接任何模型 API，直接把 HiRoute 的關鍵規則做成可執行測試：
-
-```bash
-node labs/model-routing/test.mjs
+```text
+舊表 primary low_competence
+新表 regular simple_task
 ```
 
-實驗包含四個函式：`decideGroup`（閾值、低分保護、相關性、不可用）、`heuristicDecision`（本地詞表 + 結構特徵 + 閾值 3 + 續接回退）、`groupOrder`（常規→主力接力、主力不降級）、`nextRelayStep`（pre-commit 才允許接力、憑據/額度先換 Key）。測試覆蓋了原始碼 `group_policy_tests.rs` 裡的 0.8/0.5 邊界、0.799/0.499、閾值 0、部分評分、跨類別、舊版本、相關機率 <0.5 與不可用、單組、以及純啟發式規則。
+這段[實驗程式碼](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/labs/model-routing/policy.mjs)只用你給的分數來選組，不會真的讀取表格或呼叫模型。輸入 `.exit` 離開，再執行 `node labs/model-routing/test.mjs`，就能檢查[其他邊界情況](https://github.com/Finkyky/AI-Gateway-Cookbook/blob/main/labs/model-routing/test.mjs)。
 
-建議按這個順序動手：
+::: details 原始碼索引：按問題查實作
 
-1. 先跑測試，再讀 [`labs/model-routing/policy.mjs`](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/model-routing)，對照 `group_policy.rs` 和 `complexity.rs` 看差異。
-2. 給 `decideGroup` 加上 `Trial / Familiar / Trusted / Hands-off` 檔位，補一組邊界測試。
-3. 把 `heuristicDecision` 的規則改成可配置，並寫一個測試證明“改了規則會改變分數，但不會改寫歷史決策”。
-4. 把 `nextRelayStep` 擴成多候選迴圈，記錄每次嘗試的 reason，模擬一次“常規組耗盡 → 主力組”的完整接力。
+| 想查什麼？ | 從哪裡看？ |
+|---|---|
+| 支援哪些路由模式？ | [路由指南](https://github.com/higress-group/HiRoute/blob/main/apps/website/content/guides/model-routing.zh.md) · [types.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/types.rs) |
+| 什麼時候會觸發低分保護？ | [group_policy.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy.rs) · [邊界測試](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/core_runtime/classification/group_policy_tests.rs) · [信任等級](https://github.com/higress-group/HiRoute/blob/main/contracts/routing/trust-levels.v1.json) |
+| 本機規則怎麼計分？ | [complexity.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/complexity.rs) |
+| 如何排序？何時沿用上一個模型？ | [planner.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planner.rs) · [ranking.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/planning/ranking.rs) |
+| 哪些失敗情況可以換模型？ | [selection.rs](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/runtime/driver/selection.rs) · [attempt_outcome](https://github.com/higress-group/HiRoute/blob/main/crates/gateway/src/attempt_outcome/mod.rs) |
+| 費用和快取數據從哪裡來？ | [任務案例](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-04-astra-qwen.zh-CN.md) · [快取分析](https://github.com/higress-group/HiRoute/blob/main/news/2026-10-14-routing-cache-cost.zh-CN.md) |
+:::
 
 ## 兩個問題
 
