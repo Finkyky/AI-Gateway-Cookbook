@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 4: Glossário e mapa do ecossistema"
-description: "Traduza o jargão para linguagem clara e veja em qual faixa cada projeto está."
+seoTitle: "Glossário de gateways de IA e mapa de projetos"
+description: "Diferencie modelo, canal e provedor. Compare as responsabilidades de quem opera um proxy com as de um serviço gerenciado."
 ---
 
 # Capítulo 4: Glossário e mapa do ecossistema

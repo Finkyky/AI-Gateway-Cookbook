@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 1: ¿Qué es un gateway de IA?"
-description: "Empieza con un desastre real para entender por qué existen los gateways de IA, qué hacen y cuándo no los necesitas."
+seoTitle: "¿Qué es un gateway de IA y cuándo hace falta?"
+description: "Sigue una petición para ver dónde se elige el modelo y se calcula el coste. Compara un gateway con el acceso directo a la API."
 ---
 
 # Capítulo 1: ¿Qué es un gateway de IA?

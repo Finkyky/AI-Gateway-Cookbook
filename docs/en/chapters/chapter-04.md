@@ -1,6 +1,7 @@
 ---
 title: "Chapter 4: Glossary and the Ecosystem Map"
-description: Translate the jargon into plain language, then see which lane each project actually runs in.
+seoTitle: "AI gateway glossary and open-source ecosystem"
+description: "Distinguish providers, models, channels and tokens. Compare the responsibilities of a proxy, a gateway platform and a managed service."
 ---
 
 # Chapter 4: Glossary and the Ecosystem Map

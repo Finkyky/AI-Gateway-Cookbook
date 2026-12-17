@@ -1,6 +1,7 @@
 ---
 title: "Chapter 12: Observability and Operations"
-description: The service is one second slower and all the logs say is 200 OK. That's when you learn what observability was missing.
+seoTitle: "Monitoring AI gateways: latency, errors and traces"
+description: "Use latency percentiles, error rates and request logs together to distinguish slow model responses from gateway delays."
 ---
 
 # Chapter 12: Observability and Operations

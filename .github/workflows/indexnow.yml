@@ -16,4 +16,6 @@ jobs:
         with:
           node-version: 22
       - name: Submit sitemap URLs to IndexNow
+        env:
+          BOOK_DOMAIN: ${{ vars.BOOK_DOMAIN }}
         run: node scripts/submit-indexnow.mjs

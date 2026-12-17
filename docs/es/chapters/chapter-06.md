@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 6: Autenticación, autorización y multiinquilino"
-description: "Lo más valioso de un gateway no es el código: son las claves upstream que guarda."
+seoTitle: "Autenticación, permisos y aislamiento entre clientes"
+description: "Separa la identidad del usuario de los permisos para usar cada modelo y atribuye el consumo al equipo correcto."
 ---
 
 # Capítulo 6: Autenticación, autorización y multiinquilino

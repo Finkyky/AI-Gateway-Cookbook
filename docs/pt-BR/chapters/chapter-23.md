@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 23: Console de operação e sistema de usuários"
-description: "O usuário não liga para sua arquitetura; liga para saldo, tokens e suporte."
+seoTitle: "Painel de operações: usuários, pedidos e saldo"
+description: "Acompanhe a abertura de uma conta e o crédito de um pagamento. Compare o estado do pedido com o saldo ao repetir uma notificação."
 ---
 
 # Capítulo 23: Console de operação e sistema de usuários

@@ -1,6 +1,7 @@
 ---
 title: 第 14 章 MCP 与 Agent 网关
-description: 模型原来只会说，现在还长出了手。谁来管它拿哪把钥匙、开哪扇门？
+seoTitle: "MCP 与 Agent 网关：如何管理工具权限"
+description: "模型建议调用工具时，谁来决定是否执行？从工具授权到审计记录，理解 Agent 的权限边界。"
 ---
 
 # 第 14 章 MCP 与 Agent 网关

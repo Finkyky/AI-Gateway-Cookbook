@@ -1,6 +1,7 @@
 ---
 title: "Chapter 7: Rate Limits, Quotas, and Budgets"
-description: Rate limits, quotas, and budgets are three different things—do not collapse them into one if-statement.
+seoTitle: "LLM rate limits: requests, tokens and budgets"
+description: "Why did the API return 429 with requests left? Compare RPM, TPM and spending limits for short prompts and long contexts."
 ---
 
 # Chapter 7: Rate Limits, Quotas, and Budgets

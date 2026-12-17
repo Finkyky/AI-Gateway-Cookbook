@@ -1,9 +1,11 @@
 ---
 layout: home
+title: "Como criar e operar um gateway de IA"
+description: "Qual modelo atende à requisição? Quando vale tentar de novo? Acompanhe as chamadas e confira os custos em 27 capítulos, 25 ferramentas e 6 práticas com código."
 hero:
   name: AI Gateway Cookbook
   text: De APIs unificadas aos pools de chaves
-  tagline: Um cookbook prático de gateways de IA para engenheiros. Acessível para iniciantes, profundo para experientes.
+  tagline: "Qual modelo atende à requisição? Quando vale tentar de novo? Acompanhe as chamadas e confira os custos em 27 capítulos, 25 ferramentas e 6 práticas com código."
   image:
     src: /brand/mascot.svg
     alt: Xiao Guan, o robô-guia do AI Gateway Cookbook

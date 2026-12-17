@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 13: Segurança, controle de riscos e conformidade"
-description: "O gateway guarda todas as chaves e vê todas as requisições. Um incidente não termina com mudança de config."
+seoTitle: "Proteção de dados e mascaramento de logs em IA"
+description: "Identifique dados confidenciais nas requisições e respostas e decida o que manter para suporte e auditoria."
 ---
 
 # Capítulo 13: Segurança, controle de riscos e conformidade

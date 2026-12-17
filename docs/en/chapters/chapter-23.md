@@ -1,6 +1,7 @@
 ---
 title: "Chapter 23: Operations Console and User Systems"
-description: Users do not care how brilliant your gateway architecture is—only balance, keys, and support tickets. Make the path from signup to payment smooth.
+seoTitle: "Operating a gateway: users, orders and balances"
+description: "Follow an account from setup to payment, then reconcile order status and account balance when a notification arrives twice."
 ---
 
 # Chapter 23: Operations Console and User Systems

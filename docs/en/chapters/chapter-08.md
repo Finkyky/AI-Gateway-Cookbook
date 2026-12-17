@@ -1,6 +1,7 @@
 ---
 title: "Chapter 8: Routing and Load Balancing"
-description: One model, three providers—who gets the traffic first? A dispatcher's handbook.
+seoTitle: "LLM routing and load balancing with HiRoute"
+description: "See how HiRoute picks a model, how gateways split traffic between providers and when to retry a timeout. Follow a duplicate charge investigation."
 ---
 
 # Chapter 8: Routing and Load Balancing

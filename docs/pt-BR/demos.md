@@ -1,3 +1,8 @@
+---
+title: "25 ferramentas e simuladores de gateways de IA"
+description: "Ajuste os limites de RPM e TPM, distribua o tráfego, compare acertos de cache e estime o custo dos tokens com exemplos no navegador."
+---
+
 # Demos interativas
 
 As 25 demos são páginas HTML/CSS/JS autônomas sem backend. Suportam os 7 idiomas e seguem automaticamente o idioma da página atual. Abaixo estão 3 destaques e depois o catálogo completo por capítulos; cada capítulo também incorpora sua demo no texto.

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 3: Dentro de un gateway de IA — Arquitectura"
-description: "Mira un gateway como un centro de clasificación de paquetes: plano de control, plano de datos y el camino de una petición."
+seoTitle: "Arquitectura de un gateway: plano de control y de datos"
+description: "Sigue un cambio de configuración y una petición real para distinguir las funciones del gateway, la base de datos y Redis."
 ---
 
 # Capítulo 3: Dentro de un gateway de IA — Arquitectura

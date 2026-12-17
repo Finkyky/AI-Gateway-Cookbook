@@ -40,7 +40,7 @@
 
 > 🌐 也可 **[在线阅读](https://finkyky.github.io/AI-Gateway-Cookbook/)**（[English](https://finkyky.github.io/AI-Gateway-Cookbook/en/)）——支持多语言切换、深色模式、本地搜索、章节导航和互动演示，每次 push 到 `main` 自动重新构建。
 >
-> 当前版本：[v1.7.1](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.7.1)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
+> 当前版本：[v1.8.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.8.0)（变更见 [CHANGELOG.md](CHANGELOG.md)）。
 
 七种语言的正文源码分别在 `docs/chapters/`、`docs/en/chapters/`、`docs/zh-TW/chapters/`、`docs/ja/chapters/`、`docs/ko/chapters/`、`docs/es/chapters/`、`docs/pt-BR/chapters/`；每章都嵌入了对应的互动演示（[完整演示目录](https://finkyky.github.io/AI-Gateway-Cookbook/demos)），演示源码在 [`docs/public/demos/`](docs/public/demos)。
 
@@ -154,6 +154,7 @@ labs/
 
 ## 🚀 发布与部署
 
+- **内容发现和 SEO**：[部署与收录检查](SEO.md)。七个语言版本均提供按问题找章节、术语速查、选型指南及 25 个工具页。
 - **在线阅读站**：push 到 `main` 后，`.github/workflows/deploy.yml` 自动构建并发布到 GitHub Pages：<https://finkyky.github.io/AI-Gateway-Cookbook/>
 - **PDF 下载**：当前 PDF 随仓库提交，也发布在 [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases)。打版本标签（例如 `git tag v1.1.0 && git push origin v1.1.0`）会触发 `Release PDFs` workflow，自动重新生成 PDF 并挂到对应的 GitHub Release。
 - **PDF 里的演示链接**默认指向 `https://finkyky.github.io/AI-Gateway-Cookbook`，换域名或用户名时可用 `SITE_URL` 重新生成。

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 8: Roteamento e balanceamento de carga"
-description: "Um modelo com três provedores. Para quem vai o tráfego primeiro? Manual de trânsito."
+seoTitle: "Roteamento de LLMs e balanceamento de carga com HiRoute"
+description: "Distribua tráfego entre provedores e veja quando trocar de modelo. Use o HiRoute para investigar uma cobrança duplicada."
 ---
 
 # Capítulo 8: Roteamento e balanceamento de carga

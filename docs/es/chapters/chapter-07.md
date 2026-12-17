@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 7: Límites de velocidad, cuotas y presupuestos"
-description: "Límite de velocidad, cuota y presupuesto son tres cosas distintas; no los juntes en un solo if."
+seoTitle: "Límites de API: RPM, TPM y presupuesto"
+description: "¿Por qué llega un 429 si quedan peticiones? Compara los límites de peticiones y tokens por minuto con el tope de gasto."
 ---
 
 # Capítulo 7: Límites de velocidad, cuotas y presupuestos

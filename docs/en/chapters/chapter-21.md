@@ -1,6 +1,7 @@
 ---
 title: "Chapter 21: Choosing a Gateway — Build, Buy, or Extend"
-description: At the selection meeting everyone recommends what they know. Write down requirements before comparing products.
+seoTitle: "Build, buy or extend an AI gateway?"
+description: "Compare customization, staffing, delivery time and ongoing costs. Use a weighted scorecard to see which priorities change the choice."
 ---
 
 # Chapter 21: Choosing a Gateway — Build, Buy, or Extend

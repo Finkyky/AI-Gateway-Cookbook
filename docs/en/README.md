@@ -40,7 +40,7 @@
 
 > 🌐 Or **[read online](https://finkyky.github.io/AI-Gateway-Cookbook/en/)** ([中文](https://finkyky.github.io/AI-Gateway-Cookbook/)) — language switch, dark mode, local search, chapter navigation, and interactive demos; rebuilt automatically on every push to `main`.
 >
-> Current version: [v1.7.1](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.7.1) (see [CHANGELOG.md](../../CHANGELOG.md)).
+> Current version: [v1.8.0](https://github.com/Finkyky/AI-Gateway-Cookbook/releases/tag/v1.8.0) (see [CHANGELOG.md](../../CHANGELOG.md)).
 
 Chapter sources for all seven languages live under `docs/` (`chapters/`, `en/chapters/`, `zh-TW/chapters/`, `ja/chapters/`, `ko/chapters/`, `es/chapters/`, `pt-BR/chapters/`). Every chapter embeds its matching interactive demo ([full demo catalog](https://finkyky.github.io/AI-Gateway-Cookbook/demos)); demo sources are in [`../public/demos/`](../public/demos).
 
@@ -154,6 +154,7 @@ labs/
 
 ## 🚀 Publishing and deployment
 
+- **Search and discovery**: see [deployment and indexing checks](../../SEO.md). Each edition includes topic paths, a glossary, a selection guide and 25 interactive tool pages.
 - **Online site**: on every push to `main`, `.github/workflows/deploy.yml` builds and deploys to GitHub Pages: <https://finkyky.github.io/AI-Gateway-Cookbook/en/>
 - **PDFs**: currently committed under `docs/public/downloads/` and attached to [Releases](https://github.com/Finkyky/AI-Gateway-Cookbook/releases). Pushing a version tag such as `git tag v1.1.0 && git push origin v1.1.0` triggers the `Release PDFs` workflow to rebuild PDFs and attach them to the GitHub Release.
 - **Demo links inside PDFs** point to `https://finkyky.github.io/AI-Gateway-Cookbook` by default; regenerate with a different `SITE_URL` if you change domains or usernames.

@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 8: Enrutamiento y balanceo de carga"
-description: "Un modelo con tres proveedores. ¿A quién le damos primero el tráfico? Manual de tráfico."
+seoTitle: "Enrutamiento y balanceo de carga de LLM con HiRoute"
+description: "Reparte tráfico entre proveedores y decide cuándo cambiar de modelo. Investiga un cobro duplicado con el ejemplo de HiRoute."
 ---
 
 # Capítulo 8: Enrutamiento y balanceo de carga

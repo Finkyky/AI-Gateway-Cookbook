@@ -1,3 +1,7 @@
+---
+description: 按篇查看 AI 网关教材的章节大纲，从模型 API 基础和网关架构，到限流、路由、计费、部署和生产案例。
+---
+
 # AI 网关 Cookbook 大纲
 
 > 书名：AI Gateway Cookbook（中文：AI 网关 Cookbook：从统一接口到号池调度）

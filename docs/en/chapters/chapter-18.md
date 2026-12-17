@@ -1,6 +1,7 @@
 ---
 title: "Chapter 18: Deployment, Operations, and Upgrades"
-description: First deploy, and streaming turns into “wait ten seconds, then everything appears”. Nine times out of ten it's the reverse proxy.
+seoTitle: "Deploying and upgrading an AI gateway"
+description: "Check a reverse proxy for response buffering and plan how to roll back a gateway upgrade or configuration change."
 ---
 
 # Chapter 18: Deployment, Operations, and Upgrades

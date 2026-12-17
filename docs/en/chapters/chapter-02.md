@@ -1,6 +1,7 @@
 ---
 title: "Chapter 2: Model API Basics"
-description: Understand what happens behind a single curl call before designing a gateway.
+seoTitle: "LLM API basics: messages, tokens and streaming"
+description: "Read a model API request and response, from the system message and context window to token counts and streamed output."
 ---
 
 # Chapter 2: Model API Basics

@@ -1,6 +1,7 @@
 ---
 title: "Chapter 9: Inside Key Pools"
-description: "Turn the jargon “key pool” into something you can code: state, scheduling, cooldown, sticky sessions, and compliance lines."
+seoTitle: "API key pools: scheduling and availability"
+description: "Compare round-robin and weighted scheduling within a channel, and see how availability affects which key handles the next call."
 ---
 
 # Chapter 9: Inside Key Pools

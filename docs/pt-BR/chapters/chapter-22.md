@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 22: Estudos de caso reais"
-description: "Não admire o diagrama bonito. Veja como as requisições fluem, onde está o estado e como a falha recua."
+seoTitle: "Casos de arquitetura: plataforma interna e SaaS"
+description: "Compare o acesso interno com um serviço para clientes. Veja como mudam o isolamento e a medição de consumo por organização."
 ---
 
 # Capítulo 22: Estudos de caso reais

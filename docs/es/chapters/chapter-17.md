@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 17: Del prototipo al producto — Endurecimiento para producción"
-description: "El prototipo funciona; un amigo lo usa un día y hace diez preguntas. Toca rellenar módulos."
+seoTitle: "Lista de comprobación para poner un gateway en producción"
+description: "Después de la primera petición, revisa permisos, facturación, monitorización y recuperación antes de abrir el servicio."
 ---
 
 # Capítulo 17: Del prototipo al producto — Endurecimiento para producción

@@ -1,6 +1,7 @@
 ---
 title: "Chapter 25: Troubleshooting Handbook"
-description: The alert fires at 3 a.m. and your first instinct is a restart? Wait—walk the request path first.
+seoTitle: "Troubleshooting gateway timeouts, 429s and stalled streams"
+description: "Start with an error or delay and narrow down the cause using request logs, provider status and proxy settings."
 ---
 
 # Chapter 25: Troubleshooting Handbook

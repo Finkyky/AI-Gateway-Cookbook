@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 5: Acesso unificado e tradução de protocolos"
-description: "Por que trocar de provedor obriga a mexer no código? Coloque as diferenças dentro de adaptadores."
+seoTitle: "Como adaptar as APIs da OpenAI, Anthropic e Gemini"
+description: "Compare mensagens, chamadas de ferramentas e eventos de streaming para entender o que pode se perder na conversão de formatos."
 ---
 
 # Capítulo 5: Acesso unificado e tradução de protocolos

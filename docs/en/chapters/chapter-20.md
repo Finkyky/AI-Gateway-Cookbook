@@ -1,6 +1,7 @@
 ---
 title: "Chapter 20: Source-Code Reading Guide"
-description: Opening a ten-thousand-line repo—where do you start? Follow the call path and one failure; it beats reading top to bottom.
+seoTitle: "Reading open-source AI gateway code"
+description: "Trace one request through routing, protocol conversion and billing. Compare where open-source projects implement each step."
 ---
 
 # Chapter 20: Source-Code Reading Guide

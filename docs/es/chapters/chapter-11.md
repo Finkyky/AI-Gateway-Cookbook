@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 11: Facturación y contabilidad"
-description: "Cuando alguien pregunta «solo usé 3000 tokens, ¿por qué me cobraron tanto?», el sistema debe responder."
+seoTitle: "Facturación de API: reservas, liquidación y reembolsos"
+description: "Sigue el importe desde la estimación inicial hasta el cobro real y comprueba cómo evitar que se liquide dos veces una petición."
 ---
 
 # Capítulo 11: Facturación y contabilidad

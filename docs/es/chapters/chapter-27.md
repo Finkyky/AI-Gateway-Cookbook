@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 27: Tendencias futuras"
-description: "El gateway no desaparece: pasa de tubería de reenvío a plano de control inteligente. Mira qué queda y qué pasa."
+seoTitle: "Evolución de los gateways: modelos, herramientas y costes"
+description: "Compara escenarios para distinguir las necesidades actuales de las hipótesis sobre la adopción futura de nuevas funciones."
 ---
 
 # Capítulo 27: Tendencias futuras

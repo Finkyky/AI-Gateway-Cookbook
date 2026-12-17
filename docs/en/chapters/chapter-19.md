@@ -1,6 +1,7 @@
 ---
 title: "Chapter 19: Testing, Load Testing, and Acceptance"
-description: Every test is green, then twenty minutes after launch the alerts fire. What breaks is usually the path you did not test.
+seoTitle: "Testing LLM gateways across APIs and response modes"
+description: "Build a protocol test matrix, compare streaming and regular responses, and separate compatibility failures from capacity issues."
 ---
 
 # Chapter 19: Testing, Load Testing, and Acceptance

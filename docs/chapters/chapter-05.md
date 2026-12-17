@@ -1,6 +1,7 @@
 ---
 title: 第 5 章 统一接入与协议转换
-description: 为什么换个供应商就要改一堆代码？用适配器把差异关进笼子里。
+seoTitle: "如何统一不同模型的 API 协议"
+description: "比较 OpenAI、Anthropic 和 Gemini 的请求与响应格式，理解消息、工具调用和流式事件的转换边界。"
 ---
 
 # 第 5 章 统一接入与协议转换

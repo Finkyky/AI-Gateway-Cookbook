@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 2: Bases de la API de modelos"
-description: "Entiende qué ocurre detrás de un curl antes de diseñar un gateway."
+seoTitle: "API de modelos de lenguaje: mensajes, tokens y streaming"
+description: "Lee una petición y su respuesta para entender el contexto, el consumo de tokens y la entrega de texto por partes."
 ---
 
 # Capítulo 2: Bases de la API de modelos

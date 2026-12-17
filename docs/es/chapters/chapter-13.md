@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 13: Seguridad, control de riesgos y cumplimiento"
-description: "El gateway guarda todas las claves y ve todas las peticiones. Un incidente no se arregla con un cambio de config."
+seoTitle: "Privacidad y ocultación de datos en registros de IA"
+description: "Identifica datos sensibles en peticiones y respuestas y decide qué información conservar para soporte y auditoría."
 ---
 
 # Capítulo 13: Seguridad, control de riesgos y cumplimiento

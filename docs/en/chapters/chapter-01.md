@@ -1,6 +1,7 @@
 ---
 title: "Chapter 1: What Is an AI Gateway?"
-description: Start from a real mess and figure out why AI gateways exist, what they do, and when you do not need one.
+seoTitle: "What is an AI gateway and when do you need one?"
+description: "Follow a model request through an AI gateway. See where routing, access checks and billing fit, and when a direct API call is simpler."
 ---
 
 # Chapter 1: What Is an AI Gateway?

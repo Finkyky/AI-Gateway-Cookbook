@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 24: Conciliación financiera y optimización de costes"
-description: "El problema más caro no es el precio del modelo: es no saber adónde fue el dinero."
+seoTitle: "Calculadora de costes de LLM: tokens y caché"
+description: "Estima el gasto mensual a partir de tarifas de entrada y salida, volumen y aciertos de caché. Compáralo con la factura."
 ---
 
 # Capítulo 24: Conciliación financiera y optimización de costes

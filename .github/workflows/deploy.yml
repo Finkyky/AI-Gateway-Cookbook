@@ -39,6 +39,7 @@ jobs:
         env:
           GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
+          BOOK_DOMAIN: ${{ vars.BOOK_DOMAIN }}
         run: |
           if [ "${{ github.event.repository.name }}" = "${{ github.repository_owner }}.github.io" ]; then
             export VITEPRESS_BASE="/"

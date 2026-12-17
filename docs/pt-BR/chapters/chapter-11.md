@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 11: Cobrança e contabilidade"
-description: "Quando alguém pergunta “só usei 3000 tokens, por que cobraram tanto?”, o sistema precisa responder."
+seoTitle: "Cobrança de API: reserva, acerto e estorno"
+description: "Acompanhe o valor da estimativa inicial até a cobrança final. Veja por que repetir o acerto não pode reduzir o saldo de novo."
 ---
 
 # Capítulo 11: Cobrança e contabilidade

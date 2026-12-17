@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 12: Observabilidade e operações"
-description: "O serviço fica um segundo mais lento e o log só diz 200 OK. Aí você descobre o que faltava."
+seoTitle: "Monitoramento de gateways: latência, erros e rastreamento"
+description: "Cruze percentis de latência, taxas de erro e logs de requisição para saber se a demora está no gateway ou no provedor."
 ---
 
 # Capítulo 12: Observabilidade e operações

@@ -31,7 +31,7 @@ jobs:
 
       - name: Build PDF editions
         env:
-          SITE_URL: https://finkyky.github.io/AI-Gateway-Cookbook
+          BOOK_DOMAIN: ${{ vars.BOOK_DOMAIN }}
         run: npm run pdf
 
       - name: Publish GitHub Release with PDFs

@@ -1,6 +1,7 @@
 ---
 title: "Chapter 16: Build a Minimal Gateway in 60 Minutes"
-description: Do not reach for a framework yet. A hundred lines that prove “auth + streaming” will bring the feel back.
+seoTitle: "Build a minimal AI gateway in 60 minutes"
+description: "Follow a small gateway from request handling to model forwarding. Check both complete JSON responses and streamed events."
 ---
 
 # Chapter 16: Build a Minimal Gateway in 60 Minutes

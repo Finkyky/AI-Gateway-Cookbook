@@ -1,6 +1,7 @@
 ---
 title: "Capítulo 12: Observabilidad y operaciones"
-description: "El servicio tarda un segundo más y el log solo dice 200 OK. Ahí descubres qué faltaba."
+seoTitle: "Monitorizar un gateway de IA: latencia, errores y trazas"
+description: "Cruza percentiles de latencia, tasas de error y registros para localizar si la demora está en el gateway o en el proveedor."
 ---
 
 # Capítulo 12: Observabilidad y operaciones

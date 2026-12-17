@@ -1,6 +1,7 @@
 ---
 title: "Chapter 14: MCP and Agent Gateways"
-description: Models used to only talk; now they have hands. Who decides which keys they hold and which doors they open?
+seoTitle: "MCP and agent gateways: tool permissions"
+description: "When a model proposes a tool call, who decides whether it runs? Follow the permission check and the audit record."
 ---
 
 # Chapter 14: MCP and Agent Gateways
