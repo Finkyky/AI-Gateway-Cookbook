@@ -70,3 +70,15 @@ try {
 
 價格會變。歷史請求必須按發起時的價格算，所以日誌裡最好儲存價格快照。預扣可以走 Redis 快路徑再非同步落庫，也可以全程資料庫事務，看流量選。流式累加 usage 時注意有些欄位是增量、有些是總量，別重複加。結算失敗進死信佇列由補償任務重試，比直接丟賬靠譜得多。
 :::
+
+## 動手實驗：預扣、結算、退款
+
+配套程式碼在 labs/billing。先跑測試，再補並發扣款、超預扣時的補扣／回滾，以及 ledger 的冪等重放。
+
+~~~bash
+node labs/billing/test.mjs
+~~~
+
+提示：金額用整數；每一步都要能回答「重複執行一次會怎樣」。
+
+程式碼：[labs/billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing)

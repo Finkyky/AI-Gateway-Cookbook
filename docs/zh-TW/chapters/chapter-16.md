@@ -111,3 +111,15 @@ curl http://localhost:3000/v1/chat/completions \
 ## 接下來
 
 下一章會把這三個練習背後的東西補成“能上線”的版本：使用者、令牌、號池、計費、後臺、熱載入、外掛和多節點。
+
+## 可執行版本：最小閘道器 + Mock 上游
+
+本章骨架已經整理成 labs/minimal-gateway，不需要真實 Key。跑測試，再做三個改動：把 timeout 調到 5ms、只對 429/5xx 重試一次、增加 healthz。
+
+~~~bash
+node labs/minimal-gateway/test.mjs
+~~~
+
+提示：先讓測試通過，再動實作；否則你分不清是程式碼壞了還是預期變了。
+
+程式碼：[labs/minimal-gateway](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/minimal-gateway)

@@ -85,3 +85,15 @@ Upstream errors come in every shape. Normalize them to `{ error: { type, code, m
 
 Provider capabilities are not symmetrical: Responses' `previous_response_id` and reasoning items, Anthropic's `cache_control`, Gemini's `safetySettings` resist one-to-one mapping. Instead of a pile of “best effort” implicit conversions, keep a capability matrix with four explicit outcomes—passthrough, translate, degrade, error—and test each rule. For streaming, do not buffer the whole stream before rewriting; forward deltas immediately while accumulating usage asynchronously, or TTFT suffers because of your gateway.
 :::
+
+## Hands-on lab: map all four protocols
+
+The code is in labs/protocol-adapter. Run the tests, add maxTokens to all four protocols, and implement a function that normalizes an upstream response into { text, usage }.
+
+~~~bash
+node labs/protocol-adapter/test.mjs
+~~~
+
+Tip: change the test first, then the implementation. Watching a test fail once teaches more than reading the code.
+
+Code:[labs/protocol-adapter](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/protocol-adapter)

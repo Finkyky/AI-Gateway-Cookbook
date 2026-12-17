@@ -76,3 +76,15 @@ New API は Ability インデックス、優先度/重み、複数キーのラ�
 
 `pick(channel, request)` は、active かつ RPM/TPM/同時実行 OK の候補を絞り、空なら None。アフィニティが候補にあればそれを返し、なければ戦略（RR/重み付き/最少在使用/健康スコア）で選び、スロットを取得して返す。失敗のたびにエラー分類をキー/チャネル状態へ書き戻す。事後の後始末をビジネス層に任せないこと。
 :::
+
+## ハンズオン：クールダウンと無効化を持つキープールを書く
+
+コードは labs/key-pool。テストを実行し、priority（上位層を先に、同層は重み）と半開プローブを追加。最後に「3 本すべて 429」のテストを書きます。
+
+~~~bash
+node labs/key-pool/test.mjs
+~~~
+
+ヒント：スケジューラの価値は失敗分類。400/422 でキーをクールダウンさせないこと。
+
+コード：[labs/key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool)

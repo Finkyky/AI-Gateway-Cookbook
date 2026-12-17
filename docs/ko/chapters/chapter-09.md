@@ -76,3 +76,15 @@ New API는 Ability 인덱스, 우선순위/가중치, 다중 키 라운드 로�
 
 `pick(channel, request)`는 active이고 RPM/TPM/동시성이 OK인 후보를 거르고 비면 None. 어피니티가 후보에 있으면 그것을 반환하고, 없으면 전략(RR/가중/최소 사용/건강 점수)으로 고르고 슬롯을 얻어 반환한다. 실패할 때마다 에러 분류를 키/채널 상태에 기록한다. 사후 수습을 비즈니스 계층에 맡기지 말자.
 :::
+
+## 실습: 쿨다운과 비활성화가 있는 키 풀 만들기
+
+코드는 labs/key-pool에 있습니다. 테스트를 실행하고 priority(높은 계층 먼저, 같은 계층은 가중치)와 반개방 프로브를 추가하세요. 마지막으로 “세 키 모두 429” 테스트를 작성하세요.
+
+~~~bash
+node labs/key-pool/test.mjs
+~~~
+
+팁: 스케줄러의 가치는 오류 분류에 있습니다. 400/422로 키를 쿨다운시키면 안 됩니다.
+
+코드：[labs/key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool)

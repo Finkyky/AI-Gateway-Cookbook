@@ -136,3 +136,15 @@ pick(channel, request):
 
 每次失败都要把错误分类写回 Key/渠道状态，调度器下一次才会自动避开；别指望业务层帮你收拾残局。
 :::
+
+## 动手实验：写一个会冷却和禁用的 Key 池
+
+配套代码在 labs/key-pool。先跑测试，再加 priority（先选高优先级、同层按权重）和半开探测；最后补一个“三把 Key 全 429”的测试。
+
+~~~bash
+node labs/key-pool/test.mjs
+~~~
+
+提示：调度器的价值在失败分类；400/422 不应该把 Key 打入冷却。
+
+代码：[labs/key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool)

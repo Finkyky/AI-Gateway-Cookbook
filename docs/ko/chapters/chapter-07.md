@@ -53,3 +53,15 @@ return 1
 
 동시성 슬롯은 요청 시작 시 얻고 스트림 종료나 취소 시 해제한다. 타임아웃으로 자동 회수해 프로세스 이상 시 누수되지 않게 한다. WebSocket 같은 긴 연결은 세션 단위로 세고 연결 끊김·하트비트 만료 시 정리한다. 사전 차감은 “최대 출력 토큰 × 단가 + 입력 토큰”으로 보수적으로 계산하고 정산에서 실제 값에 맞춘다. 속도 제한 실패(429)와 잔액 부족(402/403)을 섞으면 디버깅이 매우 괴로워진다.
 :::
+
+## 실습: 속도 제한기가 실제로 거부하게 만들기
+
+코드는 labs/rate-limit에 있습니다. Node 버전을 실행한 뒤 Redis Lua 버전을 보세요. 슬라이딩 윈도를 남은 할당량 반환으로 바꾸거나 토큰 버킷에 Retry-After를 추가하세요.
+
+~~~bash
+node labs/rate-limit/test.mjs
+~~~
+
+팁: 서로 다른 key로 격리를 확인하고, Redis 장애 시 fail-open인지 fail-closed인지 결정하세요.
+
+코드：[labs/rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit)

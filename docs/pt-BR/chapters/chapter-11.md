@@ -50,3 +50,15 @@ Alinhe definições (entrada/saída/cache/raciocínio, imagem/áudio, janela de 
 
 O preço muda; requisições antigas usam o preço do início, então guarde um snapshot no log. A reserva pode usar Redis + escrita assíncrona ou transação DB. Ao acumular usage em streaming diferencie incremento de total. Liquidações falhas vão para dead-letter queue com retentativas de compensação.
 :::
+
+## Laboratório: pré-cobrança, liquidação e reembolso
+
+O código está em labs/billing. Rode os testes e adicione débitos concorrentes, cobrança/rollback quando o custo real supera a reserva e idempotência do livro.
+
+~~~bash
+node labs/billing/test.mjs
+~~~
+
+Dica: use valores inteiros e responda sempre “o que acontece se isso rodar duas vezes?”.
+
+Código:[labs/billing](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/billing)

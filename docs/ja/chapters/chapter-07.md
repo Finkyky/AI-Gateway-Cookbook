@@ -53,3 +53,15 @@ return 1
 
 同時実行スロットは開始時に取得し、ストリーム終了やキャンセルで解放する。タイムアウトで自動回収も用意し、プロセス異常でリークしないようにする。WebSocket など長い接続はセッション単位で数え、切断やハートビート切れで掃除する。事前引当は「最大出力トークン × 単価 + 入力トークン」で保守的に見積もり、精算で実値に合わせる。レート制限失敗（429）と残高不足（402/403）を混ぜると調査がとても面倒になる。
 :::
+
+## ハンズオン：レート制限に実際に拒否させる
+
+コードは labs/rate-limit。Node 版を実行してから Redis Lua 版へ。スライディングウィンドウを残量返却に変える、またはトークンバケットに Retry-After を追加します。
+
+~~~bash
+node labs/rate-limit/test.mjs
+~~~
+
+ヒント：2 つの key で分離を確認し、Redis 障害時に fail-open か fail-closed かを決める。
+
+コード：[labs/rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit)

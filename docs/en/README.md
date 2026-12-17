@@ -93,6 +93,22 @@ The book has four parts: the big picture first, then each core module in depth, 
 
 All seven editions are aligned chapter by chapter. Want to contribute another language? Add a directory following the structure of `docs/en/`, register it in the VitePress config and README, and open an Issue first if you want to coordinate. `npm run check:i18n` checks that chapter files across all seven languages match.
 
+## 🧪 Hands-on labs
+
+The [`labs/`](../labs) directory contains five Node.js labs that need no real model API key. Each lab has its own README and automated tests:
+
+```bash
+npm run test:labs
+```
+
+| Lab | Chapter | What you build |
+|---|---|---|
+| [`labs/minimal-gateway/`](../labs/minimal-gateway) | Chapter 16 | Auth, streaming passthrough, timeout, client-disconnect cancellation |
+| [`labs/protocol-adapter/`](../labs/protocol-adapter) | Chapter 5 | Unified request mapping for four protocols |
+| [`labs/rate-limit/`](../labs/rate-limit) | Chapter 7 | Sliding window, token bucket, Redis Lua |
+| [`labs/key-pool/`](../labs/key-pool) | Chapter 9 | Key state machine, weighted selection, cooldown, disable |
+| [`labs/billing/`](../labs/billing) | Chapter 11 | Pre-consume, settle, refund, idempotency |
+
 ## 💻 Run locally
 
 ```bash
@@ -110,7 +126,8 @@ Open `http://localhost:5173`. Requires Node.js 20+.
 | `npm run build` | Build the static production site (`docs/.vitepress/dist`) |
 | `npm run preview` | Preview the production build |
 | `npm run pdf` | Regenerate all seven PDF editions into `docs/public/downloads/` (requires Chrome/Edge locally; `CHROME_PATH` overrides) |
-| `npm run check:i18n` | Verify folders, chapters, and appendices across all seven languages |
+| `npm run check:i18n` | Verify folders, chapters, appendices, and per-chapter demos across all seven languages |
+| `npm run test:labs` | Run the five hands-on lab test suites |
 
 ```text
 docs/
@@ -125,6 +142,12 @@ docs/
 scripts/
   build-pdf.mjs          # PDF build script
   check-i18n.mjs         # multilingual + per-chapter demo coverage check
+labs/
+  minimal-gateway/       # Chapter 16: runnable gateway + mock upstream
+  protocol-adapter/      # Chapter 5: four-protocol mapping
+  rate-limit/            # Chapter 7: sliding window, token bucket, Redis Lua
+  key-pool/              # Chapter 9: key state machine and weighted scheduling
+  billing/               # Chapter 11: pre-consume, settle, refund
 ```
 
 ## 🚀 Publishing and deployment

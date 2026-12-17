@@ -51,3 +51,15 @@ Devuelve `429 Too Many Requests` con `Retry-After` o `X-RateLimit-*`. No mezcles
 
 El slot se toma al empezar y se libera al cerrar o cancelar el stream; añade recolección por timeout para no fugar slots si el proceso muere. WebSocket cuenta por sesión y se limpia al desconectar o vencer heartbeat. La reserva se calcula usando «máx. tokens de salida × precio + entrada» y se ajusta al liquidar. Otro error común: juntar límite de velocidad (429) con saldo insuficiente (402/403); depurar eso es horrible.
 :::
+
+## Laboratorio: haz que el limitador rechace de verdad
+
+El código está en labs/rate-limit. Ejecuta la versión Node y luego la de Redis Lua; haz que la ventana deslizante devuelva el cupo restante o añade Retry-After al token bucket.
+
+~~~bash
+node labs/rate-limit/test.mjs
+~~~
+
+Consejo: prueba el aislamiento con dos claves y decide si un fallo de Redis debe fail-open o fail-closed.
+
+Código:[labs/rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit)

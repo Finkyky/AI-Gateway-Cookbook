@@ -70,3 +70,15 @@ Content-Type: application/json
 
 併發槽在請求開始時佔用，流關閉或取消時釋放，最好帶超時自動回收，避免程序崩了槽位洩漏。WebSocket 這類長連線按會話週期算，斷開和心跳超時都要清理。預扣額度時用“最大輸出 token × 單價 + 輸入 token”保守估算，結算時再按真實值退補。還有一個常見錯誤：把限流失敗（429）和餘額不足（402/403）混成一個錯誤，排查的時候會很痛苦。
 :::
+
+## 動手實驗：讓限流器真的拒絕請求
+
+配套程式碼在 labs/rate-limit。先跑 Node 版本，再看 Redis Lua 版本；把滑動視窗改成回傳剩餘額度，或替令牌桶加上 Retry-After。
+
+~~~bash
+node labs/rate-limit/test.mjs
+~~~
+
+提示：用兩個不同 key 測試隔離，再考慮「Redis 掛了」時應該 fail-open 還是 fail-closed。
+
+程式碼：[labs/rate-limit](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/rate-limit)

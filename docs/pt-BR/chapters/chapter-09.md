@@ -76,3 +76,15 @@ Rotacionar chaves próprias ou distribuir por canais autorizados pode ser legít
 
 `pick(channel, request)` filtra chaves `active` com RPM/TPM/concorrência OK; se vazio, None. Se houver afinidade válida, usa; senão aplica estratégia (RR/ponderado/menos em voo/saúde), adquire o slot e devolve. Cada falha grava a classificação de erro no estado de chave/canal. Não deixe a limpeza para a camada de negócio.
 :::
+
+## Laboratório: um pool com resfriamento e desativação
+
+O código está em labs/key-pool. Rode os testes, adicione prioridade (primeiro a camada mais alta, depois peso dentro dela) e sondagem semiaberta; termine com um caso em que as três chaves retornam 429.
+
+~~~bash
+node labs/key-pool/test.mjs
+~~~
+
+Dica: o valor do scheduler está na classificação de erros; um 400/422 não deve resfriar a chave.
+
+Código:[labs/key-pool](https://github.com/Finkyky/AI-Gateway-Cookbook/tree/main/labs/key-pool)
